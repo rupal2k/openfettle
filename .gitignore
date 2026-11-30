@@ -32,3 +32,7 @@ INDEX.md
 
 # on-device smoke test failure screenshot (frontend/e2e/smoke.sh)
 smoke-fail.png
+# video library build output (rebuilt by library/build.py; thumbnails are the creators' images)
+library/public/library.json
+library/public/index.html
+library/public/thumbs/
