@@ -45,7 +45,7 @@ export default {
     }, { timeout: 30000, label: 'the camera and pose model' }).then(() => true).catch(e => (check('the camera and model start', false, String(e.message || e)), false))
     if (started) {
       const ms = Date.now() - t0
-      check('the camera and the bundled pose model start', true, `${(ms / 1000).toFixed(1)} s`)
+      check('the camera and the pose model start', true, `${(ms / 1000).toFixed(1)} s`)
       await p.evaluate(() => { window.__repTrace.length = 0 })
       await sleep(10000)
       const trace = await p.evaluate(() => window.__repTrace)
