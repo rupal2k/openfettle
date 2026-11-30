@@ -120,8 +120,9 @@ function ExerciseBlock({ entryIdx, compact, onToggle, onField, onAddSet, onRemov
       <div style={{ fontSize: compact ? 17 : 20, fontWeight: 600, letterSpacing: '-.02em', textTransform: 'capitalize', lineHeight: 1.2 }}>{ex.n}</div>
       <div className="row" style={{ gap: 4 }}>
         {/* camera rep counter (beta): fills the reps of the next unticked set, never ticks it */}
-        {mode === 'reps' && ruleFor(ex) && REPCAM_LANGS.includes(getLang()) && navigator.mediaDevices?.getUserMedia && <Button size="sm" variant="tinted" icon="camera" aria-label={t('Count reps with the camera')}
-          onClick={() => repCamSheet(ex, n => { const sets = useStore.getState().S.active?.entries[entryIdx]?.sets; if (!sets) return; const i = sets.findIndex(s => !s.done); onField(i < 0 ? sets.length - 1 : i, 'r', n) })}>{t('Count reps')}</Button>}
+        {/* only while a set is still open: the count fills that set and must never rewrite a logged one */}
+        {mode === 'reps' && entry.sets.some(s => !s.done) && ruleFor(ex) && REPCAM_LANGS.includes(getLang()) && navigator.mediaDevices?.getUserMedia && <Button size="sm" variant="tinted" icon="camera" aria-label={t('Count reps with the camera')}
+          onClick={() => repCamSheet(ex, n => { const sets = useStore.getState().S.active?.entries[entryIdx]?.sets; if (!sets) return; const i = sets.findIndex(s => !s.done); if (i >= 0) onField(i, 'r', n) })}>{t('Count reps')}</Button>}
         <button className="iconbtn" aria-label={t('Details')} onClick={() => exerciseDetailSheet(ex)}><Icon name="info" /></button>
       </div>
     </div>

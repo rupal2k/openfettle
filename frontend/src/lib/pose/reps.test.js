@@ -37,6 +37,13 @@ describe('repCounter', () => {
     const out = run(squat, [170, 170, 170, null, 168, 60, 168, 168, null, 168])
     expect(out.at(-1).reps).toBe(0)
   })
+  it('rearm keeps the count but waits for standing straight again', () => {
+    const c = repCounter(squat)
+    for (const a of [170, 170, 170, 100, 90, 90, 170, 170, 170, 120, 100]) c.push(a)   // 1 rep, then mid-rep
+    c.rearm()
+    for (const a of [90, 90, 165, 165, 165]) c.push(a)   // back from a pause still bent: not a rep
+    expect(c.reps).toBe(1)
+  })
   it('reset starts over', () => {
     const c = repCounter(squat)
     for (const a of [170, 170, 170, 100, 90, 90, 170, 170, 170]) c.push(a)

@@ -4,7 +4,7 @@
 // refused in the page), "Delete the download" removes it, and closing the sheet frees the camera.
 // Counting itself needs a person moving in front of the phone: left as a manual check.
 // Uses the front camera for about 20 s; no screenshot is taken while it is on. Opt in: --with camera
-import { shell, grepOnPhone, waitFor, sleep, PKG } from '../lib/device.mjs'
+import { shell, grepOnPhone, waitFor, sleep, PKG, ACTIVITY } from '../lib/device.mjs'
 
 // the camera service's event log, newest first, filtered on the phone to the debug app's lines
 const lastCameraEvent = () => (grepOnPhone('dumpsys media.camera', 'client for package ' + PKG).match(/(DISCONNECT|CONNECT)/) || [])[1]
@@ -15,7 +15,7 @@ export default {
     let { app, check, manual } = t
     shell('pm', 'grant', PKG, 'android.permission.CAMERA')
     app = await t.relaunch()
-    const p = app.page
+    let p = app.page
     await app.startTodaysWorkout()
     const camBtn = () => p.getByRole('button', { name: 'Count reps with the camera', exact: true })
     check('push-ups show the camera button', await camBtn().count() === 1)
@@ -67,6 +67,15 @@ export default {
     const out = net.filter(u => /^https?:/.test(u) && !ok(u))
     check('no network request from the camera rep counter', out.length === 0, out.slice(0, 3).join(', ') || `none (${net.length} local/media requests)`)
 
+    // the app goes to the background: the camera stops; back on screen it starts again
+    if (started) {
+      shell('input', 'keyevent', 'KEYCODE_HOME')
+      check('leaving the app releases the camera', await waitFor(() => lastCameraEvent() === 'DISCONNECT', { timeout: 6000, label: 'the camera to be released' }).then(() => true).catch(() => false))
+      shell('am', 'start', '-n', ACTIVITY)
+      app = await t.reconnect(); p = app.page
+      const back = await waitFor(() => lastCameraEvent() === 'CONNECT' && app.page.evaluate(() => { const v = document.querySelector('[role=dialog] video'); return !!v && v.readyState >= 2 }), { timeout: 15000, label: 'the camera to start again' }).then(() => true).catch(() => false)
+      check('coming back starts the camera again', back)
+    }
     // Delete the download: the next open offers it again (and this run leaves nothing behind)
     if (started) {
       await app.tap(app.sheet().getByRole('button', { name: /^Delete the download/ }), { after: 800 })
@@ -78,6 +87,17 @@ export default {
     const freed = await waitFor(() => lastCameraEvent() === 'DISCONNECT', { timeout: 5000, label: 'the camera to be released' }).then(() => true).catch(() => false)
     check('closing the sheet releases the camera', freed)
     check('the workout is still open after Back', (await app.route()).startsWith('workout'))
+
+    // every set ticked: no button (a count must never rewrite a logged set)
+    for (let i = 1; i <= 3; i++) {
+      const r = p.getByLabel(`Reps, set ${i}`, { exact: true })
+      if (!(+(await r.inputValue()) > 0)) { await r.fill('8'); await r.blur(); await sleep(150) }
+      await app.tap(p.getByLabel(`Set ${i} done`, { exact: true }), { after: 500 })
+      const skip = p.locator('#timer').getByRole('button', { name: 'Skip' })
+      if (await skip.isVisible().catch(() => false)) await app.tap(skip, { after: 300 })
+      if (await app.sheets()) await app.closeSheets()
+    }
+    check('with every set ticked, the button is gone', await camBtn().count() === 0)
 
     // an exercise it can't count: no button
     await app.tap(p.getByRole('button', { name: 'Next', exact: true }), { after: 700 })

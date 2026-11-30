@@ -31,8 +31,20 @@ function Live({ ex, onUse }) {
   const [sound, setSound] = useState(true)
   const soundRef = useRef(true)
   const counter = useRef(repCounter(rule))
+  // The camera runs only while the app is on screen: hidden (home button, another app, screen
+  // off) stops it here rather than relying on the WebView; back on screen starts it again and
+  // keeps the count, counting from standing straight once more.
+  const [shown, setShown] = useState(() => !document.hidden)
+  useEffect(() => {
+    const f = () => setShown(!document.hidden)
+    document.addEventListener('visibilitychange', f)
+    return () => document.removeEventListener('visibilitychange', f)
+  }, [])
 
   useEffect(() => {
+    if (!shown) return
+    counter.current.rearm()
+    setState('loading')
     let stream, raf, stop = false, lost = 0, lostCue = false
     ;(async () => {
       try {
@@ -69,7 +81,7 @@ function Live({ ex, onUse }) {
       } catch (e) { console.warn('rep camera:', e); if (!stop) setState('error') }
     })()
     return () => { stop = true; cancelAnimationFrame(raf); stream && stream.getTracks().forEach(tr => tr.stop()) }
-  }, [])
+  }, [shown])
 
   const draw = (pts, w, h) => {
     const c = canvas.current; if (!c) return

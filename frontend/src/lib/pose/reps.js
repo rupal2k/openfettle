@@ -61,6 +61,8 @@ export function repCounter(rule) {
   return {
     get reps() { return reps },
     reset() { phase = 'wait'; low = 180; reps = 0; cue = null; last.length = 0 },
+    // after a pause (the app was in the background): keep the count, wait for standing straight again
+    rearm() { phase = 'wait'; low = 180; last.length = 0 },
     push(raw) {
       let event = null
       if (raw != null) {

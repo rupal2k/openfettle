@@ -89,7 +89,7 @@ No accounts and no roles: the person holding the unlocked phone owns all data. A
 | `INTERNET` | Open Food Facts, jsDelivr media + ONNX runtime, Hugging Face model | never (normal permission) |
 | `VIBRATE` | timers (`lib/sound.js`) | never |
 | `SCHEDULE_EXACT_ALARM` | workout-day reminder to the minute | Android grants or the user toggles it in system settings; the app never prompts |
-| `CAMERA` + `uses-feature camera required=false` | barcode scan via `getUserMedia` in the WebView | on first scan; deny → type the code |
+| `CAMERA` + `uses-feature camera required=false` | barcode scan and the camera rep counter via `getUserMedia` in the WebView | on first use; deny → type the code / "Camera unavailable" |
 | `<queries>` `IMAGE_CAPTURE` | "Take photo" must see the phone's camera app on Android 11+ | — |
 | Notifications (runtime, via `@capacitor/local-notifications`) | reminder | only from the Settings reminder toggle (`syncReminder(…, true)`) |
 

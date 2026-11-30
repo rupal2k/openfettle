@@ -38,7 +38,7 @@ const bundled = (dir, files, { emit = true } = {}) => {
     configureServer(server) {
       server.middlewares.use('/' + dir + '/', (req, res, next) => {
         const f = decodeURIComponent((req.url || '').split('?')[0].replace(/^\//, ''))
-        if (!files[f]) return next()
+        if (!Object.hasOwn(files, f)) return next()   // not files[f]: '__proto__' would pass
         res.setHeader('Content-Type', f.endsWith('.js') ? 'text/javascript' : f.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream')
         res.end(readFileSync(src(f)))
       })
