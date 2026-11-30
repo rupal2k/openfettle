@@ -41,7 +41,7 @@ your health data.
 | Cloudflare Pages (openfettle-library.pages.dev) | You open Library → Videos (at most once an hour) | A request for the video list and its thumbnails; nothing about you |
 | GitHub | Only if you tap "Check for updates" or turn on "Tell me about new versions" | A request for the latest version number |
 
-Tapping a video in Library → Videos opens it on YouTube (in the YouTube app if you have it), under YouTube's own terms and privacy policy. Nothing is sent to YouTube before you tap.
+Tapping a video in Library → Videos plays it from YouTube in a browser window over the app (close it to come back), under YouTube's own terms and privacy policy. Nothing is sent to YouTube before you tap.
 
 These services see your IP address, like any website you visit; their own privacy policies
 apply.

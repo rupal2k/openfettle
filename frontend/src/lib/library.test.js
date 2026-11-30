@@ -134,3 +134,27 @@ describe('stalled body', () => {
     expect(lib.stale).toBe(true)
   })
 })
+
+describe('openVideo', async () => {
+  const { openVideo } = await import('./library.js')
+  it('in the app: opens the in-app browser window over OpenFettle', async () => {
+    const calls = []
+    await openVideo('j_5du-KhOu4', { native: true, browser: { open: async o => calls.push(o) }, open: () => calls.push('window') })
+    expect(calls).toEqual([{ url: 'https://www.youtube.com/watch?v=j_5du-KhOu4' }])
+  })
+  it('in a browser (self-hosted web app): a new tab', async () => {
+    const calls = []
+    await openVideo('j_5du-KhOu4', { native: false, open: (u, t, f) => calls.push([u, t, f]) })
+    expect(calls).toEqual([['https://www.youtube.com/watch?v=j_5du-KhOu4', '_blank', 'noopener']])
+  })
+  it('refuses an id that is not a YouTube id', async () => {
+    const calls = []
+    await openVideo('https://evil.example/x', { native: true, browser: { open: async o => calls.push(o) }, open: () => calls.push('window') })
+    expect(calls).toEqual([])
+  })
+  it('falls back to a new tab if the in-app browser fails', async () => {
+    const calls = []
+    await openVideo('j_5du-KhOu4', { native: true, browser: { open: async () => { throw new Error('no plugin') } }, open: u => calls.push(u) })
+    expect(calls).toEqual(['https://www.youtube.com/watch?v=j_5du-KhOu4'])
+  })
+})

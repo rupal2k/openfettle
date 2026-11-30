@@ -69,12 +69,17 @@ export default {
 
     // the app goes to the background: the camera stops; back on screen it starts again
     if (started) {
+      await p.evaluate(() => { window.__vis = []; document.addEventListener('visibilitychange', () => window.__vis.push(document.hidden ? 'H' : 'S'))
+        const md = navigator.mediaDevices, gum = md.getUserMedia.bind(md)
+        md.getUserMedia = c => { window.__vis.push('g'); return gum(c).then(s => { window.__vis.push('ok'); return s }, e => { window.__vis.push('err:' + e.name); throw e }) }
+        const w = console.warn; console.warn = (...a) => { window.__vis.push('warn:' + String(a[1] ?? a[0]).slice(0, 60)); w(...a) } })
       shell('input', 'keyevent', 'KEYCODE_HOME')
       check('leaving the app releases the camera', await waitFor(() => lastCameraEvent() === 'DISCONNECT', { timeout: 6000, label: 'the camera to be released' }).then(() => true).catch(() => false))
       shell('am', 'start', '-n', ACTIVITY)
       app = await t.reconnect(); p = app.page
       const back = await waitFor(() => lastCameraEvent() === 'CONNECT' && app.page.evaluate(() => { const v = document.querySelector('[role=dialog] video'); return !!v && v.readyState >= 2 }), { timeout: 15000, label: 'the camera to start again' }).then(() => true).catch(() => false)
-      check('coming back starts the camera again', back)
+      // on a failure, say what the sheet shows (an error message, still loading) and the camera's last event
+      check('coming back starts the camera again', back, back ? '' : `${JSON.stringify(await p.evaluate(() => { const v = document.querySelector('[role=dialog] video'); return v && { rs: v.readyState, track: v.srcObject?.getVideoTracks?.()[0]?.readyState, hidden: document.hidden, vis: (window.__vis || ['none']).join(',') } }))} · ${lastCameraEvent()} · ${(await app.sheet().innerText().catch(() => '?')).replace(/\s+/g, ' ').slice(0, 40)}`)
     }
     // Delete the download: the next open offers it again (and this run leaves nothing behind)
     if (started) {

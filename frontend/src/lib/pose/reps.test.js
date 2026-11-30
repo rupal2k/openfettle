@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { RULES, ruleFor, jointAngle, repCounter } from './reps.js'
+import { RULES, ruleFor, jointAngle, repCounter, cameraRun } from './reps.js'
 
 const run = (rule, seq) => { const c = repCounter(rule); return seq.map(a => c.push(a)) }
 const squat = ruleFor({ id: '0043' })
@@ -135,5 +135,22 @@ describe('inPosition', async () => {
     expect(inPosition(upright, rule('0294'))).toBe(true)
     expect(inPosition(flat, rule('0294'))).toBe(false)
     expect(inPosition([], rule('0294'))).toBe(false)
+  })
+})
+
+describe('cameraRun (when the camera must start again)', () => {
+  it('a hide and a show delivered together still restart the camera', () => {
+    // Android pauses the page in the background and delivers both events on return, while the
+    // WebView has already ended the camera track: React batches them, so the state must differ
+    const start = cameraRun(undefined, false)
+    const back = cameraRun(cameraRun(start, true), false)
+    expect(back.on).toBe(true)
+    expect(back).not.toEqual(start)
+  })
+  it('hidden turns the camera off', () => {
+    expect(cameraRun(cameraRun(undefined, false), true).on).toBe(false)
+  })
+  it('opening while hidden starts off', () => {
+    expect(cameraRun(undefined, true).on).toBe(false)
   })
 })

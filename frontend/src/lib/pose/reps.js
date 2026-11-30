@@ -106,3 +106,9 @@ export function repCounter(rule) {
     },
   }
 }
+
+// The camera's run state across the app going to the background and back. Every return counts as a
+// new run (n), not just a change of on: Android pauses the page in the background and delivers
+// "hidden" and "shown" together on return, which React batches into no change, while the WebView
+// has already ended the camera track. A new n makes the sheet start the camera again.
+export const cameraRun = (prev = { on: false, n: 0 }, hidden) => hidden ? { ...prev, on: false } : { on: true, n: prev.n + 1 }
