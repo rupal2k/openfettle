@@ -37,6 +37,13 @@ export const fixtures = {
     s.dayPlan = { [iso()]: s.routines.find(r => r.name === FACTS.todayRoutine).id }
     return s
   },
+  // trained, with today planned as push-ups (camera rep counter) then bench press (no counter)
+  repcam: () => {
+    const s = fixtures.trained()
+    const r = { id: 'ofreg-repcam', name: 'Camera reps', emoji: '📷', ex: [{ id: '0662', sets: 3, reps: 10 }, { id: '0025', sets: 3, reps: 8 }] }
+    s.routines = [...s.routines, r]; s.dayPlan = { [iso()]: r.id }; s.askWeight = false
+    return s
+  },
   // trained, plus self-check results: WHO-5 taken 20 days ago (32/100, due again) and a PHQ-9 3 days ago
   selfchecks: () => {
     const s = fixtures.trained(), now = Date.now()

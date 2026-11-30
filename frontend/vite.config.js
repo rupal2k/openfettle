@@ -26,32 +26,41 @@ const dropUnusedOrtWasm = {
   generateBundle(_, bundle) { for (const k of Object.keys(bundle)) if (/ort-wasm[^/]*\.wasm$/.test(k)) delete bundle[k] },
 }
 
-// On-device OCR for photographed and scanned lab reports (lib/labs/ocr.js). The Tesseract worker,
-// its SIMD core and the English model ship inside the app under ocr/, so OCR never fetches
-// anything: dev serves them from node_modules, the build emits them as plain files.
-const OCR_FILES = {
-  'worker.min.js': 'tesseract.js/dist/worker.min.js',
-  'tesseract-core-simd-lstm.wasm.js': 'tesseract.js-core/tesseract-core-simd-lstm.wasm.js',
-  'eng.traineddata.gz': '@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz',
+// Files that ship inside the app as plain assets under <dir>/, so the features using them never
+// fetch anything: dev serves them from disk, the build emits them.
+// OCR for photographed and scanned lab reports (lib/labs/ocr.js): Tesseract worker, SIMD core, English model.
+// Pose for the camera rep counter: dev only. Built apps download these on first use from jsDelivr,
+// hash-checked (lib/pose/landmarker.js); the dev server serves the same files to try that flow.
+const bundled = (dir, files, { emit = true } = {}) => {
+  const src = f => fileURLToPath(new URL('./' + files[f], import.meta.url))
+  return {
+    name: dir + '-assets',
+    configureServer(server) {
+      server.middlewares.use('/' + dir + '/', (req, res, next) => {
+        const f = decodeURIComponent((req.url || '').split('?')[0].replace(/^\//, ''))
+        if (!files[f]) return next()
+        res.setHeader('Content-Type', f.endsWith('.js') ? 'text/javascript' : f.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream')
+        res.end(readFileSync(src(f)))
+      })
+    },
+    generateBundle() {
+      if (emit) for (const f of Object.keys(files)) this.emitFile({ type: 'asset', fileName: dir + '/' + f, source: readFileSync(src(f)) })
+    },
+  }
 }
-const ocrPath = f => fileURLToPath(new URL('./node_modules/' + OCR_FILES[f], import.meta.url))
-const ocrAssets = {
-  name: 'ocr-assets',
-  configureServer(server) {
-    server.middlewares.use('/ocr/', (req, res, next) => {
-      const f = decodeURIComponent((req.url || '').split('?')[0].replace(/^\//, ''))
-      if (!OCR_FILES[f]) return next()
-      res.setHeader('Content-Type', f.endsWith('.js') ? 'text/javascript' : 'application/octet-stream')
-      res.end(readFileSync(ocrPath(f)))
-    })
-  },
-  generateBundle() {
-    for (const f of Object.keys(OCR_FILES)) this.emitFile({ type: 'asset', fileName: 'ocr/' + f, source: readFileSync(ocrPath(f)) })
-  },
-}
+const ocrAssets = bundled('ocr', {
+  'worker.min.js': 'node_modules/tesseract.js/dist/worker.min.js',
+  'tesseract-core-simd-lstm.wasm.js': 'node_modules/tesseract.js-core/tesseract-core-simd-lstm.wasm.js',
+  'eng.traineddata.gz': 'node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz',
+})
+const poseAssets = bundled('pose', {
+  'vision_wasm_internal.js': 'node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_internal.js',
+  'vision_wasm_internal.wasm': 'node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_internal.wasm',
+  'pose_landmarker_full.task': 'pose/pose_landmarker_full.task',
+}, { emit: false })
 
 export default defineConfig({
-  plugins: [react(), dropUnusedOrtWasm, ocrAssets],
+  plugins: [react(), dropUnusedOrtWasm, ocrAssets, poseAssets],
   // shown in Settings, so a phone can tell which build it runs
   define: { __ORT_RUNTIME__: JSON.stringify(ORT_RUNTIME), __APP_VERSION__: JSON.stringify(JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version) },
   base: './',
