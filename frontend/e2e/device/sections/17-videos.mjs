@@ -31,7 +31,7 @@ export default {
     check('nothing is requested from YouTube or Google before a tap', google.length === 0, google.slice(0, 2).join(', ') || `${res.filter(u => /pages\.dev/.test(u)).length} requests to the library site`)
     await app.tap(p.locator('.list button.item').first(), { after: 300 })
     const opened = await p.evaluate(() => window.__videoOpened)
-    check('a tap opens that video's YouTube link', opened.length === 1 && /^https:\/\/www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}$/.test(opened[0]), opened[0])
+    check("a tap opens that video's YouTube link", opened.length === 1 && /^https:\/\/www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}$/.test(opened[0]), opened[0])
     manual('the video plays in the in-app browser window', 'Library → Videos → tap any video: it opens in a browser window over the app; the close button and Back both return to Videos')
   },
 }

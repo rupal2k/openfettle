@@ -6,7 +6,7 @@ import { useUI } from './store/useUI.js'
 import { useStore } from './store/useStore.js'
 import { t } from './lib/i18n.js'
 import { beep, vibrate } from './lib/sound.js'
-import { ruleFor, jointAngle, inPosition, repCounter } from './lib/pose/reps.js'
+import { ruleFor, jointAngle, inPosition, repCounter, cameraRun } from './lib/pose/reps.js'
 import { poseLandmarker, poseInstalled, installPose, deletePose, POSE_BYTES } from './lib/pose/landmarker.js'
 import { Button } from './components/ui.jsx'
 import Icon from './components/Icon.jsx'
@@ -34,15 +34,15 @@ function Live({ ex, onUse }) {
   // The camera runs only while the app is on screen: hidden (home button, another app, screen
   // off) stops it here rather than relying on the WebView; back on screen starts it again and
   // keeps the count, counting from standing straight once more.
-  const [shown, setShown] = useState(() => !document.hidden)
+  const [run, setRun] = useState(() => cameraRun(undefined, document.hidden))
   useEffect(() => {
-    const f = () => setShown(!document.hidden)
+    const f = () => setRun(r => cameraRun(r, document.hidden))
     document.addEventListener('visibilitychange', f)
     return () => document.removeEventListener('visibilitychange', f)
   }, [])
 
   useEffect(() => {
-    if (!shown) return
+    if (!run.on) return
     counter.current.rearm()
     setState('loading')
     let stream, raf, stop = false, lost = 0, lostCue = false
@@ -83,7 +83,7 @@ function Live({ ex, onUse }) {
       } catch (e) { console.warn('rep camera:', e); if (!stop) setState('error') }
     })()
     return () => { stop = true; cancelAnimationFrame(raf); stream && stream.getTracks().forEach(tr => tr.stop()) }
-  }, [shown])
+  }, [run.on, run.n])
 
   const draw = (pts, w, h) => {
     const c = canvas.current; if (!c) return
