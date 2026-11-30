@@ -1564,4 +1564,5 @@ export default {
   'Did the count match what you did?': 'Il conteggio corrispondeva a ciò che hai fatto?',
   'Your answer stays on this phone and goes into your backups. Nothing is sent.': 'La tua risposta resta su questo telefono e finisce nei tuoi backup. Non viene inviato nulla.',
   'It was off': 'Era sbagliato',
+  'Get into the start position, side-on to the phone': 'Mettiti in posizione di partenza, di lato rispetto al telefono',
 }

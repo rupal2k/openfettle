@@ -6,7 +6,7 @@ import { useUI } from './store/useUI.js'
 import { useStore } from './store/useStore.js'
 import { t } from './lib/i18n.js'
 import { beep, vibrate } from './lib/sound.js'
-import { ruleFor, jointAngle, repCounter } from './lib/pose/reps.js'
+import { ruleFor, jointAngle, inPosition, repCounter } from './lib/pose/reps.js'
 import { poseLandmarker, poseInstalled, installPose, deletePose, POSE_BYTES } from './lib/pose/landmarker.js'
 import { Button } from './components/ui.jsx'
 import Icon from './components/Icon.jsx'
@@ -63,7 +63,8 @@ function Live({ ex, onUse }) {
             const r = lm.detectForVideo(v, ts)
             const pts = r.landmarks && r.landmarks[0]
             draw(pts, v.videoWidth, v.videoHeight)
-            const a = pts ? jointAngle(pts, rule.joint, v.videoWidth, v.videoHeight) : null
+            // only frames showing the exercise's position count (see RULES.pose)
+            const a = pts && inPosition(pts, rule, v.videoWidth, v.videoHeight) ? jointAngle(pts, rule.joint, v.videoWidth, v.videoHeight) : null
             lost = a == null ? lost + 1 : 0
             // QA hook: a tester sets globalThis.__repTrace = [] to record the angle seen per frame
             globalThis.__repTrace?.push(a == null ? null : Math.round(a))
@@ -71,7 +72,8 @@ function Live({ ex, onUse }) {
             if (o.event === 'rep') { setReps(o.reps); repTone(soundRef.current); vibrate(30) }
             if (o.event === 'short') shortTone(soundRef.current)
             if (o.event) setCue(o.cue ? t(o.cue) : '')
-            if (lost === 45) setCue(t('Step back so your whole body is in view'))  // ~1.5 s at 30 fps
+            // ~1.5 s at 30 fps: someone in view but out of position, or nobody (fully) in view
+            if (lost === 45) setCue(pts ? t('Get into the start position, side-on to the phone') : t('Step back so your whole body is in view'))
             if (a != null && lostCue) setCue('')
             lostCue = lost >= 45
           } } catch (e) { console.warn('rep camera:', e); stop = true; stream.getTracks().forEach(tr => tr.stop()); setState('error'); return }

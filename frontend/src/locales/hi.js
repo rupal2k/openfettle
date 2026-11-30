@@ -1564,4 +1564,5 @@ export default {
   'Did the count match what you did?': 'क्या गिनती आपके किए से मेल खाती थी?',
   'Your answer stays on this phone and goes into your backups. Nothing is sent.': 'आपका जवाब इसी फ़ोन पर रहता है और आपके बैकअप में जाता है। कुछ भी भेजा नहीं जाता।',
   'It was off': 'मेल नहीं खाती थी',
+  'Get into the start position, side-on to the phone': 'शुरुआती स्थिति में आएँ, फ़ोन की ओर बगल से',
 }

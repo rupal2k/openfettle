@@ -1564,4 +1564,5 @@ export default {
   'Did the count match what you did?': 'Совпал ли подсчёт с тем, что вы сделали?',
   'Your answer stays on this phone and goes into your backups. Nothing is sent.': 'Ваш ответ остаётся на этом телефоне и попадает в резервные копии. Ничего не отправляется.',
   'It was off': 'Не совпал',
+  'Get into the start position, side-on to the phone': 'Займите исходное положение, боком к телефону',
 }

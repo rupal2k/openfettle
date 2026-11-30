@@ -1564,4 +1564,5 @@ export default {
   'Did the count match what you did?': 'Sayım yaptığınla eşleşti mi?',
   'Your answer stays on this phone and goes into your backups. Nothing is sent.': 'Cevabın bu telefonda kalır ve yedeklerine eklenir. Hiçbir şey gönderilmez.',
   'It was off': 'Tutmadı',
+  'Get into the start position, side-on to the phone': 'Başlangıç pozisyonuna geç, telefona yan dur',
 }

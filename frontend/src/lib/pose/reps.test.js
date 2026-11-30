@@ -108,3 +108,32 @@ describe('pinned pose downloads', async () => {
     for (const f of POSE_FILES) expect(f.url).toMatch(/^https:\/\/cdn\.jsdelivr\.net\//)   // the only download host the CSP allows for this
   })
 })
+
+describe('inPosition', async () => {
+  const { inPosition, torsoTilt } = await import('./reps.js')
+  const pt = (x, y, visibility = 1) => ({ x, y, visibility })
+  // shoulders at (sx, sy), hips at (hx, hy), ankles visible or not
+  const body = (sx, sy, hx, hy, ankles = 1) => { const lm = []; lm[11] = lm[12] = pt(sx, sy); lm[23] = lm[24] = pt(hx, hy); lm[27] = lm[28] = pt(hx, hy + 0.4, ankles); return lm }
+  const upright = body(0.5, 0.2, 0.5, 0.5), flat = body(0.2, 0.6, 0.6, 0.62), leaning = body(0.45, 0.3, 0.6, 0.55)
+  const rule = id => ruleFor({ id })
+  it('measures the torso tilt from vertical', () => {
+    expect(torsoTilt(upright)).toBeCloseTo(0)
+    expect(torsoTilt(flat)).toBeGreaterThan(80)
+  })
+  it('push-ups count only with the body near horizontal: arms moving at a desk do not', () => {
+    expect(inPosition(flat, rule('0662'))).toBe(true)
+    expect(inPosition(upright, rule('0662'))).toBe(false)
+    expect(inPosition(body(0.3, 0.35, 0.6, 0.6), rule('0493'))).toBe(true)   // incline push-up, ~50°
+  })
+  it('squats and lunges need an ankle in view and the torso up', () => {
+    expect(inPosition(upright, rule('0043'))).toBe(true)
+    expect(inPosition(leaning, rule('0043'))).toBe(true)                     // forward lean at the bottom
+    expect(inPosition(body(0.5, 0.2, 0.5, 0.5, 0.1), rule('0043'))).toBe(false)   // feet out of frame
+    expect(inPosition(flat, rule('1460'))).toBe(false)
+  })
+  it('curls need an upright torso, and nothing counts without shoulders and hips', () => {
+    expect(inPosition(upright, rule('0294'))).toBe(true)
+    expect(inPosition(flat, rule('0294'))).toBe(false)
+    expect(inPosition([], rule('0294'))).toBe(false)
+  })
+})

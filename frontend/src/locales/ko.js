@@ -1564,4 +1564,5 @@ export default {
   'Did the count match what you did?': '센 횟수가 실제로 한 것과 맞았나요?',
   'Your answer stays on this phone and goes into your backups. Nothing is sent.': '답변은 이 휴대폰에만 남고 백업에 포함됩니다. 아무것도 전송되지 않습니다.',
   'It was off': '맞지 않았어요',
+  'Get into the start position, side-on to the phone': '시작 자세를 잡고 휴대폰을 향해 옆으로 서세요',
 }

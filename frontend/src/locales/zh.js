@@ -1564,4 +1564,5 @@ export default {
   'Did the count match what you did?': '计数和你实际做的一致吗？',
   'Your answer stays on this phone and goes into your backups. Nothing is sent.': '你的回答只保存在这台手机上，并包含在备份中。不会发送任何内容。',
   'It was off': '不一致',
+  'Get into the start position, side-on to the phone': '请进入起始姿势，侧身对着手机',
 }
