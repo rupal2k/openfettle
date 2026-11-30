@@ -11,6 +11,7 @@ export const SECTIONS = [
 const ID = /^[A-Za-z0-9_-]{11}$/
 const KNOWN = new Set(SECTIONS.map(([id]) => id))
 const MAX = 200
+const MAX_BYTES = 512 * 1024   // 26 videos are ~10 KB; anything this big is broken or not ours
 const HOUR = 3600e3
 const CACHE = 'openfit-library-v1'
 const KEY = () => LIB_BASE + 'library.json'
@@ -27,7 +28,8 @@ export function parseLibrary(raw) {
   if (!raw || typeof raw !== 'object' || raw.v !== 1 || !Array.isArray(raw.videos) || raw.videos.length > MAX) return null
   const videos = raw.videos.filter(video)
     .map(v => ({ id: v.id, title: v.title, creator: v.creator, seconds: v.seconds, section: v.section, lang: v.lang === 'hi' ? 'hi' : 'en' }))
-  return { updated: typeof raw.updated === 'string' ? raw.updated.slice(0, 10) : '', videos }
+  const day = typeof raw.updated === 'string' ? raw.updated.slice(0, 10) : ''
+  return { updated: /^\d{4}-\d{2}-\d{2}$/.test(day) && !isNaN(Date.parse(day)) ? day : '', videos }
 }
 
 async function openCache() {
@@ -46,7 +48,10 @@ export async function loadLibrary({ fetchFn = fetch, now = Date.now() } = {}) {
   try {
     const res = await fetchFn(KEY())
     if (!res.ok) throw new Error('HTTP ' + res.status)
-    const data = JSON.parse(await res.text())
+    if (+res.headers?.get?.('content-length') > MAX_BYTES) throw new Error('library too large')
+    const text = await res.text()
+    if (text.length > MAX_BYTES) throw new Error('library too large')
+    const data = JSON.parse(text)
     const lib = parseLibrary(data)
     if (!lib) throw new Error('bad library')
     if (c) await c.put(KEY(), new Response(JSON.stringify({ fetchedAt: now, data }))).catch(() => {})

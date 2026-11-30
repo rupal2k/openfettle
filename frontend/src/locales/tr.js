@@ -1553,4 +1553,5 @@ export default {
   'Warm-up, mobility and yoga': 'Isınma, hareketlilik ve yoga',
   'Breathing and calm': 'Nefes ve sakinlik',
   'Food basics': 'Beslenmenin temelleri',
+  'Offline: showing the saved list': 'Çevrimdışı: kayıtlı liste',
 }

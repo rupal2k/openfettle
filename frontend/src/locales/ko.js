@@ -1553,4 +1553,5 @@ export default {
   'Warm-up, mobility and yoga': '준비 운동, 가동성, 요가',
   'Breathing and calm': '호흡과 진정',
   'Food basics': '식단 기초',
+  'Offline: showing the saved list': '오프라인: 저장된 목록 표시 중',
 }

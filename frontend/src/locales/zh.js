@@ -1553,4 +1553,5 @@ export default {
   'Warm-up, mobility and yoga': '热身、灵活性与瑜伽',
   'Breathing and calm': '呼吸与放松',
   'Food basics': '饮食基础',
+  'Offline: showing the saved list': '离线：显示已保存的列表',
 }

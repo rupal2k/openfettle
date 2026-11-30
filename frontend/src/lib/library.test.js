@@ -80,3 +80,27 @@ describe('loadLibrary', () => {
     expect(lib.stale).toBe(true)
   })
 })
+
+describe('audit fixes', () => {
+  const now = Date.parse('2026-12-01T10:00:00Z')
+  it('a response over 512 KB is refused and the cached copy kept', async () => {
+    await loadLibrary({ fetchFn: ok(catalogue()), now })
+    const huge = JSON.stringify(catalogue()) + ' '.repeat(600 * 1024)
+    const lib = await loadLibrary({ fetchFn: ok(huge), now: now + 2 * HOUR })
+    expect(lib.stale).toBe(true)
+  })
+  it('an updated value that is not a date becomes empty (no "Invalid Date" on screen)', () => {
+    expect(parseLibrary({ ...catalogue(), updated: 'yesterday' }).updated).toBe('')
+    expect(parseLibrary({ ...catalogue(), updated: '2026-11-30T09:00:00Z' }).updated).toBe('2026-11-30')
+  })
+})
+
+describe('size check before reading', () => {
+  it('a declared Content-Length over the cap is refused without reading the body', async () => {
+    const now = Date.parse('2026-12-01T10:00:00Z')
+    let read = false
+    const res = { ok: true, headers: new Headers({ 'content-length': String(5 * 1024 * 1024) }), text: async () => { read = true; return '{}' } }
+    expect(await loadLibrary({ fetchFn: async () => res, now })).toBe(null)
+    expect(read).toBe(false)
+  })
+})

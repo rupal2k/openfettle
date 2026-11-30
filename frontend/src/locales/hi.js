@@ -1553,4 +1553,5 @@ export default {
   'Warm-up, mobility and yoga': 'वार्म-अप, मोबिलिटी और योग',
   'Breathing and calm': 'साँस और शांति',
   'Food basics': 'खान-पान की बुनियादी बातें',
+  'Offline: showing the saved list': 'ऑफ़लाइन: सहेजी गई सूची दिखाई जा रही है',
 }

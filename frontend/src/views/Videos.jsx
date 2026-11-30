@@ -35,13 +35,13 @@ export default function Videos() {
   const chip = (id, label) => <button key={id || 'all'} type="button" className={'chip nocap' + (sec === id ? ' on' : '')}
     aria-pressed={sec === id} onClick={() => setSec(id)}>{label}</button>
   return <>
-    {lib.stale && <div className="small dim" style={{ marginBottom: 8 }}>{t('Offline: showing the list from {0}', fmtDate(lib.updated))}</div>}
+    {lib.stale && <div className="small dim" style={{ marginBottom: 8 }}>{lib.updated ? t('Offline: showing the list from {0}', fmtDate(lib.updated)) : t('Offline: showing the saved list')}</div>}
     <div className="lib-plans-row" role="group" aria-label={t('Video topics')} style={{ marginBottom: 12 }}>
       {chip('', t('All'))}
       {present.map(([id, name]) => chip(id, t(name)))}
     </div>
     {(sec ? present.filter(([id]) => id === sec) : present).map(([id, name]) => <section key={id}>
-      <h4 className="sec">{t(name)}</h4>
+      <h4 className="sec" aria-level={2}>{t(name)}</h4>
       <div className="list">{shown.filter(v => v.section === id).map(v =>
         <button key={v.id} type="button" className="item" style={{ width: '100%', textAlign: 'left', font: 'inherit', color: 'inherit' }}
           onClick={() => window.open(watchUrl(v.id), '_blank', 'noopener')} aria-label={`${v.title}, ${v.creator}, ${fmtSec(v.seconds)}`}>

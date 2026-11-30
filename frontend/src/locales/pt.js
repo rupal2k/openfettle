@@ -1553,4 +1553,5 @@ export default {
   'Warm-up, mobility and yoga': 'Aquecimento, mobilidade e ioga',
   'Breathing and calm': 'Respiração e calma',
   'Food basics': 'Noções de alimentação',
+  'Offline: showing the saved list': 'Offline: lista guardada',
 }
