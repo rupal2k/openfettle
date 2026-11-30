@@ -58,24 +58,24 @@ With all 14 "Keep" and no "Maybe", v1 would have 14 videos, below the 25–35 ta
 
 Picked from YouTube searches for each gap, favouring channels run by physical therapists or established strength coaches, plain tutorials over hype titles, and videos under 15 minutes. All found live on 2026-11-30.
 
-### Proposed keep (12)
+### Proposed keep (12): approved by the owner 2026-11-30
 
 | # | Section | Video | Creator (credentials) | Length | OK? |
 |---|---|---|---|---|---|
-| 24 | Form and technique | [How To Squat Correctly (No Back Pain)](https://www.youtube.com/watch?v=my0tLDaWyDU) | Squat University (Dr. Aaron Horschig, physical therapist) | 7 min | ? |
-| 25 | Form and technique | [How To Deadlift: Starting Strength 5 Step Deadlift](https://www.youtube.com/watch?v=wYREQkVtvEc) | Alan Thrall (strength coach) | 8 min | ? |
-| 26 | Form and technique | [Learning to Bench Press, The Starting Strength Method](https://www.youtube.com/watch?v=rxD321l2svE) | Starting Strength (coaching organisation) | 5 min | ? |
-| 27 | Form and technique | [How to Overhead Press With Mark Rippetoe](https://www.youtube.com/watch?v=CnBmiBqp-AI) | Art of Manliness with Mark Rippetoe (strength coach) | 11 min | ? |
-| 28 | Form and technique | [How to Perfect Your Dumbbell Row, Form Check](https://www.youtube.com/watch?v=roCP6wCXPqo) | Men's Health | 3 min | ? |
-| 29 | Form and technique | [The Perfect Push Up, Do it right!](https://www.youtube.com/watch?v=IODxDxX7oi4) | Calisthenicmovement (calisthenics coaches) | 3 min | ? |
-| 30 | Form and technique | [Lunges For Beginners, How To Do A Lunge Without Pain](https://www.youtube.com/watch?v=fydLSJlGx-0) | Jessica Valant (physical therapist) | 6 min | ? |
-| 31 | Form and technique | [How To Plank (Proper Form, Cues, Progressions)](https://www.youtube.com/watch?v=A2b2EmIg0dA) | E3 Rehab (physical therapists) | 3 min | ? |
-| 32 | Form and technique | [First Day at Gym, Workout for Beginners](https://www.youtube.com/watch?v=51VupvTTSno) | Yatinder Singh (coach; **Hindi**) | 14 min | ? |
-| 33 | Breathing and calm | [Reduce Anxiety and Stress with the Physiological Sigh](https://www.youtube.com/watch?v=rBdhqBGqiMc) | Andrew Huberman (Stanford neuroscientist) | 2 min | ? |
-| 34 | Breathing and calm | [5-Minute Stress Buster, Box Breathing](https://www.youtube.com/watch?v=8TTABLdGCKI) | Saurabh Bothra (yoga teacher; Hindi/English) | 6 min | ? |
-| 35 | Warm-up, mobility and yoga | [Warm up Exercises Before Workout, Hindi Follow Along](https://www.youtube.com/watch?v=wmvsCvVgmIw) | Being The Fittest (small channel; **Hindi**) | 6 min | ? |
+| 24 | Form and technique | [How To Squat Correctly (No Back Pain)](https://www.youtube.com/watch?v=my0tLDaWyDU) | Squat University (Dr. Aaron Horschig, physical therapist) | 7 min | yes |
+| 25 | Form and technique | [How To Deadlift: Starting Strength 5 Step Deadlift](https://www.youtube.com/watch?v=wYREQkVtvEc) | Alan Thrall (strength coach) | 8 min | yes |
+| 26 | Form and technique | [Learning to Bench Press, The Starting Strength Method](https://www.youtube.com/watch?v=rxD321l2svE) | Starting Strength (coaching organisation) | 5 min | yes |
+| 27 | Form and technique | [How to Overhead Press With Mark Rippetoe](https://www.youtube.com/watch?v=CnBmiBqp-AI) | Art of Manliness with Mark Rippetoe (strength coach) | 11 min | yes |
+| 28 | Form and technique | [How to Perfect Your Dumbbell Row, Form Check](https://www.youtube.com/watch?v=roCP6wCXPqo) | Men's Health | 3 min | yes |
+| 29 | Form and technique | [The Perfect Push Up, Do it right!](https://www.youtube.com/watch?v=IODxDxX7oi4) | Calisthenicmovement (calisthenics coaches) | 3 min | yes |
+| 30 | Form and technique | [Lunges For Beginners, How To Do A Lunge Without Pain](https://www.youtube.com/watch?v=fydLSJlGx-0) | Jessica Valant (physical therapist) | 6 min | yes |
+| 31 | Form and technique | [How To Plank (Proper Form, Cues, Progressions)](https://www.youtube.com/watch?v=A2b2EmIg0dA) | E3 Rehab (physical therapists) | 3 min | yes |
+| 32 | Form and technique | [First Day at Gym, Workout for Beginners](https://www.youtube.com/watch?v=51VupvTTSno) | Yatinder Singh (coach; **Hindi**) | 14 min | yes |
+| 33 | Breathing and calm | [Reduce Anxiety and Stress with the Physiological Sigh](https://www.youtube.com/watch?v=rBdhqBGqiMc) | Andrew Huberman (Stanford neuroscientist) | 2 min | yes |
+| 34 | Breathing and calm | [5-Minute Stress Buster, Box Breathing](https://www.youtube.com/watch?v=8TTABLdGCKI) | Saurabh Bothra (yoga teacher; Hindi/English) | 6 min | yes |
+| 35 | Warm-up, mobility and yoga | [Warm up Exercises Before Workout, Hindi Follow Along](https://www.youtube.com/watch?v=wmvsCvVgmIw) | Being The Fittest (small channel; **Hindi**) | 6 min | yes |
 
-### Proposed maybe (5)
+### Proposed maybe (5): not chosen (left out of v1)
 
 | # | Section | Video | Creator | Length | Concern | OK? |
 |---|---|---|---|---|---|---|
@@ -85,4 +85,4 @@ Picked from YouTube searches for each gap, favouring channels run by physical th
 | 39 | Warm-up, mobility and yoga | [15 Min Daily Yoga Routine for Beginners (Follow Along), Hindi](https://www.youtube.com/watch?v=4K2xTVRDJgA) | Fit Tuber Hindi | 20 min | Good routine; the channel elsewhere sells "natural cure" claims | ? |
 | 40 | Warm-up, mobility and yoga | [Beginners ke liye Yoga, 10 Basic Asanas, Hindi](https://www.youtube.com/watch?v=oDP-89wRXUk) | Satvic Yoga | 16 min | Same concern as #18 (Satvic Movement) | ? |
 
-With the 12 proposed keeps, v1 has 26 videos: form and technique 10, follow-along 4, warm-up/mobility/yoga 6, breathing and calm 5, food basics 1. Food basics stays thin; the earlier "maybe" food videos (#18–#21) are the only candidates so far.
+**v1 list: the 26 approved videos** (14 + 12; no maybes): form and technique 10, follow-along 4, warm-up/mobility/yoga 6, breathing and calm 5, food basics 1. Food basics stays thin; the earlier "maybe" food videos (#18–#21) are the only candidates so far.
