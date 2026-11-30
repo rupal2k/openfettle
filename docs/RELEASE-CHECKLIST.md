@@ -45,6 +45,7 @@ Run on a real device with the **signed release APK**, installed over the previou
 ## 6. Exercises library
 - [ ] Search and body-part/equipment filters; detail sheet animation; add to routine; custom exercise
 - [ ] "Ready-made workouts" chips open the plan catalogue
+- [ ] Videos (Exercises → Videos): list loads with thumbnails, chips filter, a tap opens YouTube and Back returns to Videos, offline shows the cached list (or the "needs the internet" message on a fresh install), no request to youtube.com or ytimg.com before a tap
 
 ## 7. My Stats and History
 - [ ] Muscle map (incl. hard-sets mode), effort card, heatmap, body weight, exercise curves render with data and when empty

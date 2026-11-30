@@ -1540,4 +1540,18 @@ export default {
   'Start again': 'Baştan başla',
   'Regular exercise and strenuous (manual) work': 'Düzenli egzersiz ve ağır (bedensel) iş',
   'Regular exercise or strenuous (manual) work, not both': 'Düzenli egzersiz ya da ağır (bedensel) iş, ikisi birden değil',
+  // --- video library ---
+  'Videos': 'Videolar',
+  'Loading videos…': 'Videolar yükleniyor…',
+  'Videos need the internet the first time. Connect and try again.': 'Videolar ilk seferde internet gerektirir. Bağlan ve tekrar dene.',
+  'Try again': 'Tekrar dene',
+  'Offline: showing the list from {0}': 'Çevrimdışı: {0} tarihli liste',
+  'Video topics': 'Video konuları',
+  'Videos by independent creators on YouTube. OpenFettle isn’t affiliated with them and doesn’t check every claim.': 'YouTube’daki bağımsız içerik üreticilerinin videoları. OpenFettle onlarla bağlantılı değildir ve her iddiayı kontrol etmez.',
+  'Form and technique': 'Form ve teknik',
+  'Follow-along workouts': 'Birlikte yap antrenmanları',
+  'Warm-up, mobility and yoga': 'Isınma, hareketlilik ve yoga',
+  'Breathing and calm': 'Nefes ve sakinlik',
+  'Food basics': 'Beslenmenin temelleri',
+  'Offline: showing the saved list': 'Çevrimdışı: kayıtlı liste',
 }

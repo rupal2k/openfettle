@@ -1540,4 +1540,18 @@ export default {
   'Start again': 'फिर से शुरू करें',
   'Regular exercise and strenuous (manual) work': 'नियमित कसरत और मेहनत वाला (शारीरिक) काम',
   'Regular exercise or strenuous (manual) work, not both': 'नियमित कसरत या मेहनत वाला (शारीरिक) काम, दोनों नहीं',
+  // --- video library ---
+  'Videos': 'वीडियो',
+  'Loading videos…': 'वीडियो लोड हो रहे हैं…',
+  'Videos need the internet the first time. Connect and try again.': 'वीडियो के लिए पहली बार इंटरनेट चाहिए। कनेक्ट करके फिर से कोशिश करें।',
+  'Try again': 'फिर से कोशिश करें',
+  'Offline: showing the list from {0}': 'ऑफ़लाइन: {0} की सूची दिखाई जा रही है',
+  'Video topics': 'वीडियो के विषय',
+  'Videos by independent creators on YouTube. OpenFettle isn’t affiliated with them and doesn’t check every claim.': 'YouTube पर स्वतंत्र क्रिएटर्स के वीडियो। OpenFettle उनसे जुड़ा नहीं है और हर दावे की जाँच नहीं करता।',
+  'Form and technique': 'फ़ॉर्म और तकनीक',
+  'Follow-along workouts': 'साथ-साथ वर्कआउट',
+  'Warm-up, mobility and yoga': 'वार्म-अप, मोबिलिटी और योग',
+  'Breathing and calm': 'साँस और शांति',
+  'Food basics': 'खान-पान की बुनियादी बातें',
+  'Offline: showing the saved list': 'ऑफ़लाइन: सहेजी गई सूची दिखाई जा रही है',
 }

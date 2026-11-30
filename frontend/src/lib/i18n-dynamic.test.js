@@ -16,6 +16,7 @@ import { SCORES } from './labs/scores.js'
 import { INSTRUMENTS } from './selfcheck.js'
 import DISHES from '../data/food101-foods.json'
 import { PLAN_WHERE, PLAN_TEMPLATES } from './starter.js'
+import { SECTIONS as VIDEO_SECTIONS } from './library.js'
 
 const SRC = path.resolve(__dirname, '..')
 const read = f => fs.readFileSync(path.join(SRC, f), 'utf8')
@@ -40,6 +41,7 @@ export function dynamicKeys() {
   add([...read('lib/labs/scores.js').matchAll(/band\('((?:\\'|[^'])*)'/g)].map(m => m[1].replace(/\\'/g, "'")))
   add(Object.values(DISHES).map(d => d.name))   // t(o.food.name) on the photo review
   add(PLAN_WHERE.map(([, label]) => label))
+  add(VIDEO_SECTIONS.map(([, name]) => name))   // video library sections
   for (const p of PLAN_TEMPLATES) add([p.name, p.badge, p.desc, ...p.routines.map(r => r.name)])
   for (const e of Object.values(EXIDX)) add([e.bp, e.eq, e.tg])
   add(literalTable('nutrition-sheets.jsx', 'MEAL_LABEL'))
