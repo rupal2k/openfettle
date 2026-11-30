@@ -1554,4 +1554,6 @@ export default {
   'Breathing and calm': 'Nefes ve sakinlik',
   'Food basics': 'Beslenmenin temelleri',
   'Offline: showing the saved list': 'Çevrimdışı: kayıtlı liste',
+  'Library': 'Kütüphane',
+  'Hand-picked videos from YouTube creators': 'YouTube içerik üreticilerinden seçilmiş videolar',
 }

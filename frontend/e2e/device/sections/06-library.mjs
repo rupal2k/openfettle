@@ -4,7 +4,7 @@ import { sleep, waitFor } from '../lib/device.mjs'
 import { readState } from '../lib/app.mjs'
 
 export default {
-  id: '06-library', title: 'Exercises library', fixture: 'trained',
+  id: '06-library', title: 'Library: exercises', fixture: 'trained',
   async run({ app, check }) {
     const p = app.page, sheet = () => app.sheet()
     const list = () => app.text('#app .list')

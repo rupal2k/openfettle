@@ -30,7 +30,8 @@ export default function Library() {
   const f = eqOn ? base.filter(e => e.eq === eqOn) : base
 
   return <>
-    <div className="hdr"><div><h1>{t('Exercises')}</h1><div className="sub">{t('{0} exercises with animations', EXDB.length)}</div></div></div>
+    {/* the tab is the Library: exercises and videos; the subtitle follows the switch */}
+    <div className="hdr"><div><h1>{t('Library')}</h1><div className="sub">{tab === 'videos' ? t('Hand-picked videos from YouTube creators') : t('{0} exercises with animations', EXDB.length)}</div></div></div>
     <Segmented className="seg-range" value={tab} onChange={setTab}
       options={[{ value: 'ex', label: t('Exercises') }, { value: 'videos', label: t('Videos') }]} />
     <div style={{ height: 10 }} />

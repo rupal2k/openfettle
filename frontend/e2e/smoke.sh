@@ -27,7 +27,7 @@ adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
 sleep 12
 expect 'text="Home"'
 # tab labels exactly: the Exercises page also has a "Home" plan chip
-for tab in "My Plan" "My Stats" "My Meals" "Exercises" "Home"; do tap "$tab" exact; expect "text=\"$tab\""; done
+for tab in "My Plan" "My Stats" "My Meals" "Library" "Home"; do tap "$tab" exact; expect "text=\"$tab\""; done
 echo "ok: every tab renders"
 
 tap "My Stats" exact
