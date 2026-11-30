@@ -1554,4 +1554,6 @@ export default {
   'Breathing and calm': '呼吸与放松',
   'Food basics': '饮食基础',
   'Offline: showing the saved list': '离线：显示已保存的列表',
+  'Library': '资料库',
+  'Hand-picked videos from YouTube creators': '精选 YouTube 创作者视频',
 }

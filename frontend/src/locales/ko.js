@@ -1554,4 +1554,6 @@ export default {
   'Breathing and calm': '호흡과 진정',
   'Food basics': '식단 기초',
   'Offline: showing the saved list': '오프라인: 저장된 목록 표시 중',
+  'Library': '라이브러리',
+  'Hand-picked videos from YouTube creators': '엄선한 YouTube 크리에이터 동영상',
 }

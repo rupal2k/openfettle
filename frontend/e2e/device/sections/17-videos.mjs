@@ -33,6 +33,6 @@ export default {
     await app.tap(p.locator('.list button.item').first(), { after: 300 })
     const opened = await p.evaluate(() => window.__opened)
     check('a tap hands Android the YouTube link for that video', opened.length === 1 && /^https:\/\/www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}$/.test(opened[0]), opened[0])
-    manual('the tap opens the YouTube app', 'Exercises → Videos → tap any video: the YouTube app (or the browser) opens it; Back returns to Videos')
+    manual('the tap opens the YouTube app', 'Library → Videos → tap any video: the YouTube app (or the browser) opens it; Back returns to Videos')
   },
 }

@@ -1554,4 +1554,6 @@ export default {
   'Breathing and calm': 'साँस और शांति',
   'Food basics': 'खान-पान की बुनियादी बातें',
   'Offline: showing the saved list': 'ऑफ़लाइन: सहेजी गई सूची दिखाई जा रही है',
+  'Library': 'लाइब्रेरी',
+  'Hand-picked videos from YouTube creators': 'YouTube क्रिएटर्स के चुने हुए वीडियो',
 }

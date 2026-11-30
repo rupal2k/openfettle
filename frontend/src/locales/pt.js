@@ -1554,4 +1554,6 @@ export default {
   'Breathing and calm': 'Respiração e calma',
   'Food basics': 'Noções de alimentação',
   'Offline: showing the saved list': 'Offline: lista guardada',
+  'Library': 'Biblioteca',
+  'Hand-picked videos from YouTube creators': 'Vídeos escolhidos de criadores do YouTube',
 }
