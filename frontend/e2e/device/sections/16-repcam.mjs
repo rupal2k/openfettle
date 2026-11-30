@@ -17,7 +17,7 @@ export default {
     app = await t.relaunch()
     let p = app.page
     await app.startTodaysWorkout()
-    const camBtn = () => p.getByRole('button', { name: 'Count reps with the camera', exact: true })
+    const camBtn = () => p.getByRole('button', { name: 'Count reps with the camera (Beta)', exact: true })
     check('push-ups show the camera button', await camBtn().count() === 1)
 
     // log every request the page makes below MediaPipe's guard (installed when the model loads)
