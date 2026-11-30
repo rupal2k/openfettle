@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.10.0
+
+A video library, and a camera rep counter (beta).
+
+- 📚 **Library:** the Exercises tab is now Library, with Exercises and Videos side by side.
+- 🎬 **Videos:** 26 hand-picked teaching videos from independent creators on YouTube, by topic: form and technique for the main lifts, follow-along workouts, warm-up, mobility and yoga, breathing and calm, and food basics. A video plays in a browser window over the app; close it to come back. The list loads from openfettle-library.pages.dev, at most once an hour, and works offline from the last copy. Nothing is sent to YouTube until you tap a video.
+- 📷 **Count reps with the camera (beta):** on 27 common exercises (squats, lunges, push-ups and curls), prop the phone up side-on and the front camera counts your reps, says when one was short ("Go a bit lower"), and fills the set's reps for you to tick. It counts only when your body is in the exercise's position. It runs on your phone after a one-time 24 MB download; the video is never recorded or sent. English only for now.
+- 🔒 The pose model's runtime tries to send usage logs to Google; OpenFettle blocks them.
+
 ## 1.9.0
 
 Things that can help: activity suggestions under your Self-check results.

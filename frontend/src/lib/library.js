@@ -66,3 +66,19 @@ export async function loadLibrary({ fetchFn = fetch, now = Date.now(), timeoutMs
     return cached ? { ...cached, stale: true } : null
   }
 }
+
+// Plays a video in an in-app browser window over OpenFettle (Chrome Custom Tabs on Android, an
+// in-app Safari view on iOS) with a close button that returns to the same place in Videos; a
+// plain new tab on the web. Only a checked id becomes a link. deps are for tests.
+export async function openVideo(id, { native, browser, open } = {}) {
+  if (typeof id !== 'string' || !ID.test(id)) return
+  const url = watchUrl(id)
+  // QA hook: a device test sets globalThis.__videoOpened = [] to record the link instead of opening
+  // YouTube on the owner's phone (it would land in their YouTube history)
+  if (Array.isArray(globalThis.__videoOpened)) { globalThis.__videoOpened.push(url); return }
+  const tab = open || ((...a) => window.open(...a))
+  if (native ?? (await import('@capacitor/core')).Capacitor.isNativePlatform()) {
+    try { await (browser || (await import('@capacitor/browser')).Browser).open({ url }); return } catch { /* no plugin: a new tab still works */ }
+  }
+  tab(url, '_blank', 'noopener')
+}

@@ -1,9 +1,9 @@
 // Exercises → Videos: the hand-picked teaching videos from the library on Cloudflare Pages
-// (lib/library.js). A tap opens the video on YouTube (the YouTube app when installed), the same
-// path as the app's other outside links; nothing here loads anything from YouTube before that.
+// (lib/library.js). A tap plays the video in an in-app browser window over the app (openVideo);
+// closing it returns here. Nothing here loads anything from YouTube before that tap.
 import { useEffect, useState } from 'react'
 import { t } from '../lib/i18n.js'
-import { loadLibrary, SECTIONS, watchUrl, thumbUrl } from '../lib/library.js'
+import { loadLibrary, SECTIONS, openVideo, thumbUrl } from '../lib/library.js'
 import { fmtSec } from '../lib/history.js'
 import { fmtDate } from '../lib/format.js'
 import Icon from '../components/Icon.jsx'
@@ -44,7 +44,7 @@ export default function Videos() {
       <h4 className="sec" aria-level={2}>{t(name)}</h4>
       <div className="list">{shown.filter(v => v.section === id).map(v =>
         <button key={v.id} type="button" className="item" style={{ width: '100%', textAlign: 'left', font: 'inherit', color: 'inherit' }}
-          onClick={() => window.open(watchUrl(v.id), '_blank', 'noopener')} aria-label={`${v.title}, ${v.creator}, ${fmtSec(v.seconds)}`}>
+          onClick={() => openVideo(v.id)} aria-label={`${v.title}, ${v.creator}, ${fmtSec(v.seconds)}`}>
           <Thumb id={v.id} />
           <div className="grow"><div className="tt">{v.title}</div><div className="ss">{v.creator} · {fmtSec(v.seconds)}</div></div>
           <Icon name="chevronRight" className="chev" />
