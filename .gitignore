@@ -36,3 +36,4 @@ smoke-fail.png
 library/public/library.json
 library/public/index.html
 library/public/thumbs/
+__pycache__/
