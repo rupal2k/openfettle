@@ -1,6 +1,6 @@
 # Video library
 
-Status: **design, awaiting approval** (branch `feat/video-library`). Decisions taken 2026-11-30: the list is shown inside the app (approach A below); videos play on YouTube, not inside OpenFettle.
+Status: **approved and built 2026-11-30** (branch `feat/video-library`). Decisions taken 2026-11-30: the list is shown inside the app (approach A below); videos play on YouTube, not inside OpenFettle.
 
 ## 1. What and why
 

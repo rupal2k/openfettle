@@ -28,6 +28,7 @@ export function parseLibrary(raw) {
   if (!raw || typeof raw !== 'object' || raw.v !== 1 || !Array.isArray(raw.videos) || raw.videos.length > MAX) return null
   const videos = raw.videos.filter(video)
     .map(v => ({ id: v.id, title: v.title, creator: v.creator, seconds: v.seconds, section: v.section, lang: v.lang === 'hi' ? 'hi' : 'en' }))
+  if (!videos.length) return null   // nothing usable: never let it replace a good saved copy
   const day = typeof raw.updated === 'string' ? raw.updated.slice(0, 10) : ''
   return { updated: /^\d{4}-\d{2}-\d{2}$/.test(day) && !isNaN(Date.parse(day)) ? day : '', videos }
 }
@@ -41,15 +42,19 @@ async function readCache(c) {
 
 // The list, from the network at most once an hour, else the last good copy (stale: true).
 // null only when there is neither. A failed or broken fetch never replaces a good copy.
-export async function loadLibrary({ fetchFn = fetch, now = Date.now() } = {}) {
+// timeoutMs: a stalled connection (captive portal, dead mobile data) gives up and shows the saved copy
+export async function loadLibrary({ fetchFn = fetch, now = Date.now(), timeoutMs = 8000 } = {}) {
   const c = await openCache(), hit = await readCache(c)
   const cached = hit && parseLibrary(hit.data)
   if (cached && now - hit.fetchedAt < HOUR && now >= hit.fetchedAt) return { ...cached, stale: false }
+  const ac = new AbortController(), timer = setTimeout(() => ac.abort(), timeoutMs)
   try {
-    const res = await fetchFn(KEY())
+    const res = await fetchFn(KEY(), { signal: ac.signal })
     if (!res.ok) throw new Error('HTTP ' + res.status)
     if (+res.headers?.get?.('content-length') > MAX_BYTES) throw new Error('library too large')
-    const text = await res.text()
+    // the body counts against the same time limit: a stall mid-download aborts too
+    const text = await Promise.race([res.text(), new Promise((_, no) => ac.signal.addEventListener('abort', () => no(new Error('timeout'))))])
+    clearTimeout(timer)
     if (text.length > MAX_BYTES) throw new Error('library too large')
     const data = JSON.parse(text)
     const lib = parseLibrary(data)
@@ -57,6 +62,7 @@ export async function loadLibrary({ fetchFn = fetch, now = Date.now() } = {}) {
     if (c) await c.put(KEY(), new Response(JSON.stringify({ fetchedAt: now, data }))).catch(() => {})
     return { ...lib, stale: false }
   } catch {
+    clearTimeout(timer)
     return cached ? { ...cached, stale: true } : null
   }
 }

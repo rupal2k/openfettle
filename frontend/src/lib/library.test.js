@@ -104,3 +104,33 @@ describe('size check before reading', () => {
     expect(read).toBe(false)
   })
 })
+
+describe('final review fixes', () => {
+  const now = Date.parse('2026-12-01T10:00:00Z')
+  it('a list where every entry is bad does not replace the good copy', async () => {
+    await loadLibrary({ fetchFn: ok(catalogue()), now })
+    const allBad = catalogue(entries.map(e => ({ ...e, id: 'https://evil.example/' + e.id })))
+    const lib = await loadLibrary({ fetchFn: ok(allBad), now: now + 2 * HOUR })
+    expect(lib.videos).toHaveLength(26)
+    expect(lib.stale).toBe(true)
+    expect(parseLibrary(allBad)).toBe(null)
+  })
+  it('a stalled fetch gives up and shows the saved copy', async () => {
+    await loadLibrary({ fetchFn: ok(catalogue()), now })
+    const hang = (_, opts) => new Promise((_, reject) => opts?.signal?.addEventListener('abort', () => reject(new DOMException('timeout', 'AbortError'))))
+    const t0 = Date.now()
+    const lib = await loadLibrary({ fetchFn: hang, now: now + 2 * HOUR, timeoutMs: 50 })
+    expect(lib.stale).toBe(true)
+    expect(Date.now() - t0).toBeLessThan(2000)
+  })
+})
+
+describe('stalled body', () => {
+  it('a body that stalls after the headers also gives up', async () => {
+    const now = Date.parse('2026-12-01T10:00:00Z')
+    await loadLibrary({ fetchFn: ok(catalogue()), now })
+    const res = { ok: true, headers: new Headers(), text: () => new Promise(() => {}) }
+    const lib = await loadLibrary({ fetchFn: async () => res, now: now + 2 * HOUR, timeoutMs: 50 })
+    expect(lib.stale).toBe(true)
+  })
+})
