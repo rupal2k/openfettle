@@ -1540,4 +1540,17 @@ export default {
   'Start again': '다시 시작',
   'Regular exercise and strenuous (manual) work': '규칙적인 운동과 힘든 육체노동',
   'Regular exercise or strenuous (manual) work, not both': '규칙적인 운동이나 힘든 육체노동 중 하나만',
+  // --- video library ---
+  'Videos': '동영상',
+  'Loading videos…': '동영상 불러오는 중…',
+  'Videos need the internet the first time. Connect and try again.': '동영상은 처음에 인터넷이 필요합니다. 연결한 뒤 다시 시도하세요.',
+  'Try again': '다시 시도',
+  'Offline: showing the list from {0}': '오프라인: {0} 목록 표시 중',
+  'Video topics': '동영상 주제',
+  'Videos by independent creators on YouTube. OpenFettle isn’t affiliated with them and doesn’t check every claim.': 'YouTube의 독립 크리에이터가 만든 동영상입니다. OpenFettle은 이들과 제휴하지 않으며 모든 주장을 확인하지는 않습니다.',
+  'Form and technique': '자세와 기술',
+  'Follow-along workouts': '따라 하는 운동',
+  'Warm-up, mobility and yoga': '준비 운동, 가동성, 요가',
+  'Breathing and calm': '호흡과 진정',
+  'Food basics': '식단 기초',
 }

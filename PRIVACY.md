@@ -37,7 +37,10 @@ your health data.
 | Open Food Facts | You search for a food or look up a barcode | The search words or the barcode number |
 | jsDelivr (CDN) | Exercise pictures and animations; the food-model runtime | The file being downloaded |
 | Hugging Face | You download the on-device food-recognition model | The file being downloaded |
+| Cloudflare Pages (openfettle-library.pages.dev) | You open Exercises → Videos (at most once an hour) | A request for the video list and its thumbnails; nothing about you |
 | GitHub | Only if you tap "Check for updates" or turn on "Tell me about new versions" | A request for the latest version number |
+
+Tapping a video in Exercises → Videos opens it on YouTube (in the YouTube app if you have it), under YouTube's own terms and privacy policy. Nothing is sent to YouTube before you tap.
 
 These services see your IP address, like any website you visit; their own privacy policies
 apply.

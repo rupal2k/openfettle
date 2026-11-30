@@ -1540,4 +1540,17 @@ export default {
   'Start again': 'Recommencer',
   'Regular exercise and strenuous (manual) work': 'Exercice régulier et travail physique intense',
   'Regular exercise or strenuous (manual) work, not both': 'Exercice régulier ou travail physique intense, pas les deux',
+  // --- video library ---
+  'Videos': 'Vidéos',
+  'Loading videos…': 'Chargement des vidéos…',
+  'Videos need the internet the first time. Connect and try again.': 'Les vidéos ont besoin d’internet la première fois. Connecte-toi et réessaie.',
+  'Try again': 'Réessayer',
+  'Offline: showing the list from {0}': 'Hors ligne : liste du {0}',
+  'Video topics': 'Thèmes des vidéos',
+  'Videos by independent creators on YouTube. OpenFettle isn’t affiliated with them and doesn’t check every claim.': 'Vidéos de créateurs indépendants sur YouTube. OpenFettle n’est pas affilié à eux et ne vérifie pas chaque affirmation.',
+  'Form and technique': 'Forme et technique',
+  'Follow-along workouts': 'Séances à suivre',
+  'Warm-up, mobility and yoga': 'Échauffement, mobilité et yoga',
+  'Breathing and calm': 'Respiration et calme',
+  'Food basics': 'Bases de l’alimentation',
 }

@@ -1540,4 +1540,17 @@ export default {
   'Start again': '重新开始',
   'Regular exercise and strenuous (manual) work': '规律运动,并且从事繁重体力劳动',
   'Regular exercise or strenuous (manual) work, not both': '规律运动或繁重体力劳动,只有其一',
+  // --- video library ---
+  'Videos': '视频',
+  'Loading videos…': '正在加载视频…',
+  'Videos need the internet the first time. Connect and try again.': '首次使用视频需要联网。请连接网络后重试。',
+  'Try again': '重试',
+  'Offline: showing the list from {0}': '离线：显示 {0} 的列表',
+  'Video topics': '视频主题',
+  'Videos by independent creators on YouTube. OpenFettle isn’t affiliated with them and doesn’t check every claim.': '视频来自 YouTube 上的独立创作者。OpenFettle 与他们无关联，也不会核实每一个说法。',
+  'Form and technique': '动作与技术',
+  'Follow-along workouts': '跟练训练',
+  'Warm-up, mobility and yoga': '热身、灵活性与瑜伽',
+  'Breathing and calm': '呼吸与放松',
+  'Food basics': '饮食基础',
 }
