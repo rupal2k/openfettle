@@ -19,6 +19,7 @@
     "@capacitor/share": "^7.0.4",
     "@capacitor/status-bar": "^7.0.6",
     "@huggingface/transformers": "4.3.1",
+    "@mediapipe/tasks-vision": "1.2.3",
     "@tesseract.js-data/eng": "^1.0.0",
     "pdfjs-dist": "^6.4.299",
     "react": "^19.2.7",

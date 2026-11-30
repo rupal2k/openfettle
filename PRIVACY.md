@@ -23,6 +23,7 @@ OpenFettle is open source (AGPL v3); everything below can be checked in the code
 | Blood test reports | Only the values you confirm, plus the sample date and your birth year (never the file name or full date of birth) | No |
 | Camera photos (food, lab reports) | Copied into memory to be read, then the photo file is deleted | No |
 | Downloaded food-recognition model and exercise pictures | App cache, to work offline | No |
+| Camera rep counter: the downloaded pose model, and how often you answered "Did the count match?" and how. The camera video is analysed frame by frame on the phone and never recorded or kept | App cache (model), app storage (answers) | No |
 
 Android cloud backup (Google) is turned off for OpenFettle's data. Moving to a new phone with
 Android's device-to-device transfer copies it.
@@ -35,7 +36,7 @@ your health data.
 | Service | When | What is sent |
 |---|---|---|
 | Open Food Facts | You search for a food or look up a barcode | The search words or the barcode number |
-| jsDelivr (CDN) | Exercise pictures and animations; the food-model runtime | The file being downloaded |
+| jsDelivr (CDN) | Exercise pictures and animations; the food-model runtime; the camera rep counter's pose model and runtime, when you first use it | The file being downloaded |
 | Hugging Face | You download the on-device food-recognition model | The file being downloaded |
 | Cloudflare Pages (openfettle-library.pages.dev) | You open Library → Videos (at most once an hour) | A request for the video list and its thumbnails; nothing about you |
 | GitHub | Only if you tap "Check for updates" or turn on "Tell me about new versions" | A request for the latest version number |
@@ -65,7 +66,7 @@ to the OpenFettle project or anyone else.
 
 ## Permissions (Android)
 
-- **Camera**: only when you take a food or lab-report photo or scan a barcode.
+- **Camera**: only when you take a food or lab-report photo, scan a barcode, or count reps with the camera (the video stays on the phone and is not recorded).
 - **Notifications**: only if you turn on the workout-day reminder or the end-of-day check-in reminder, or play Wind down sounds (the playback notification with Pause).
 - **Alarms & reminders**: lets the reminder arrive on time; without it, Android may deliver it
   up to an hour late.
@@ -76,7 +77,7 @@ Delete check-ins one at a time or all at once under Settings → End-of-day chec
 results under Settings → Self-checks. A delete is also honoured by sync, so a deleted result doesn't
 come back from your other devices. Check-in and self-check screens are kept out of screenshots and the recent-apps preview, like blood tests; your phone’s screen lock is what protects them on a lost phone. Settings → Reset everything deletes all OpenFettle data on the phone, including cached backup files
 and photos. Uninstalling the app also removes it. Delete the food model separately under
-Settings → On-device food recognition.
+Settings → On-device food recognition, and the rep counter's pose model with "Delete the download" on its screen.
 
 ## Children
 

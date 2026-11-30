@@ -64,6 +64,13 @@ contributors, GPL-3.0 — `lib/core/utils/calc/`. Food data comes from
 [**Open Food Facts**](https://world.openfoodfacts.org), © Open Food Facts contributors,
 available under the Open Database License (ODbL).
 
+## Camera rep counter
+
+- [MediaPipe](https://github.com/google-ai-edge/mediapipe) Tasks Vision for the web (`@mediapipe/tasks-vision`) by
+  Google (Apache-2.0), and the Pose Landmarker (Full) model by Google (Apache-2.0, model card: BlazePose GHUM 3D).
+  Both are downloaded at runtime from jsDelivr, the runtime at version 1.2.3 and the model from this repository
+  at a pinned commit (`frontend/pose/`), and verified by SHA-256.
+
 ## On-device food recognition
 
 - Dish recognition model: [swin-finetuned-food101-ONNX](https://huggingface.co/onnx-community/swin-finetuned-food101-ONNX)

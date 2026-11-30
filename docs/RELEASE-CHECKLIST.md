@@ -41,6 +41,8 @@ Run on a real device with the **signed release APK**, installed over the previou
 - [ ] Tabata 20/10 runs the block with its own interval length; EMOM beeps each minute, early Done doesn't save 5 s; AMRAP clock + Round done + round count
 - [ ] Screen stays awake during a workout (Keep screen awake on), released after finish
 - [ ] Finish: PRs and e1RM shown; Discard leaves working weights unchanged
+- [ ] Camera rep counter (English UI; `16-repcam --with camera`): "Count reps" only on listed exercises with an open set; first use offers the 24 MB download, Cancel works, download verifies; camera + skeleton start; nobody in view → "Step back"; Delete the download → offered again; Back releases the camera; nothing sent but the pinned jsDelivr files
+- [ ] Camera rep counter with a person (manual): 5 side-on push-ups or squats count 5, a shallow rep gets the cue and the low double tone, mute works, "Use 5 reps" fills the open set without ticking it, then "Did the count match?"
 
 ## 6. Library (exercises and videos)
 - [ ] Search and body-part/equipment filters; detail sheet animation; add to routine; custom exercise

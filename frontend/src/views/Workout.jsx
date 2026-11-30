@@ -6,7 +6,7 @@ import { exOr } from '../lib/exercises.js'
 import { effectiveRoutine, lastEntryFor, bestWeightFor, buildSets, setsDoneActive, supersetUnits, nextInRound, restAfter, chains, unitOf, fmtSec, setLabel, modeOf, isBw, isPerSide, sideReps, repStep, EFFORT, effortOf, stepEffort, capEffort } from '../lib/history.js'
 import { fmtNum, fmtDate, todayISO, exCount, DAYN } from '../lib/format.js'
 import { beep, vibrate } from '../lib/sound.js'
-import { t } from '../lib/i18n.js'
+import { t, getLang } from '../lib/i18n.js'
 import { api } from '../lib/api.js'
 import Media from '../components/Media.jsx'
 import { startFlow, planCatalogSheet, exercisePicker, exConfigSheet, exerciseDetailSheet, topWeightSheet, finishWorkout, workoutCompleteSheet, confirmSheet } from '../sheets.jsx'
@@ -15,6 +15,8 @@ import { Button, Check, NumberField } from '../components/ui.jsx'
 import { nextPrescription, applyPrescription, sessionTarget } from '../lib/progression.js'
 import { validateSet } from '../lib/workout.js'
 import { glyphOf } from '../lib/glyphs.js'
+import { ruleFor, REPCAM_LANGS } from '../lib/pose/reps.js'
+import { repCamSheet } from '../repcam-sheet.jsx'
 
 /* ---------- start chooser (no active workout) ---------- */
 function StartChooser() {
@@ -116,7 +118,13 @@ function ExerciseBlock({ entryIdx, compact, onToggle, onField, onAddSet, onRemov
     <Media ex={ex} key={entry.id} compact={compact} minimizable />
     <div className="row between" style={{ marginBottom: 6 }}>
       <div style={{ fontSize: compact ? 17 : 20, fontWeight: 600, letterSpacing: '-.02em', textTransform: 'capitalize', lineHeight: 1.2 }}>{ex.n}</div>
-      <button className="iconbtn" aria-label={t('Details')} onClick={() => exerciseDetailSheet(ex)}><Icon name="info" /></button>
+      <div className="row" style={{ gap: 4 }}>
+        {/* camera rep counter (beta): fills the reps of the next unticked set, never ticks it */}
+        {/* only while a set is still open: the count fills that set and must never rewrite a logged one */}
+        {mode === 'reps' && entry.sets.some(s => !s.done) && ruleFor(ex) && REPCAM_LANGS.includes(getLang()) && navigator.mediaDevices?.getUserMedia && <Button size="sm" variant="tinted" icon="camera" aria-label={`${t('Count reps with the camera')} (${t('Beta')})`}
+          onClick={() => repCamSheet(ex, n => { const sets = useStore.getState().S.active?.entries[entryIdx]?.sets; if (!sets) return; const i = sets.findIndex(s => !s.done); if (i >= 0) onField(i, 'r', n) })}>{t('Count reps')} <span className="tag acc" style={{ marginLeft: 2, padding: '1px 6px', fontSize: 10 }}>{t('Beta')}</span></Button>}
+        <button className="iconbtn" aria-label={t('Details')} onClick={() => exerciseDetailSheet(ex)}><Icon name="info" /></button>
+      </div>
     </div>
     <div className="row" style={{ gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
       {cardio && <span className="tag acc"><Icon name="figureRun" />{t('Cardio')}</span>}

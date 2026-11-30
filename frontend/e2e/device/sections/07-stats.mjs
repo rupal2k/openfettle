@@ -14,6 +14,9 @@ export default {
     check('the body-weight chart is drawn around the logged weight', /\b69\b[\s\S]*\b70\b[\s\S]*\b71\b/.test(await p.locator('.card', { hasText: 'Body weight' }).first().innerText()))
     // the fixture's rated sets make the hard-sets view available: its toggle sits in the card's header
     const card = p.locator('.card', { hasText: 'Muscle balance' })
+    // The card opens on this week, and the fixture's workouts end two days ago: on a Monday or a
+    // Tuesday they all fall in last week and the toggle (rightly) hides. 30 days holds all of them.
+    await app.tap(card.locator('.seg').getByRole('button', { name: '30d', exact: true }), { after: 400 })
     const toggle = card.locator('.row.between').getByRole('button', { name: /^(All|Hard)$/ })
     check('the muscle map offers the hard-sets view', await toggle.count() === 1)
     if (await toggle.count()) {
