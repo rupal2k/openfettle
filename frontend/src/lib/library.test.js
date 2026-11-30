@@ -1,0 +1,82 @@
+import { describe, it, expect, beforeEach } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { parseLibrary, loadLibrary, watchUrl, thumbUrl, SECTIONS, LIB_BASE } from './library.js'
+
+// the catalogue the Pages build writes, built from the approved list
+const entries = JSON.parse(readFileSync(new URL('../../../library/videos.json', import.meta.url), 'utf8'))
+const catalogue = (videos = entries) => ({ v: 1, updated: '2026-11-30', sections: SECTIONS.map(([id, name]) => ({ id, name })), videos })
+const one = over => ({ ...entries[0], ...over })
+
+// in-memory Cache API
+let store
+beforeEach(() => {
+  store = new Map()
+  globalThis.caches = { open: async () => ({ match: async k => (store.has(k) ? new Response(store.get(k)) : undefined), put: async (k, r) => store.set(k, await r.text()) }) }
+})
+const HOUR = 3600e3
+const ok = body => async () => new Response(typeof body === 'string' ? body : JSON.stringify(body))
+const fail = async () => { throw new TypeError('offline') }
+
+describe('parseLibrary', () => {
+  it('reads the catalogue the Pages build writes', () => {
+    const lib = parseLibrary(catalogue())
+    expect(lib.updated).toBe('2026-11-30')
+    expect(lib.videos).toHaveLength(26)
+    expect(Object.keys(lib.videos[0]).sort()).toEqual(['creator', 'id', 'lang', 'seconds', 'section', 'title'])   // no channel link
+  })
+  it('refuses shapes it cannot trust', () => {
+    expect(parseLibrary({ ...catalogue(), v: 2 })).toBe(null)
+    expect(parseLibrary('<!doctype html><title>404</title>')).toBe(null)
+    expect(parseLibrary({ ...catalogue(), videos: 'x' })).toBe(null)
+    expect(parseLibrary(catalogue(Array.from({ length: 201 }, (_, i) => one({ id: String(i).padStart(11, 'a') }))))).toBe(null)
+    expect(parseLibrary(null)).toBe(null)
+  })
+  it('drops single bad videos and keeps the rest', () => {
+    const bad = [one({ id: 'https://evil.example/x' }), one({ id: 'abc' }), one({ id: 'bbbbbbbbbbb', seconds: -1 }),
+      one({ id: 'ccccccccccc', section: 'dance' }), one({ id: 'ddddddddddd', title: 'x'.repeat(141) }), one({ id: 'eeeeeeeeeee', creator: '' })]
+    const lib = parseLibrary(catalogue([...bad, entries[1]]))
+    expect(lib.videos.map(v => v.id)).toEqual([entries[1].id])
+  })
+})
+
+describe('links', () => {
+  it('builds the YouTube link and the thumbnail from the id', () => {
+    expect(watchUrl('j_5du-KhOu4')).toBe('https://www.youtube.com/watch?v=j_5du-KhOu4')
+    expect(thumbUrl('j_5du-KhOu4')).toBe(LIB_BASE + 'thumbs/j_5du-KhOu4.webp')
+    expect(LIB_BASE).toBe('https://openfettle-library.pages.dev/')
+  })
+})
+
+describe('loadLibrary', () => {
+  const now = Date.parse('2026-12-01T10:00:00Z')
+  it('fetches, caches, and uses the cache within the hour', async () => {
+    let calls = 0
+    const fetchFn = async () => { calls++; return new Response(JSON.stringify(catalogue())) }
+    expect((await loadLibrary({ fetchFn, now })).videos).toHaveLength(26)
+    const again = await loadLibrary({ fetchFn, now: now + HOUR - 1 })
+    expect(calls).toBe(1)
+    expect(again.stale).toBe(false)
+  })
+  it('offline with an old cache shows the cached copy, marked stale', async () => {
+    await loadLibrary({ fetchFn: ok(catalogue()), now })
+    const lib = await loadLibrary({ fetchFn: fail, now: now + 5 * 24 * HOUR })
+    expect(lib.videos).toHaveLength(26)
+    expect(lib.stale).toBe(true)
+  })
+  it('offline with nothing cached returns null', async () => {
+    expect(await loadLibrary({ fetchFn: fail, now })).toBe(null)
+  })
+  it('a broken response keeps the cached copy and does not overwrite it', async () => {
+    await loadLibrary({ fetchFn: ok(catalogue()), now })
+    const lib = await loadLibrary({ fetchFn: ok('<html>oops</html>'), now: now + 2 * HOUR })
+    expect(lib.videos).toHaveLength(26)
+    expect(lib.stale).toBe(true)
+    const later = await loadLibrary({ fetchFn: fail, now: now + 3 * HOUR })
+    expect(later.videos).toHaveLength(26)
+  })
+  it('an HTTP error keeps the cached copy', async () => {
+    await loadLibrary({ fetchFn: ok(catalogue()), now })
+    const lib = await loadLibrary({ fetchFn: async () => new Response('nope', { status: 404 }), now: now + 2 * HOUR })
+    expect(lib.stale).toBe(true)
+  })
+})
