@@ -5,7 +5,7 @@ One React codebase, two products:
 - **Android app** (`VITE_MOBILE=1`, Capacitor 7): standalone, no account, no server. All health data (workouts, body weight, meals, lab reports) stays on the phone in `openfit-state.json` + localStorage.
 - **Self-hosted web app**: the same UI against a small Node API (passkeys, per-user JSON state, food-search proxy, Web Push).
 
-Stack: **React 19 + Vite 8 + Zustand 5 + react-router 7** (frontend) · **Node.js ESM, no framework** (API) · **Docker Compose** (deployment). Current release: 1.6.2 (versionCode 18).
+Stack: **React 19 + Vite 8 + Zustand 5 + react-router 7** (frontend) · **Node.js ESM, no framework** (API) · **Docker Compose** (deployment). Current release: 1.11.0 (versionCode 28).
 
 On-device features: blood tests (pdf.js text + bundled Tesseract OCR, parser, review, SI/US, scores incl. PhenoAge, FLAG_SECURE screen); food photo recognition (Food-101 ONNX model from Hugging Face, ONNX runtime from jsDelivr, both hash-verified); interval formats (Tabata/EMOM/AMRAP) and circuit timer chaining; offline cache of planned exercise media; 12 UI languages.
 
@@ -61,6 +61,7 @@ Copy `.env.example` → `.env` before running Docker or the API. Key vars: `RP_I
 - **CSP** (`frontend/index.html`): `connect-src` lists exactly self, jsDelivr, the video library (`openfettle-library.pages.dev`, also in `img-src`), Hugging Face, Open Food Facts, GitHub API. The library JSON is untrusted: `parseLibrary` (`lib/library.js`) keeps only checked shapes and the YouTube link is built from a validated id; nothing loads from YouTube before a tap. A new network peer needs a CSP change and a reason. `CapacitorHttp` routes page `fetch` through native code on Android, so the CSP is not the only control there.
 - **Signing**: release signing reads git-ignored `frontend/android/keystore.properties`. Never commit keys, passwords or their paths. Updates must use the same key.
 - **versionCode** (`android/app/build.gradle`): strictly increasing; `versionName` = `frontend/package.json` version.
+- **iOS version** (`ios/App/App.xcodeproj/project.pbxproj`, App target Debug + Release): bump `MARKETING_VERSION` (= package.json version) and `CURRENT_PROJECT_VERSION` (= versionCode) by hand with each release; only CI overrides them, so local Xcode builds would report the old version otherwise.
 - **i18n keys**: English source strings are the keys in `src/locales/*.js`. Changing an English string orphans every translation; `i18n-coverage.test.js` and `i18n-dynamic.test.js` fail when any pack misses a key or a `{0}` placeholder. Add the translation to all 11 packs.
 - **Sheet history** (`store/useUI.js`): open/close chains rely on `afterClose` and a deferred `pushState`; run follow-up navigation after a close through `afterClose`.
 - **Pinned model/runtime hashes** (`lib/vision/catalog.js`, `vite.config.js`): update only together with the files they describe.
