@@ -7,7 +7,7 @@ import './index.css'
 // Android: a tap on the end-of-day check-in reminder opens the check-in. Registered before the first
 // render: the plugin holds a cold-start tap until a listener exists (retainUntilConsumed).
 if (MOBILE) {
-  // iOS: no native BarcodeDetector; loaded before anyone can open the scanner
+  // iOS: no native BarcodeDetector; preloaded here, and the scanner waits for it too
   if (!('BarcodeDetector' in window)) import('./lib/barcode-polyfill.js').catch(() => {})
   import('@capacitor/local-notifications').then(({ LocalNotifications }) =>
     LocalNotifications.addListener('localNotificationActionPerformed', e => {

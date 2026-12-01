@@ -6,13 +6,13 @@
 import { execFileSync, spawn } from 'node:child_process'
 import { appendFileSync, cpSync, mkdirSync, readFileSync, writeFileSync, rmSync, existsSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { pathToFileURL } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const { SIM, APP, REPO } = process.env
 const BID = 'com.rupal2k.openfit'
 const env = { ...process.env, DEVELOPER_DIR: '/Applications/Xcode.app/Contents/Developer' }
 const sc = (...a) => execFileSync('xcrun', ['simctl', ...a], { env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
-const here = new URL('.', import.meta.url).pathname
+const here = fileURLToPath(new URL('.', import.meta.url))   // .pathname keeps %20 for spaces
 const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)
 const OUT = join(here, 'reports', stamp); mkdirSync(OUT, { recursive: true })
 const { fixtures, FACTS } = await import(pathToFileURL(join(REPO, 'frontend/e2e/device/lib/fixtures.mjs')))
@@ -77,7 +77,7 @@ await runPhase('2')
 // checks from outside the app
 const ext = (name, ok, detail = '') => { results.push({ phase: 'host', section: 'host', name, ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'} [host] ${name}${detail ? ' — ' + detail : ''}`) }
 const excl = execFileSync('swift', [join(here, 'excluded.swift'), join(DATA, 'Documents'), join(DATA, 'Library')], { env, encoding: 'utf8' }).trim()
-ext('Documents and Library are excluded from iCloud/Finder backups (A1)', !/false/.test(excl), excl.replace(new RegExp(DATA, 'g'), '<data>').replace(/\n/g, '; '))
+ext('Documents and Library are excluded from iCloud/Finder backups (A1)', !/false/.test(excl), excl.replaceAll(DATA, '<data>').replace(/\n/g, '; '))
 ext('photos left in tmp/ are removed at launch (A5)', !tmpLeft, tmpLeft ? 'still there' : 'removed')
 const count = k => natives.filter(n => n === k).length
 ext('the app itself calls Vibrate.play on a ticked set / rest (B2)', count('Vibrate.play') >= 2, `${count('Vibrate.play')} calls (1 from the probe)`)

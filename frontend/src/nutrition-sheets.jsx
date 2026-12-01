@@ -297,8 +297,16 @@ function Barcode({ iso, meal, close }) {
     busy.current = false
   }
 
+  // iOS: BarcodeDetector comes from lib/barcode-polyfill.js (preloaded in main.jsx); wait for it here too,
+  // so a scanner opened during a slow cold start doesn't settle on manual entry
+  const [hasBD, setHasBD] = useState(() => 'BarcodeDetector' in window)
   useEffect(() => {
-    if (!('BarcodeDetector' in window)) return
+    if (hasBD || !MOBILE) return
+    import('./lib/barcode-polyfill.js').then(() => setHasBD('BarcodeDetector' in window)).catch(() => {})
+  }, [hasBD])
+
+  useEffect(() => {
+    if (!hasBD) return
     let stream, raf, stop = false
     const det = new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] })
     // HD + continuous focus: at the default 640×480 a small EAN is a few pixels per bar and never decodes
@@ -316,11 +324,11 @@ function Barcode({ iso, meal, close }) {
       tick()
     }).catch(() => setMsg(t('Camera unavailable — type the code instead.')))
     return () => { stop = true; clearTimeout(raf); stream && stream.getTracks().forEach(tr => tr.stop()) }
-  }, [])
+  }, [hasBD])
 
   return <>
     <h3>{t('Scan barcode')}</h3>
-    {'BarcodeDetector' in window
+    {hasBD
       ? <>
         <div onClick={tapFocus} style={{ position: 'relative' }}>
           <video ref={video} playsInline muted style={{ width: '100%', borderRadius: 12, background: '#000', aspectRatio: '4/3', objectFit: 'cover', display: 'block' }} />
@@ -336,7 +344,7 @@ function Barcode({ iso, meal, close }) {
       </>
       : <div className="small muted" style={{ marginBottom: 12 }}>{t('Automatic scanning isn’t supported here — type the number under the barcode.')}</div>}
     <div className="row" style={{ gap: 8, marginTop: 10 }}>
-      <TextField inputMode="numeric" placeholder={t('Enter barcode (e.g. 3017624010701)')} value={code} onChange={e => setCode(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') find(code) }} aria-label={t('Barcode')} enterKeyHint="search" style={{ flex: 1 }} autoFocus={!('BarcodeDetector' in window)} />
+      <TextField inputMode="numeric" placeholder={t('Enter barcode (e.g. 3017624010701)')} value={code} onChange={e => setCode(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') find(code) }} aria-label={t('Barcode')} enterKeyHint="search" style={{ flex: 1 }} autoFocus={!hasBD} />
       <Button size="sm" variant="tinted" onClick={() => find(code)}>{t('Look up')}</Button>
     </div>
     {msg && <div className="small muted" style={{ marginTop: 8 }}>{msg}</div>}

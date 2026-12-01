@@ -150,8 +150,20 @@ let lastExport = null
 // captures) and on Reset.
 export async function clearCaptures() {
   if (!MOBILE) return
-  // iOS keeps picked/taken photos in tmp/, cleared natively at launch (AppDelegate clearPickedFiles)
-  if ((await import('@capacitor/core')).Capacitor.getPlatform() !== 'android') return
+  // iOS: WebKit copies every photo picked or taken through <input type=file> into tmp/ (in
+  // WKFileUploadPanel-* folders); remove them on the same occasions. AppDelegate also empties tmp/ at launch.
+  if (!ANDROID) {
+    try {
+      const { Filesystem, Directory } = await import('@capacitor/filesystem')
+      const { files } = await Filesystem.readdir({ path: '', directory: Directory.Temporary })
+      for (const f of files) {
+        await (f.type === 'directory'
+          ? Filesystem.rmdir({ path: f.name, directory: Directory.Temporary, recursive: true })
+          : Filesystem.deleteFile({ path: f.name, directory: Directory.Temporary })).catch(() => {})
+      }
+    } catch { /* nothing picked yet */ }
+    return
+  }
   try {
     const { Filesystem, Directory } = await import('@capacitor/filesystem')
     const { files } = await Filesystem.readdir({ path: 'Pictures', directory: Directory.External })
