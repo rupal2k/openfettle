@@ -13,6 +13,8 @@ import { t } from './i18n.js'
 import { checkinSchedule, REMIND_ID0, REMIND_DAYS } from './checkin.js'
 
 export const MOBILE = import.meta.env.VITE_MOBILE === '1'
+// Capacitor injects window.Capacitor before the page's scripts run, so this is known at import time
+export const ANDROID = MOBILE && globalThis.Capacitor?.getPlatform?.() === 'android'
 
 const FILE = 'openfit-state.json'
 const LEGACY_FILE = 'opengym-state.json'
@@ -49,7 +51,7 @@ export async function notificationsAllowed() {
     return (await LocalNotifications.checkPermissions()).display === 'granted'
   } catch { return true }
 }
-// Asks once per press (Android stops showing the prompt after two refusals). Wind down calls it on
+// Asks once per press (Android stops showing the prompt after two refusals). On Android, Wind down calls it on
 // Play before the sound starts (the dialog interrupts playing audio), so its notification and Pause
 // button are visible; the sound plays either way.
 export async function askNotifications() {
@@ -148,6 +150,8 @@ let lastExport = null
 // captures) and on Reset.
 export async function clearCaptures() {
   if (!MOBILE) return
+  // iOS keeps picked/taken photos in tmp/, cleared natively at launch (AppDelegate clearPickedFiles)
+  if ((await import('@capacitor/core')).Capacitor.getPlatform() !== 'android') return
   try {
     const { Filesystem, Directory } = await import('@capacitor/filesystem')
     const { files } = await Filesystem.readdir({ path: 'Pictures', directory: Directory.External })

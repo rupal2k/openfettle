@@ -20,4 +20,19 @@ export function cancelBeeps() {
   try { audioCtx && audioCtx.close() } catch (e) { /* */ }
   audioCtx = null
 }
-export function vibrate(p) { try { navigator.vibrate && navigator.vibrate(p) } catch (e) { /* */ } }
+// iOS: the app's Vibrate plugin (ios/App/App/NativePlugins.swift) plays the
+// same on/off pattern on the Taptic Engine; 0 cancels, as on Android.
+let iosVibrate = null
+export function vibrate(p) {
+  try {
+    // iOS's WebView has no vibration API: iOS always goes through the plugin
+    if (globalThis.Capacitor?.getPlatform?.() === 'ios') {
+      import('@capacitor/core').then(({ registerPlugin }) => {
+        iosVibrate = iosVibrate || registerPlugin('Vibrate')
+        return iosVibrate.play({ pattern: [].concat(p) })
+      }).catch(() => {})
+      return
+    }
+    navigator.vibrate && navigator.vibrate(p)
+  } catch (e) { /* */ }
+}
