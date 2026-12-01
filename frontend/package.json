@@ -22,12 +22,14 @@
     "@huggingface/transformers": "4.3.1",
     "@mediapipe/tasks-vision": "1.2.3",
     "@tesseract.js-data/eng": "^1.0.0",
+    "barcode-detector": "3.2.4",
     "pdfjs-dist": "^6.4.299",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-router-dom": "^7.18.2",
     "tesseract.js": "^7.0.0",
-    "zustand": "^5.0.14"
+    "zustand": "^5.0.14",
+    "zxing-wasm": "3.1.7"
   },
   "devDependencies": {
     "@capacitor/android": "^7.6.9",

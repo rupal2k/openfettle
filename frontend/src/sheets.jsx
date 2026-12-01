@@ -24,7 +24,7 @@ import { estimate1RM, best1RM, REP_CAP } from './lib/onerm.js'
 import { finishSession, recordSession, invalidDoneSets, doubtfulDoneSets, cleanConfig } from './lib/workout.js'
 import { checkForUpdate } from './lib/updates.js'
 import { nextPrescription, applyPrescription, sessionTarget, policyFor, defaultIncrement, POLICIES_FOR, POLICY_NAME, POLICY_DESC, MAX_BW_SETS } from './lib/progression.js'
-import { MOBILE, shareExport, tooBig, askNotifications } from './lib/mobile.js'
+import { MOBILE, ANDROID, shareExport, tooBig, askNotifications } from './lib/mobile.js'
 
 const S = () => useStore.getState().S
 const update = (...a) => useStore.getState().update(...a)
@@ -560,9 +560,10 @@ function WindDown() {
     </div>
     <div className="small muted" style={{ marginTop: 6, minHeight: 18 }}>{fadeLabel(st.endsAt) || ''}</div>
     <div style={{ height: 10 }} />
-    <Button variant="primary" icon={st.playing ? 'pause' : 'play'} onClick={() => st.playing ? p.stop() : askNotifications().then(() => p.play() || toast(t('Sound can’t play on this device.')))}>{st.playing ? t('Pause') : t('Play')}</Button>
+    <Button variant="primary" icon={st.playing ? 'pause' : 'play'} onClick={() => st.playing ? p.stop() : (ANDROID ? askNotifications() : Promise.resolve()).then(() => p.play() || toast(t('Sound can’t play on this device.')))}>{st.playing ? t('Pause') : t('Play')}</Button>
     {/* a sleep timer suggests a locked phone: say where the sound can be stopped once the app is gone */}
-    {MOBILE && <div className="small dim" style={{ marginTop: 8 }}>{t('Keeps playing when you leave the app or lock the screen. Pause it here or from the notification.')}</div>}
+    {/* iOS has no Wind down notification (WindDownPlugin only holds the audio session), so no prompt or hint there */}
+    {ANDROID && <div className="small dim" style={{ marginTop: 8 }}>{t('Keeps playing when you leave the app or lock the screen. Pause it here or from the notification.')}</div>}
     <div style={{ height: 8 }} />
   </>
 }

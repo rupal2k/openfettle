@@ -286,6 +286,19 @@ npm run build:mobile                 # web bundle + cap sync
 cd android && ./gradlew assembleDebug  # APK in app/build/outputs/apk/debug/
 ```
 
+## iPhone app (sideload)
+
+**[⬇ Download the latest iPhone build](https://github.com/rupal2k/openfettle/releases/latest/download/OpenFettle-ios-unsigned.ipa)** (`OpenFettle-ios-unsigned.ipa`, attached to each release from 1.11 on). It isn't on the App Store: you sign it with your own Apple ID when you install it. iPhone with iOS 15 or later; there is no iPad build.
+
+1. Install it with [Sideloadly](https://sideloadly.io) (Windows or Mac, iPhone on a cable) or [SideStore](https://sidestore.io) / [AltStore](https://altstore.io), signing in with your Apple ID.
+2. On the iPhone, turn on **Settings → Privacy & Security → Developer Mode** (the phone restarts), then open **Settings → General → VPN & Device Management** → your Apple ID → **Trust**.
+3. With a free Apple ID the app stops opening after **7 days** until you install it again (SideStore and AltStore can refresh it for you), and a free ID can keep 3 sideloaded apps at a time.
+4. Updating: install the new `.ipa` the same way with the same Apple ID. Do **Settings → Export backup** first, in case the installer gives the app a new identity (then it starts empty and you import the backup).
+
+Same app as on Android: data stays on the phone and is left out of iCloud backups, so use **Settings → Export backup** to move it to a new phone.
+
+Like the Android app, the iPhone app is free software under the [AGPL-3.0](LICENSE): every `.ipa` is built by `.github/workflows/ios.yml` from the tagged source in this repository, so you can check it or build it yourself. The simulator regression is `frontend/e2e/ios`.
+
 ## Development
 
 ```bash
