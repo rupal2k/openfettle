@@ -1,12 +1,24 @@
-# Unsigned iOS test build (Debug, so its WebView is inspectable). A workflow artifact only:
-# sideload it with your own Apple ID (Sideloadly), never attach it to a release.
+# iOS builds, both unsigned (users sign them with their own Apple ID when they sideload).
+# - build-ipa: every push to main / feat/ios*: Debug test build (its WebView is inspectable),
+#   a workflow artifact only.
+# - release-ipa: when a GitHub release is published (or by hand for an existing tag): Release
+#   build of that tag, attached to the release as OpenFettle-ios-unsigned.ipa (fixed name, so
+#   releases/latest/download/OpenFettle-ios-unsigned.ipa always points at the newest one).
 name: iOS build
 on:
   push:
     branches: [main, 'feat/ios*']
+  release:
+    types: [published]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Attach a Release .ipa to this existing release tag (e.g. v1.11.0); empty = Debug test build'
+        required: false
+        default: ''
 jobs:
   build-ipa:
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.tag == '')
     runs-on: macos-15
     permissions:
       contents: read
@@ -42,3 +54,45 @@ jobs:
           name: openfettle-ios-unsigned
           path: ${{ env.IPA_NAME }}
           retention-days: 30
+
+  release-ipa:
+    if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.tag != '')
+    runs-on: macos-15
+    permissions:
+      contents: write   # gh release upload
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: The tag must match package.json
+        run: |
+          VER=$(node -p "require('./frontend/package.json').version")
+          if [ "v$VER" != "$TAG" ]; then echo "tag $TAG but package.json says $VER"; exit 1; fi
+      - name: Build web bundle and sync Capacitor (iOS)
+        working-directory: frontend
+        run: npm ci && npx vite build --mode mobile && npx cap sync ios
+      - name: Build unsigned Release app
+        working-directory: frontend/ios/App
+        run: |
+          VER=$(node -p "require('../../package.json').version")
+          VC=$(grep -m1 -o 'versionCode [0-9]*' ../../android/app/build.gradle | cut -d' ' -f2)
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            MARKETING_VERSION="$VER" CURRENT_PROJECT_VERSION="$VC" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+      - name: Package and attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir Payload
+          cp -R frontend/ios/App/build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qr OpenFettle-ios-unsigned.ipa Payload
+          shasum -a 256 OpenFettle-ios-unsigned.ipa
+          gh release upload "$TAG" OpenFettle-ios-unsigned.ipa --clobber
