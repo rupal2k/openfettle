@@ -58,7 +58,7 @@ export default function TabBar({ onStart }) {
       <Tab k="plan" icon="calendar" to="/plan" label={t('My Plan')} />
       <Tab k="stats" icon="chart" to="/stats" label={t('My Stats')} />
       <Tab k="nutrition" icon="apple" to="/nutrition" label={t('My Meals')} />
-      <Tab k="library" icon="list" to="/library" label={t('Exercises')} />
+      <Tab k="library" icon="list" to="/library" label={t('Library')} />
     </nav>
   </>)
 }

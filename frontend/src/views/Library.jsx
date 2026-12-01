@@ -8,7 +8,8 @@ import { Thumb } from '../components/Media.jsx'
 import { exerciseDetailSheet, addToRoutineSheet, customExSheet, planCatalogSheet } from '../sheets.jsx'
 import { PLAN_WHERE } from '../lib/starter.js'
 import Icon from '../components/Icon.jsx'
-import { Button, SelectChip } from '../components/ui.jsx'
+import { Button, SelectChip, Segmented } from '../components/ui.jsx'
+import Videos from './Videos.jsx'
 
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1)
 
@@ -18,6 +19,9 @@ export default function Library() {
   const [bp, setBp] = useState('')
   const [eq, setEq] = useState('')
   const [shown, setShown] = useState(40)
+  // Exercises | Videos, remembered for the session (Back from a video lands on the same view)
+  const [tab, setTabState] = useState(() => { try { return sessionStorage.getItem('lib-tab') === 'videos' ? 'videos' : 'ex' } catch { return 'ex' } })
+  const setTab = v => { setTabState(v); try { sessionStorage.setItem('lib-tab', v) } catch { /* private mode */ } }
   const ql = q.toLowerCase().trim()
   const base = allExercises(S).filter(e => (!bp || e.bp === bp) && matchesQuery(e, ql))
   const eqOpts = equipmentOf(base)
@@ -26,7 +30,12 @@ export default function Library() {
   const f = eqOn ? base.filter(e => e.eq === eqOn) : base
 
   return <>
-    <div className="hdr"><div><h1>{t('Exercises')}</h1><div className="sub">{t('{0} exercises with animations', EXDB.length)}</div></div></div>
+    {/* the tab is the Library: exercises and videos; the subtitle follows the switch */}
+    <div className="hdr"><div><h1>{t('Library')}</h1><div className="sub">{tab === 'videos' ? t('Hand-picked videos from YouTube creators') : t('{0} exercises with animations', EXDB.length)}</div></div></div>
+    <Segmented className="seg-range" value={tab} onChange={setTab}
+      options={[{ value: 'ex', label: t('Exercises') }, { value: 'videos', label: t('Videos') }]} />
+    <div style={{ height: 10 }} />
+    {tab === 'videos' ? <Videos /> : <>
     <div className="search" style={{ marginBottom: 10 }}><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
       <input className="input" placeholder={t('Search…')} aria-label={t('Search exercises')} value={q} onChange={e => { setQ(e.target.value); setShown(40) }} /></div>
     {/* ready-made workouts start here too, not only from the Plan screen */}
@@ -63,5 +72,6 @@ export default function Library() {
       {f.length === 0 && <div className="empty"><div className="ico"><Icon name="magnifier" /></div>{t('No match')}</div>}
     </div>
     {f.length > shown && <><div style={{ height: 10 }} /><Button onClick={() => setShown(s => s + 40)}>{t('Show more')}</Button></>}
+    </>}
   </>
 }

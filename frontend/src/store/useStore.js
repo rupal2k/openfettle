@@ -37,7 +37,9 @@ export const DEF = {
   // End-of-day check-ins and their settings - see lib/checkin.js (cleanCheckins, PREFS_DEF)
   checkins: [], checkinPrefs: { ...PREFS_DEF, days: [...PREFS_DEF.days], deleted: [] },
   // Self-checks (questionnaire results) and their settings - see lib/selfcheck.js
-  selfchecks: [], selfcheckPrefs: { region: null, deleted: [], cleared: null, hiddenTips: [], tipsShown: 0, tipsAsked: false, tipsUseful: null }
+  selfchecks: [], selfcheckPrefs: { region: null, deleted: [], cleared: null, hiddenTips: [], tipsShown: 0, tipsAsked: false, tipsUseful: null },
+  // camera rep counter: how often "did the count match?" was answered, and how (never sent)
+  repcam: { asked: 0, match: 0, off: 0 }
 }
 const clone = o => JSON.parse(JSON.stringify(o))
 
@@ -70,6 +72,8 @@ export function normalizeState(raw) {
   s.checkinPrefs = cleanCheckinPrefs(s.checkinPrefs)
   s.selfchecks = cleanSelfchecks(s.selfchecks)
   s.selfcheckPrefs = cleanSelfcheckPrefs(s.selfcheckPrefs)
+  const n = v => (Number.isInteger(v) && v >= 0 && v < 1e6 ? v : 0)
+  s.repcam = { asked: n(s.repcam?.asked), match: n(s.repcam?.match), off: n(s.repcam?.off) }
   s.labs = {
     reports: cleanReports(s.labs?.reports),
     units: s.labs?.units === 'us' || s.labs?.units === 'si' ? s.labs.units : null
