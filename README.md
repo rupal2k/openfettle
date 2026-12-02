@@ -15,7 +15,7 @@ Plan routines, run guided workouts with automatic progressive overload, log meal
 [![CI](https://img.shields.io/github/actions/workflow/status/rupal2k/openfettle/ci.yml?branch=main&style=flat-square&label=tests)](https://github.com/rupal2k/openfettle/actions/workflows/ci.yml)
 ![Self-hosted](https://img.shields.io/badge/self--hosted-docker-22d3ee?style=flat-square&logo=docker&logoColor=white)
 
-[![Visit the website](https://img.shields.io/badge/Visit-the%20website-a3e635?style=for-the-badge)](https://openfettle.scar9669.workers.dev/)
+[![Visit the website](https://img.shields.io/badge/Visit-the%20website-a3e635?style=for-the-badge)](https://openfettle.dpdns.org/)
 [![Download APK](https://img.shields.io/badge/Download-Android%20APK-3ddc84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/rupal2k/openfettle/releases/latest/download/app-release.apk)
 [![Watch the video tour](https://img.shields.io/badge/Watch-8--episode%20tour-ff0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/playlist?list=PLIlQz5UNxQ1c)
 
@@ -29,7 +29,7 @@ Plan routines, run guided workouts with automatic progressive overload, log meal
 
 ## Website
 
-**[openfettle.scar9669.workers.dev](https://openfettle.scar9669.workers.dev/)** is the marketing site: what the app does, the episode films, and the latest Android and iPhone downloads in one place.
+**[openfettle.dpdns.org](https://openfettle.dpdns.org/)** is the marketing site: what the app does, the episode films, and the latest Android and iPhone downloads in one place.
 
 ## Video tour
 
