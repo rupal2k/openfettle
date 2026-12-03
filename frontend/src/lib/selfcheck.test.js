@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { INSTRUMENTS, score, band, shown, selfHarm, waistIndex, ageIndex, ageFromYear, regionOf, dueOn, dueChecks, cleanEntry, cleanSelfchecks, cleanSelfcheckPrefs, mergeSelfchecks } from './selfcheck.js'
+import { INSTRUMENTS, CFPB_TABLE, traitScores, onsBand, detectRegion, healthShown, visibleChecks, missing, score, band, shown, selfHarm, waistIndex, ageIndex, ageFromYear, regionOf, dueOn, dueChecks, cleanEntry, cleanSelfchecks, cleanSelfcheckPrefs, mergeSelfchecks } from './selfcheck.js'
 
 const e = (inst, a, extra = {}) => ({ id: inst + '-1', inst, d: '2026-11-19', at: 1, a, ...extra })
 
@@ -56,7 +56,7 @@ describe('Indian Diabetes Risk Score (Mohan 2005)', () => {
 describe('region, due, cleaning, sync', () => {
   it('India from the time zone unless chosen', () => {
     expect(regionOf({}, 'Asia/Kolkata')).toBe('in')
-    expect(regionOf({}, 'Europe/London')).toBe('intl')
+    expect(regionOf({}, 'Europe/London')).toBe('eu')
     expect(regionOf({ region: 'intl' }, 'Asia/Kolkata')).toBe('intl')
   })
   it('WHO-5 is due again after 14 days; one-off checks never nag', () => {
@@ -74,7 +74,7 @@ describe('region, due, cleaning, sync', () => {
     expect(cleanEntry({ ...e('who5', [0, 0, 0, 0, 0]), d: '2026-02-30' })).toBe(null)
     expect(cleanEntry({ ...e('who5', [0, 0, 0, 0, 0]), note: 'x' })).not.toHaveProperty('note')
     expect(cleanSelfchecks('junk')).toEqual([])
-    expect(cleanSelfcheckPrefs({ region: 'mars', deleted: [1, 'a'] })).toEqual({ region: null, deleted: ['a'], cleared: null, hiddenTips: [], tipsShown: 0, tipsAsked: false, tipsUseful: null })
+    expect(cleanSelfcheckPrefs({ region: 'mars', deleted: [1, 'a'] })).toEqual({ region: null, showHealth: null, deleted: ['a'], cleared: null, hiddenTips: [], tipsShown: 0, tipsAsked: false, tipsUseful: null })
     expect(cleanSelfcheckPrefs({ hiddenTips: ['walk', 'walk', 'Bad Id!', 3] }).hiddenTips).toEqual(['walk'])
     expect(cleanSelfcheckPrefs({ tipsShown: -2, tipsAsked: 'yes', tipsUseful: 'maybe' })).toMatchObject({ tipsShown: 0, tipsAsked: false, tipsUseful: null })
     expect(cleanSelfcheckPrefs({ tipsShown: 1e9 }).tipsShown).toBe(1000)
@@ -132,5 +132,117 @@ describe('dueChecks (Home card)', () => {
     expect(dueChecks(list, '2026-11-15')).toEqual(['who5'])
     expect(dueChecks(list, '2026-11-24')).toEqual(['who5', 'phq9'])
     expect(dueChecks(undefined, '2026-11-24')).toEqual([])
+  })
+})
+
+describe('wellbeing checks (non-clinical)', () => {
+  it('CFPB: worst answers give the table floor, best the ceiling, by age group', () => {
+    // Part 1 "Completely" = 0, item 4 "Never" = 0, item 5 "Always" = 0 -> raw 0
+    expect(score('cfpb', [0, 0, 0, 4, 0, 0])).toBe(19)
+    expect(score('cfpb', [0, 0, 0, 4, 0, 1])).toBe(20)
+    expect(score('cfpb', [4, 4, 4, 0, 4, 0])).toBe(82)   // raw 20
+    expect(score('cfpb', [4, 4, 4, 0, 4, 1])).toBe(90)
+    expect(score('cfpb', [2, 2, 2, 2, 2, 0])).toBe(50)   // raw 10, CFPB worksheet row 10
+    expect(CFPB_TABLE.young).toHaveLength(21); expect(CFPB_TABLE.older).toHaveLength(21)
+  })
+  it('ONS4: thresholds per question, anxiety on its own scale', () => {
+    expect([0, 4, 5, 6, 7, 8, 9, 10].map(v => onsBand(0, v))).toEqual(['Low', 'Low', 'Medium', 'Medium', 'High', 'High', 'Very high', 'Very high'])
+    expect([0, 1, 2, 3, 4, 5, 6, 10].map(v => onsBand(3, v))).toEqual(['Very low', 'Very low', 'Low', 'Low', 'Medium', 'Medium', 'High', 'High'])
+    expect(band(e('ons4', [7, 8, 7, 2])).level).toBe('good')
+    expect(band(e('ons4', [7, 8, 7, 6])).level).toBe('mid')   // high anxiety yesterday: amber, never orange
+    expect(band(e('ons4', [4, 8, 7, 0])).level).toBe('mid')
+    expect(shown(e('ons4', [7, 8, 7, 2]))).toBe(7)
+  })
+  it('loneliness: 1-3 per item, 3 to 9, no cut-off flag', () => {
+    expect(score('lonely', [0, 0, 0])).toBe(3)
+    expect(score('lonely', [2, 2, 2])).toBe(9)
+    expect(band(e('lonely', [2, 2, 2])).level).toBe('good')
+  })
+  it('wellbeing checks come first and are never clinical', () => {
+    const well = Object.entries(INSTRUMENTS).filter(([, I]) => I.group === 'well').map(([k]) => k)
+    expect(well).toEqual(['who5', 'ons4', 'lonely', 'bigfive', 'cfpb'])
+    expect(Object.values(INSTRUMENTS).every(I => I.group === 'well' || I.group === 'health')).toBe(true)
+  })
+  it('a saved result survives backup cleaning', () => {
+    expect(cleanEntry(e('cfpb', [1, 2, 3, 1, 2, 0]))).not.toBeNull()
+    expect(cleanEntry(e('ons4', [10, 0, 5, 11]))).toBeNull()   // 11 is not an answer
+  })
+})
+
+describe('region from the phone', () => {
+  it('time zone first: India, US/Canada, Europe/UK, elsewhere', () => {
+    expect(detectRegion('Asia/Kolkata', ['en-US'])).toBe('in')              // Indian phones often run en-US
+    expect(detectRegion('America/Chicago', ['es-MX'])).toBe('na')
+    expect(detectRegion('America/Toronto')).toBe('na')
+    expect(detectRegion('America/Puerto_Rico')).toBe('na')                  // US territories (audit L14)
+    expect(detectRegion('Pacific/Guam')).toBe('na')
+    expect(detectRegion('America/Mexico_City', ['en-US'])).toBe('intl')    // not US/Canada
+    expect(detectRegion('Europe/London')).toBe('eu')
+    expect(detectRegion('Europe/Moscow')).toBe('intl')
+    expect(detectRegion('Asia/Tokyo', ['en-GB'])).toBe('intl')
+  })
+  it('the language region only when the zone says nothing', () => {
+    expect(detectRegion('UTC', ['fr-CA', 'fr'])).toBe('na')
+    expect(detectRegion('Etc/GMT', ['de-DE'])).toBe('eu')
+    expect(detectRegion(null, ['hi-IN'])).toBe('in')
+    expect(detectRegion('UTC', ['en'])).toBe('intl')
+  })
+  it('health screeners: shown by default in India and elsewhere, behind Show in North America and Europe', () => {
+    const ids = p => visibleChecks(p)
+    expect(ids({ region: 'in' })).toEqual(['who5', 'ons4', 'lonely', 'bigfive', 'phq9', 'gad7', 'asrs', 'auditc', 'idrs'])
+    expect(ids({ region: 'na' })).toEqual(['who5', 'ons4', 'lonely', 'bigfive', 'cfpb'])
+    expect(ids({ region: 'eu' })).toEqual(['who5', 'ons4', 'lonely', 'bigfive'])
+    expect(ids({ region: 'na', showHealth: true })).toContain('phq9')
+    expect(ids({ region: 'in', showHealth: false })).toEqual(['who5', 'ons4', 'lonely', 'bigfive'])
+    expect(healthShown({ region: 'intl' })).toBe(true)
+  })
+  it('the CFPB money scale (US norms) only in the US and Canada', () => {
+    expect(visibleChecks({ region: 'intl' })).not.toContain('cfpb')
+  })
+  it('keeps the chosen region and Show/Hide through backup cleaning', () => {
+    expect(cleanSelfcheckPrefs({ region: 'na', showHealth: true })).toMatchObject({ region: 'na', showHealth: true })
+    expect(cleanSelfcheckPrefs({ region: 'mars', showHealth: 'yes' })).toMatchObject({ region: null, showHealth: null })
+  })
+})
+
+describe('questionnaire completion', () => {
+  it('names what is left: sex first, then the first unanswered question', () => {
+    expect(missing('auditc', [1, 1, 1], null)).toBe('sex')
+    expect(missing('auditc', [1, 1, 1], 'f')).toBeNull()
+    expect(missing('auditc', [0, null, null], 'm')).toBeNull()             // "Never" skips 2 and 3
+    expect(missing('auditc', [1, null, 0], 'm')).toBe(1)
+    expect(missing('who5', [0, 0, null, 0, 0], null)).toBe(2)
+    expect(missing('cfpb', [0, 0, 0, 0, 0, null], null)).toBe(5)
+    expect(missing('ons4', [10, 0, 5, 3], null)).toBeNull()
+  })
+})
+
+describe('Big Five (Mini-IPIP)', () => {
+  it('scores each trait 4-20 with the IPIP reverse keys; stability = 24 - neuroticism', () => {
+    const all = v => Array(20).fill(v)
+    // "Very Accurate" everywhere: + keyed items 5, - keyed items 1
+    expect(traitScores(all(4))).toEqual({ E: 12, A: 12, C: 12, S: 12, I: 8 })   // I has 1 + and 3 - keyed
+    expect(traitScores(all(2))).toEqual({ E: 12, A: 12, C: 12, S: 12, I: 12 })
+    const pos = INSTRUMENTS.bigfive.items.map(it => it.opts[4].pts === 5 ? 4 : 0)   // agree with + keyed, disagree with - keyed
+    expect(traitScores(pos)).toEqual({ E: 20, A: 20, C: 20, S: 4, I: 20 })       // + keyed N items are mood swings, upset
+  })
+  it('keeps the IPIP wording and counts 9 + and 11 - keyed items', () => {
+    expect(INSTRUMENTS.bigfive.items[0].q).toBe('Am the life of the party.')
+    expect(INSTRUMENTS.bigfive.items.filter(it => it.opts[0].pts === 5)).toHaveLength(11)
+  })
+})
+
+describe('ASRS-V1.1 Screener', () => {
+  const b = a => band({ inst: 'asrs', a }).code
+  it('counts the shaded boxes: Sometimes+ on items 1-3, Often+ on items 4-6; 4 or more is consistent', () => {
+    expect(b([2, 2, 2, 2, 2, 2])).toBe('under')        // 3 (Sometimes counts only on 1-3)
+    expect(b([2, 2, 2, 3, 0, 0])).toBe('consistent')   // 4
+    expect(b([1, 1, 1, 4, 4, 4])).toBe('under')        // 3
+    expect(b([4, 4, 4, 4, 4, 4])).toBe('consistent')
+  })
+  it('keeps the official wording and five answers', () => {
+    expect(INSTRUMENTS.asrs.items).toHaveLength(6)
+    expect(INSTRUMENTS.asrs.items[0].opts.map(o => o.label)).toEqual(['Never', 'Rarely', 'Sometimes', 'Often', 'Very Often'])
+    expect(INSTRUMENTS.asrs.source).toMatch(/New York University and President and Fellows of Harvard College/)
   })
 })

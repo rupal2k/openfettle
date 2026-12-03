@@ -1,4 +1,4 @@
-// Checklist 3: Home on a fresh install (welcome card, plans) and with a plan (hero, week, weigh-in).
+// Checklist 3: Home on a fresh install (first-run questions, welcome card, plans) and with a plan (hero, week, weigh-in).
 import { waitFor } from '../lib/device.mjs'
 
 export default {
@@ -6,6 +6,10 @@ export default {
   async run({ app, check }) {
     const p = app.page
     await app.go('home')
+    // a fresh install asks where you live and your birth year, once (selfcheck-sheets.jsx Setup)
+    const setup = await app.waitSheet(/Welcome to OpenFettle/).catch(() => '')
+    check('a fresh install asks where you live and your age', /Where do you live\?/.test(setup) && /What year were you born\?/.test(setup))
+    if (setup) await app.tap(app.sheet().getByRole('button', { name: 'Skip' }), { after: 600 })
     const home = await app.text('#app')
     check('the welcome card offers gym, home and home-gym plans', /At a gym/.test(home) && /At home, no equipment/.test(home) && /Home gym/.test(home))
     await app.tapText('At a gym')

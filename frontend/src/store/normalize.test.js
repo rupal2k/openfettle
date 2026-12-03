@@ -57,3 +57,11 @@ describe('End-of-day check-ins from a backup', () => {
     expect(t.checkinPrefs).toMatchObject({ end: '17:30', remind: true })
   })
 })
+
+describe('first-run setup flag (audit L2)', () => {
+  it('keeps only { at }, so junk from a backup cannot silence the welcome sheet', () => {
+    expect(normalizeState({ setup: 'yes' }).setup).toBeNull()
+    expect(normalizeState({ setup: [] }).setup).toBeNull()
+    expect(normalizeState({ setup: { at: 5, x: 1 } }).setup).toEqual({ at: 5 })
+  })
+})

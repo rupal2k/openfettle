@@ -5,12 +5,14 @@ import { registerCustom } from '../lib/exercises.js'
 import { DEMO, DEMO_SEEDED } from '../lib/demo.js'
 import { MOBILE, nativeLoad, nativeSave, syncReminder, syncCheckinReminder, clearCaptures } from '../lib/mobile.js'
 import { mergeState } from '../lib/sync.js'
+import { clearDrafts } from '../lib/drafts.js'
 import { cleanReports } from '../lib/labs/reports.js'
 import { cleanRoutine, cleanWeek } from '../lib/clean.js'
 import { cleanRest } from '../lib/workout.js'
 import { cleanWindDown } from '../lib/noise.js'
 import { cleanCheckins, cleanCheckinPrefs, PREFS_DEF } from '../lib/checkin.js'
 import { cleanSelfchecks, cleanSelfcheckPrefs } from '../lib/selfcheck.js'
+import { cleanThoughts, cleanDeleted } from '../lib/thoughts.js'
 
 const KEY = 'gym_state_v1'
 const BASE_KEY = 'gym_base'
@@ -37,7 +39,11 @@ export const DEF = {
   // End-of-day check-ins and their settings - see lib/checkin.js (cleanCheckins, PREFS_DEF)
   checkins: [], checkinPrefs: { ...PREFS_DEF, days: [...PREFS_DEF.days], deleted: [] },
   // Self-checks (questionnaire results) and their settings - see lib/selfcheck.js
-  selfchecks: [], selfcheckPrefs: { region: null, deleted: [], cleared: null, hiddenTips: [], tipsShown: 0, tipsAsked: false, tipsUseful: null },
+  selfchecks: [], selfcheckPrefs: { region: null, showHealth: null, deleted: [], cleared: null, hiddenTips: [], tipsShown: 0, tipsAsked: false, tipsUseful: null },
+  // first-run setup (where you live, birth year): when it was shown, so it is asked once
+  setup: null,
+  // thought records (CBT exercise) and the ids deleted, so sync doesn't bring them back - see lib/thoughts.js
+  thoughts: [], thoughtsDeleted: [],
   // camera rep counter: how often "did the count match?" was answered, and how (never sent)
   repcam: { asked: 0, match: 0, off: 0 }
 }
@@ -72,6 +78,10 @@ export function normalizeState(raw) {
   s.checkinPrefs = cleanCheckinPrefs(s.checkinPrefs)
   s.selfchecks = cleanSelfchecks(s.selfchecks)
   s.selfcheckPrefs = cleanSelfcheckPrefs(s.selfcheckPrefs)
+  s.thoughts = cleanThoughts(s.thoughts)
+  // any truthy value silences the first-run sheet, so only { at: <time> } survives a backup or server copy
+  s.setup = s.setup && typeof s.setup === 'object' && Number.isFinite(+s.setup.at) ? { at: +s.setup.at } : null
+  s.thoughtsDeleted = cleanDeleted(s.thoughtsDeleted)
   const n = v => (Number.isInteger(v) && v >= 0 && v < 1e6 ? v : 0)
   s.repcam = { asked: n(s.repcam?.asked), match: n(s.repcam?.match), off: n(s.repcam?.off) }
   s.labs = {
@@ -110,7 +120,7 @@ function warnStorageFull() {
 }
 
 const hasData = st => !!((st.workouts || []).length || (st.routines || []).length || (st.bodyweight || []).length
-  || Object.keys(st.nutrition?.days || {}).length || (st.labs?.reports || []).length || (st.checkins || []).length || (st.selfchecks || []).length)
+  || Object.keys(st.nutrition?.days || {}).length || (st.labs?.reports || []).length || (st.checkins || []).length || (st.selfchecks || []).length || (st.thoughts || []).length)
 
 export const useStore = create((set, get) => {
   let pushTm = null
@@ -205,6 +215,7 @@ export const useStore = create((set, get) => {
     localStorage.removeItem('gym_dirty')
     localStorage.removeItem(BASE_KEY)
     localStorage.removeItem(KEY)
+    clearDrafts()
     persist(clone(DEF), false)
   }
 
@@ -219,7 +230,7 @@ export const useStore = create((set, get) => {
       mut(S)
       persist(S, push)
     },
-    replaceState(S, push = false) { persist(normalizeState(S), push) },
+    replaceState(S, push = false) { clearDrafts(); persist(normalizeState(S), push) },
 
     isGuest: () => localStorage.getItem('gym_guest') === '1',
     setGuest(v) { if (v) localStorage.setItem('gym_guest', '1'); else localStorage.removeItem('gym_guest'); set({}) },
@@ -260,6 +271,7 @@ export const useStore = create((set, get) => {
       return inflight
     },
     async pullState() {
+      set({ pulling: true })   // the first-run sheet waits for this, so a returning user isn't asked
       try {
         const { state } = await api('/api/data')
         const S = get().S
@@ -272,7 +284,7 @@ export const useStore = create((set, get) => {
         if (!hasData(S)) { adoptMerged(state, false); return }
         adoptMerged(state)
         await get().pushState()
-      } catch (e) { /* offline — keep local */ }
+      } catch (e) { /* offline — keep local */ } finally { set({ pulling: false }) }
     },
 
     async signOut() {

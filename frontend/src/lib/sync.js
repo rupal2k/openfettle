@@ -1,5 +1,6 @@
 import { mergeCheckins } from './checkin.js'
 import { mergeSelfchecks } from './selfcheck.js'
+import { mergeThoughts } from './thoughts.js'
 // Two-way merge of this device's state with a newer server copy saved by another device.
 // Records are unioned so neither side's workouts, meals or weigh-ins are lost; settings and the
 // weekly plan come from this device, the one the user is acting on.
@@ -20,8 +21,11 @@ export function mergeState(local, remote) {
   out.checkins = mergeCheckins(local.checkins, remote.checkins, lp, rp)
   out.checkinPrefs = { ...lp, deleted: [...new Set([...(lp.deleted || []), ...(rp.deleted || [])])], cleared: Math.max(lp.cleared || 0, rp.cleared || 0) || null }
   const lsp = local.selfcheckPrefs || {}, rsp = remote.selfcheckPrefs || {}
+  out.thoughts = mergeThoughts(local.thoughts, remote.thoughts, local.thoughtsDeleted, remote.thoughtsDeleted)
+  out.thoughtsDeleted = [...new Set([...(local.thoughtsDeleted || []), ...(remote.thoughtsDeleted || [])])]
+  out.setup = local.setup || remote.setup || null   // first-run setup asked on either device
   out.selfchecks = mergeSelfchecks(local.selfchecks, remote.selfchecks, lsp, rsp)
-  out.selfcheckPrefs = { ...lsp, deleted: [...new Set([...(lsp.deleted || []), ...(rsp.deleted || [])])], cleared: Math.max(lsp.cleared || 0, rsp.cleared || 0) || null, hiddenTips: [...new Set([...(lsp.hiddenTips || []), ...(rsp.hiddenTips || [])])], tipsShown: Math.max(lsp.tipsShown || 0, rsp.tipsShown || 0), tipsAsked: !!(lsp.tipsAsked || rsp.tipsAsked), tipsUseful: lsp.tipsUseful || rsp.tipsUseful || null }
+  out.selfcheckPrefs = { ...lsp, region: lsp.region || rsp.region || null, deleted: [...new Set([...(lsp.deleted || []), ...(rsp.deleted || [])])], cleared: Math.max(lsp.cleared || 0, rsp.cleared || 0) || null, showHealth: typeof lsp.showHealth === 'boolean' ? lsp.showHealth : typeof rsp.showHealth === 'boolean' ? rsp.showHealth : null, hiddenTips: [...new Set([...(lsp.hiddenTips || []), ...(rsp.hiddenTips || [])])], tipsShown: Math.max(lsp.tipsShown || 0, rsp.tipsShown || 0), tipsAsked: !!(lsp.tipsAsked || rsp.tipsAsked), tipsUseful: lsp.tipsUseful || rsp.tipsUseful || null }
   out.workouts = byId(local.workouts, remote.workouts).sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0))
   out.routines = byId(local.routines, remote.routines)
   out.customEx = byId(local.customEx, remote.customEx)

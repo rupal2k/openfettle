@@ -1,7 +1,7 @@
 // "Things that can help": which activity suggestions follow from the latest Self-check results
 // (docs/specs/2026-11-26-move-for-your-mind.md). Pure rules, no text: the sheet turns tip ids
 // into words and buttons. General wellness from public guidelines, never a treatment.
-import { INST_IDS, band, score, selfHarm, lastOf } from './selfcheck.js'
+import { INSTRUMENTS, INST_IDS, band, score, selfHarm, lastOf } from './selfcheck.js'
 
 export const WEEK_TARGET = 150          // WHO 2020: 150–300 min of moderate activity a week
 export const STALE_DAYS = 90            // older results don't drive suggestions any more
@@ -30,7 +30,7 @@ const strengthRecently = (workouts, today) => (workouts || []).some(w => { const
 // What the latest results say, one flag per kind. Only the latest result of each check counts,
 // and only while it is fresh.
 export function flagsOf(list, today) {
-  const latest = INST_IDS.map(i => lastOf(list, i)).filter(e => e && isoDays(e.d, today) < STALE_DAYS)
+  const latest = INST_IDS.filter(i => !INSTRUMENTS[i].noTips).map(i => lastOf(list, i)).filter(e => e && isoDays(e.d, today) < STALE_DAYS)
   const by = Object.fromEntries(latest.map(e => [e.inst, e]))
   const phq = by.phq9 && score('phq9', by.phq9.a)
   return {

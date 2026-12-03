@@ -26,7 +26,7 @@ export default {
     }
     const cards = () => app.sheet().locator('.tip-card')
     const card = name => app.sheet().locator('.tip-card', { hasText: name })
-    const openHub = async () => { await app.go('stats'); await app.tap(app.page.locator('.lab-entry', { hasText: 'Self-checks' }), { after: 1000 }); return app.waitSheet(/Questionnaires/) }
+    const openHub = async () => { await app.go('stats'); await app.tap(app.page.locator('.lab-entry', { hasText: 'Self-checks' }), { after: 1000 }); return app.waitSheet(/Health screeners/) }
 
     // low mood (PHQ-9 12): walk, strength, Mobility & Core, with a source and the safety line
     await seed(withResults([result('phq9', PHQ(12))]))
@@ -74,7 +74,7 @@ export default {
 
     // the hub: "Suggested for you" above the questionnaires
     let hub = await openHub()
-    check('the Self-checks hub starts with "Suggested for you"', hub.indexOf('Suggested for you') >= 0 && hub.indexOf('Suggested for you') < hub.indexOf('Questionnaires'))
+    check('the Self-checks hub starts with "Suggested for you"', hub.indexOf('Suggested for you') >= 0 && hub.indexOf('Suggested for you') < hub.indexOf('Health screeners'))
     await app.closeSheets()
 
     // Hide this: gone, and still gone after a restart
@@ -99,7 +99,7 @@ export default {
     await app.closeSheets()
 
     hub = await openHub()
-    check('the hub puts the helplines before the suggestions, which stay folded', hub.indexOf('Questionnaires') < hub.indexOf('Talk to someone') && hub.indexOf('Talk to someone') < hub.indexOf('Suggested for you') && /When you feel ready/.test(hub) && await app.sheet().locator('.tip-card').count() === 0)
+    check('the hub puts the helplines before the suggestions, which stay folded', hub.indexOf('Health screeners') < hub.indexOf('Talk to someone') && hub.indexOf('Talk to someone') < hub.indexOf('Suggested for you') && /When you feel ready/.test(hub) && await app.sheet().locator('.tip-card').count() === 0)
     await app.closeSheets()
 
     // since the last check (phase 2): sessions and minutes between two results of the same check

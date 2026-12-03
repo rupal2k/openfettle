@@ -9,6 +9,7 @@ import { pushSupported, enablePush, disablePush, sendTestPush } from '../lib/pus
 import { wakeLockSupported } from '../lib/wakelock.js'
 import { t, LANGS, INSTR_LANGS } from '../lib/i18n.js'
 import { DEMO, REPO } from '../lib/demo.js'
+import { healthShown } from '../lib/selfcheck.js'
 import { MOBILE, shareExport, syncReminder, tooBig, clearExports, notificationsAllowed } from '../lib/mobile.js'
 import { convertWeights, hasWeights } from '../lib/units-convert.js'
 import { nutritionProfileSheet } from '../nutrition-sheets.jsx'
@@ -139,7 +140,7 @@ export default function Settings() {
         onClick={() => window.open(REPO + '/issues/new?labels=translation&title=' + encodeURIComponent('Translation (' + S.lang + '): '), '_blank', 'noopener')} />}
       <Row icon="moon" iconTint="var(--indigo)" title={t('Wind down')} subtitle={t('Mix noise, fire, water and night sounds to help you rest')} accessory="chevron" onClick={windDownSheet} />
       <Row icon="checkCircle" iconTint="var(--indigo)" title={t('End-of-day check-in')} subtitle={t('A few minutes to close your workday')} accessory="chevron" onClick={checkinSettingsSheet} />
-      <Row icon="clipboard" iconTint="var(--indigo)" title={t('Self-checks')} subtitle={t('Wellbeing, mood, anxiety, alcohol and diabetes risk questionnaires')} accessory="chevron" onClick={selfChecksSheet} />
+      <Row icon="clipboard" iconTint="var(--indigo)" title={t('Self-checks')} subtitle={healthShown(S.selfcheckPrefs) ? t('Wellbeing, mood, anxiety, ADHD, alcohol and diabetes risk questionnaires') : t('Wellbeing, loneliness and personality questionnaires')} accessory="chevron" onClick={selfChecksSheet} />
       <Row icon="person" iconTint="var(--indigo)" title={t('Your profile')} subtitle={t('Sex, birth year and height, for calorie targets and blood test scores')} accessory="chevron" onClick={nutritionProfileSheet} />
     </Section>
     <VisionSettings />
@@ -219,7 +220,7 @@ export default function Settings() {
           <Switch aria-label={t('Tell me about new versions')} checked={!!S.updateCheck} onChange={v => update(s => { s.updateCheck = v })} />
         </Row>
       </>}
-      <Row icon="trash" iconTint="var(--red)" title={t('Reset everything')} danger onClick={() => confirmSheet({ title: t('Reset everything?'), message: t('Deletes everything on this device: plan, workouts, body weight, meals and foods, blood tests, check-ins and settings. This cannot be undone.'), confirmText: t('Delete everything'), danger: true, onConfirm: () => { replaceState(JSON.parse(JSON.stringify(DEF)), true); clearExports(); nav('/home'); toast(t('All data reset')) } })} />
+      <Row icon="trash" iconTint="var(--red)" title={t('Reset everything')} danger onClick={() => confirmSheet({ title: t('Reset everything?'), message: t('Deletes everything on this device: plan, workouts, body weight, meals and foods, blood tests, check-ins, self-check results, thought records and settings. This cannot be undone.'), confirmText: t('Delete everything'), danger: true, onConfirm: () => { replaceState(JSON.parse(JSON.stringify(DEF)), true); clearExports(); nav('/home'); toast(t('All data reset')) } })} />
     </Section>
     <input ref={fileRef} type="file" accept=".json,application/json" style={{ display: 'none' }} aria-label={t('Import backup file')} onChange={doImport} />
     {/* Reset after reading so picking the same file twice still fires onChange. */}

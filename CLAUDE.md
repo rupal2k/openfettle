@@ -5,7 +5,7 @@ One React codebase, two products:
 - **Android app** (`VITE_MOBILE=1`, Capacitor 7): standalone, no account, no server. All health data (workouts, body weight, meals, lab reports) stays on the phone in `openfit-state.json` + localStorage.
 - **Self-hosted web app**: the same UI against a small Node API (passkeys, per-user JSON state, food-search proxy, Web Push).
 
-Stack: **React 19 + Vite 8 + Zustand 5 + react-router 7** (frontend) · **Node.js ESM, no framework** (API) · **Docker Compose** (deployment). Current release: 1.11.0 (versionCode 28).
+Stack: **React 19 + Vite 8 + Zustand 5 + react-router 7** (frontend) · **Node.js ESM, no framework** (API) · **Docker Compose** (deployment). Current release: 1.12.0 (versionCode 29).
 
 On-device features: blood tests (pdf.js text + bundled Tesseract OCR, parser, review, SI/US, scores incl. PhenoAge, FLAG_SECURE screen); food photo recognition (Food-101 ONNX model from Hugging Face, ONNX runtime from jsDelivr, both hash-verified); interval formats (Tabata/EMOM/AMRAP) and circuit timer chaining; offline cache of planned exercise media; 12 UI languages.
 
