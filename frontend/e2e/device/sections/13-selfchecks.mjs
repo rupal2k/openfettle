@@ -17,7 +17,7 @@ export default {
     check('TalkBack hears that a check is due', await p.getByRole('button', { name: /Self-checks.*Due · 1 questionnaire/ }).count() === 1)
     check('Home can be screenshotted', contrast(screencap()) > 10)
     await app.tap(card)
-    check('the card opens Self-checks', /Questionnaires/.test(await app.waitSheet(/Questionnaires/)))
+    check('the card opens Self-checks', /Health screeners/.test(await app.waitSheet(/Health screeners/)))
     await app.closeSheets()
 
     await app.go('stats')

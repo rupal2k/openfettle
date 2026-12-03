@@ -100,3 +100,10 @@ describe('sinceLast', () => {
     expect(sinceLast(w, TODAY, TODAY)).toBeNull()
   })
 })
+
+describe('wellbeing-only results', () => {
+  it('money, loneliness and ONS answers never produce activity suggestions', () => {
+    const r = tipsFor({ selfchecks: [{ id: 'c', inst: 'cfpb', d: '2026-11-25', at: 1, a: [0, 0, 0, 4, 0, 0] }, { id: 'l', inst: 'lonely', d: '2026-11-25', at: 2, a: [2, 2, 2] }], workouts: [], today: '2026-11-26' })
+    expect(r.tips).toEqual([])
+  })
+})

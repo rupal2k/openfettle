@@ -68,12 +68,12 @@ describe('scene generators (fire, water, night)', () => {
       for (let seed = 1; seed <= 20; seed++) for (const v of fillNoise(c, new Float32Array(48000 * 12), rng(seed))) if (Math.abs(v) >= 0.999) clipped++
       expect(clipped).toBe(0)
     }
-  })
+  }, 30000)   // deterministic but heavy: the 5 s default times out under parallel load
   it('brown never clips, over many seeds', () => {
     let clipped = 0
     for (let seed = 1; seed <= 40; seed++) for (const v of fillNoise('brown', new Float32Array(48000 * 12), rng(seed))) if (Math.abs(v) >= 0.999) clipped++
     expect(clipped).toBe(0)
-  })
+  }, 30000)   // deterministic but heavy: the 5 s default times out under parallel load
 
   // isolated layers (no noise bed of their own), measured against pink: water is shaped noise and
   // matches it; fire (crackles over a light rumble) and night (crickets at 4-5 kHz, which carry

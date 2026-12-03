@@ -21,3 +21,10 @@ describe('mergeState: self-checks', () => {
     expect(m.selfchecks.map(x => x.id)).toEqual(['a'])
   })
 })
+
+describe('region in a merge (re-audit N7)', () => {
+  it('a device that never chose a region keeps the one chosen elsewhere', () => {
+    expect(mergeState({ selfcheckPrefs: { region: null } }, { selfcheckPrefs: { region: 'eu' } }).selfcheckPrefs.region).toBe('eu')
+    expect(mergeState({ selfcheckPrefs: { region: 'na' } }, { selfcheckPrefs: { region: 'eu' } }).selfcheckPrefs.region).toBe('na')
+  })
+})

@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { HashRouter, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom'
-import { useStore } from './store/useStore.js'
+import { useStore, hasData } from './store/useStore.js'
 import { useUI } from './store/useUI.js'
 import { bindUI } from './components/ui.jsx'
 import { ACCENTS } from './lib/format.js'
@@ -13,6 +13,7 @@ import { startFlow, runUpdateCheck } from './sheets.jsx'
 import { dueForCheck } from './lib/updates.js'
 import { shouldShowRenameNotice } from './lib/rename-notice.js'
 import { DEMO } from './lib/demo.js'
+import { firstRunSetup } from './selfcheck-sheets.jsx'
 import Icon from './components/Icon.jsx'
 import TabBar from './components/TabBar.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
@@ -48,7 +49,7 @@ function applyPrefs(theme, accent) {
 function Shell() {
   const navigate = useNavigate()
   const loc = useLocation()
-  const { S, user, ready } = useStore()
+  const { S, user, ready, pulling } = useStore()
   const isGuest = useStore(s => s.isGuest())
   const langV = useLang()   // re-renders the whole shell when the language (pack) changes
   useEffect(() => { setNav(navigate) }, [navigate])
@@ -81,6 +82,14 @@ function Shell() {
     const tm = setTimeout(() => useUI.getState().toast(t('OPENFIT is now OpenFettle. Same app, same data, new name.')), 1500)
     return () => clearTimeout(tm)
   }, [ready])
+  // first start (signed in or guest, nothing saved yet): ask where they live and their birth year, once.
+  // It waits until a sign-in's server pull has finished, so a returning user isn't asked.
+  const authedNow = !!(user || isGuest)
+  useEffect(() => {
+    if (!ready || !authedNow || DEMO || pulling) return
+    const tm = setTimeout(() => { const g = useStore.getState(), st = g.S; if (!g.pulling && !st.setup && !hasData(st)) firstRunSetup() }, 1200)
+    return () => clearTimeout(tm)
+  }, [ready, authedNow, pulling])
   // every tab/route change starts at the top of the page
   useEffect(() => { window.scrollTo(0, 0) }, [loc.pathname])
   // bound to the workout, not to the route — checking Stats mid-session keeps the screen on

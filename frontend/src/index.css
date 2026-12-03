@@ -51,6 +51,7 @@
   --red:    #FF453A;
   --red-ink:#FF6B61;   /* red text on a red-tinted fill: 4.5:1 on dark */
   --orange: #FF9D57;
+  --orange-ink:#FF9D57; /* orange text: passes 4.5:1 on dark */
   --yellow: #ffd60a;
   --teal:   #22d3ee;
   --indigo: #5e5ce6;
@@ -100,6 +101,7 @@
   --red:    #D70015;
   --red-ink:#B0000F;   /* red text on a red-tinted fill: 4.5:1 on light */
   --orange: #ea580c;
+  --orange-ink:#b93d07; /* orange text: 4.5:1+ on light */
   --yellow: #b45309;
   --teal:   #0891b2;
   --indigo: #5856d6;
@@ -1114,7 +1116,10 @@ body.resting #startfab{bottom:calc(240px + var(--sab))}
 /* ---------- Labs (blood tests) ---------- */
 .lab-entry{display:flex;align-items:center;gap:12px;width:100%;text-align:left;color:var(--label)}
 .lab-entry>span:nth-child(2){flex:1}
-.sc-high .lrow-s{color:var(--orange)}
+.sc-high .lrow-s{color:var(--orange-ink)}
+/* 0-10 scales: one row of 11 equal cells, 44px tall (Android touch target) */
+.chips.scale11{display:grid;grid-template-columns:repeat(11,1fr);gap:4px;overflow:visible}
+.chips.scale11 .chip{min-height:44px;min-width:0;padding:0;display:flex;align-items:center;justify-content:center}
 .lab-empty{text-align:center;padding:28px 20px}
 .lab-empty>.icn{font-size:34px;color:var(--red)}
 .lab-empty h2{text-transform:none;letter-spacing:0;font-size:19px;margin:10px 0 6px;color:var(--label)}

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.12.0
+
+More wellbeing checks, a thought record, and a first-run setup. (Draft.)
+
+- 📋 **New self-checks:** ONS4 personal wellbeing, a 3-question loneliness scale, CFPB financial wellbeing, a 20-question personality profile (Mini-IPIP, Big Five), and the ASRS-V1.1 adult ADHD screener.
+- 🌍 **Checks by region:** health screeners show by default only where they fit, based on where you live; you can show or hide them in Self-checks.
+- 👋 **First-run setup:** a short welcome asks your region and, optionally, your birth year.
+- 📝 **Thought record:** a CBT exercise to write down an upsetting thought, rate it, spot thinking traps and find a balanced view. Records stay on your phone.
+- 🤝 **Loneliness support:** a high loneliness score shows everyday steps (reach out to one person, join something regular, talk it through) instead of a crisis line.
+- 🔒 Half-written forms are cleared by Reset everything, sign-out and backup import.
+
 ## 1.10.0
 
 A video library, and a camera rep counter (beta).

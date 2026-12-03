@@ -22,7 +22,10 @@ Run on a real device with the **signed release APK**, installed over the previou
 - [ ] Light theme: status-bar icons dark, accent text readable; dark theme: icons light
 
 ## 3. Home
+- [ ] Fresh install asks where you live (preselected from the phone's time zone) and birth year once; Skip and Continue both close it for good
 - [ ] Welcome card on a fresh install offers gym / home / home gym plans
+- [ ] Self-checks follow the region: US/Canada and Europe/UK show only wellbeing checks until "Show health screeners"; India shows all; 988/911 helplines in US/Canada
+- [ ] Every questionnaire completes: AUDIT-C and IDRS with no sex chosen say "Choose Woman or Man" and "See my result" jumps to it (`node e2e/web/selfchecks-complete.mjs` covers this in the web build)
 - [ ] Hero card shows today's routine, rest day, or active workout; week rings correct
 - [ ] First weigh-in button names the weight; chart updates
 
