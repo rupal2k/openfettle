@@ -25,6 +25,9 @@ adb install -r "$APK" >/dev/null
 adb shell pm grant $PKG android.permission.CAMERA || true
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
 sleep 12
+# a fresh install opens the first-run setup sheet (region, optional birth year): accept the defaults
+expect 'Welcome to OpenFettle'
+tap "Continue" exact
 expect 'text="Home"'
 # tab labels exactly: the Exercises page also has a "Home" plan chip
 for tab in "My Plan" "My Stats" "My Meals" "Library" "Home"; do tap "$tab" exact; expect "text=\"$tab\""; done
