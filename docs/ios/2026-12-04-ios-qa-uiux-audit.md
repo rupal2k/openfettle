@@ -54,3 +54,7 @@ above the home indicator on the iPhone 11 and against the bottom edge on the SE.
 
 Reports on the Mac under `frontend/e2e/ios/reports/` (one folder per run, each with `report.md`, `results.json`,
 `audit.json`, console logs and screenshots). Contact sheets were kept in a local scratch folder, outside the repo.
+
+## Status
+
+All findings except the remaining Low tap-target items are fixed on `fix/ios-audit-1.12`; regression results in [`docs/audits/2026-12-04-ios-android-regression-audit.md`](../audits/2026-12-04-ios-android-regression-audit.md).
