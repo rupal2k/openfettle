@@ -50,6 +50,55 @@
   try { phase = (await Filesystem.readFile({ path: 'oftest-phase.txt', directory: 'DATA', encoding: 'utf8' })).data.trim() } catch { /* phase 1 */ }
   out({ phase })
 
+  // UI audit probe: tap targets under Apple's 44 x 44 pt, anything past the screen edge, clipped text, sideways scroll.
+  // Reported as {audit} lines for the audit write-up, not as pass/fail checks.
+  const scroller = () => [...$$('[role=dialog]').reverse(), $('#app'), document.scrollingElement].find(e => e && e.scrollHeight > e.clientHeight + 10) || document.scrollingElement
+  const audit = async (tag, pages = 3) => {
+    const W = innerWidth, small = [], over = []
+    const root = sheet() || document
+    for (const e of $$('button,a,[role=button],[role=tab],[role=switch],input,select,textarea', root)) {
+      if (!visible(e)) continue
+      const r = e.getBoundingClientRect()
+      // count an invisible ::before hit area (.iconbtn, .chk, ...): it takes the taps, the box doesn't show it
+      const pb = getComputedStyle(e, '::before'), grow = v => (pb.content !== 'none' && pb.position === 'absolute' && pb.pointerEvents !== 'none' ? Math.max(0, -parseFloat(v) || 0) : 0)
+      const hw = r.width + grow(pb.left) + grow(pb.right), hh = r.height + grow(pb.top) + grow(pb.bottom)
+      if (hw < 43.5 || hh < 43.5) small.push(`${(label(e) || e.getAttribute('placeholder') || e.tagName).replace(/\s+/g, ' ').slice(0, 28)} ${Math.round(hw)}x${Math.round(hh)}`)
+      if (r.right > W + 1 || r.left < -1) over.push(label(e).slice(0, 28) || e.tagName)
+    }
+    const clipped = $$('*', sheet() || $('#app')).filter(e => e.children.length === 0 && visible(e) && e.textContent.trim() && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).overflowX !== 'visible')
+      .map(e => e.textContent.trim().slice(0, 40))
+    const hscroll = Math.max(document.scrollingElement.scrollWidth, $('#app')?.scrollWidth || 0) > W + 1
+    out({ audit: tag, W, H: innerHeight, theme: document.documentElement.dataset.theme || '', fontPx: getComputedStyle(document.body).fontSize, hscroll, smallN: small.length, small: [...new Set(small)].slice(0, 15), over, clipped: [...new Set(clipped)].slice(0, 10) })
+    const sc = scroller(); sc.scrollTop = 0; await sleep(300)
+    for (let i = 0; i < pages; i++) {
+      await shot(`${tag}-${i}`)
+      if (sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 4) break
+      sc.scrollTop += Math.round(sc.clientHeight * 0.85); await sleep(400)
+    }
+    sc.scrollTop = 0
+  }
+  const readState = async () => JSON.parse((await Filesystem.readFile({ path: 'openfit-state.json', directory: 'DATA', encoding: 'utf8' })).data)
+  const setTheme = async name => { await go('settings'); const b = btn(new RegExp('^' + name), $('#app')); if (b) await tap(b, 1000) }
+
+  if (phase === 'F') {   // fresh install, no data: the first-run setup sheet (1.12)
+    await safely('first-run', async () => {
+      const st = await waitFor(() => /Welcome to OpenFettle/.test(sheetText()) && sheetText(), 10000)
+      check('a fresh install opens the setup sheet', !!st)
+      check('it asks where you live and the birth year', /Where do you live\?/.test(st) && /What year were you born\?/.test(st))
+      check('the region chips are there (4 regions)', $$('button.chip', sheet()).length >= 4, $$('button.chip', sheet()).map(label).join(', '))
+      await audit('setup', 2)
+      const by = $('#su-born-input'); fill(by, String(new Date().getFullYear() - 5)); await sleep(300)
+      check('a birth year under 18 is refused with a message', /Enter a year between 1900/.test(sheetText()))
+      fill(by, '1990'); await sleep(300)
+      await tap(btn(/^Continue$/, sheet()), 1200)
+      check('Continue closes the sheet', !/Welcome to OpenFettle/.test(sheetText()))
+      const j = await waitFor(async () => { const s = await readState(); return s.setup && s }, 6000)
+      check('the birth year and "asked" are saved', j?.nutrition?.profile?.birthYear === 1990 && !!j?.setup, j ? JSON.stringify({ by: j.nutrition?.profile?.birthYear, setup: !!j.setup, region: j.selfcheckPrefs?.region ?? null }) : 'not saved')
+      check('no sex or targets are picked for the user', !j?.nutrition?.profile?.sex, j?.nutrition?.profile?.sex)
+      await go('home'); await audit('home-empty', 2)
+    })
+  }
+
   if (phase === '1') {
     await safely('capabilities', async () => {
       check('runs as the native iOS app', Cap.getPlatform() === 'ios' && Cap.isNativePlatform(), Cap.getPlatform())
@@ -229,16 +278,123 @@
       await shot('videos')
     })
 
+    // 1.12: Self-checks hub, ONS4 wellbeing, personality (Mini-IPIP), thought record
+    const openHub = async () => {
+      await closeSheets(); await go('home')
+      await tap($$('button.wind-card').find(b => /Self-checks/.test(b.innerText)), 1200)
+      return /Short questionnaires/.test(sheetText())
+    }
+    const hubRow = re => $$('button, [role=button]', sheet()).find(e => visible(e) && re.test(e.innerText || ''))
+    const answerAll = async pickIdx => {
+      for (const g of $$('[role=group]', sheet())) {
+        const chips = $$('button.chip', g); if (!chips.length || /Where you live/.test(g.getAttribute('aria-label') || '')) continue
+        const want = chips[Math.min(typeof pickIdx === 'function' ? pickIdx(chips.length) : pickIdx, chips.length - 1)]
+        if (want.getAttribute('aria-pressed') !== 'true') { want.click(); await sleep(60) }
+      }
+      await sleep(300)
+    }
+
+    await safely('selfchecks', async () => {
+      await closeSheets(); await go('home')
+      check('Home has the Self-checks card', !!$$('button.wind-card').find(b => /Self-checks/.test(b.innerText)))
+      check('the card opens the Self-checks hub', await openHub())
+      check('the hub lists Wellbeing, Health screeners and Tools', /Wellbeing/.test(sheetText()) && /health screeners/i.test(sheetText()) && /Thought record/.test(sheetText()))
+      await audit('hub', 4)
+      await tap(hubRow(/ONS personal well-being/), 1200)
+      check('ONS personal well-being opens with 4 questions', $$('.chips.scale11', sheet()).length === 4, $$('.chips.scale11', sheet()).length)
+      check('it opens with focus on its heading, not on an answer (audit H1)', document.activeElement?.tagName === 'H3', document.activeElement?.tagName + ' ' + label(document.activeElement || document.body).slice(0, 20))
+      await audit('ons4-take', 2)
+      await answerAll(7)
+      await tap(btn(/^See my result$/, sheet()), 1200)
+      const rs = sheetText()
+      check('the ONS4 result shows the four answers with bands', (rs.match(/\b7\b/g) || []).length >= 4 && /high/i.test(rs), rs.slice(0, 160).replace(/\n/g, ' | '))
+      await shot('ons4-result')
+      const st = await readState()
+      check('the ONS4 result is saved', (st.selfchecks || []).some(e => e.inst === 'ons4' && e.a.join() === '7,7,7,7'), (st.selfchecks || []).map(e => e.inst + ':' + e.a.join('')).join(' '))
+
+      check('back in the hub', await openHub())
+      await tap(hubRow(/personality/i), 1200)
+      const items = $$('[role=group]', sheet()).filter(g => $$('button.chip', g).length).length
+      check('the personality questionnaire opens (20 items)', items === 20, items)
+      await answerAll(n => Math.floor(n / 2))
+      await tap(btn(/^See my result$/, sheet()), 1200)
+      const bf = sheetText()
+      check('the personality result shows five traits "of 20"', (bf.match(/of 20/g) || []).length === 5, (bf.match(/of 20/g) || []).length)
+      await audit('bigfive-result', 2)
+    })
+
+    await safely('thought-record', async () => {
+      check('the hub opens', await openHub())
+      await tap(hubRow(/^Thought record/), 1200)
+      check('the thought record opens', /When a thought upsets you/.test(sheetText()))
+      await sleep(600)
+      check('it opens at step 1 with no keyboard: focus on the heading, not a field (audit H1)', document.activeElement?.tagName === 'H3' && scroller().scrollTop < 40 && innerHeight > 600, `${document.activeElement?.tagName} scrollTop ${Math.round(scroller().scrollTop)} height ${innerHeight}`)
+      await audit('thought-take', 4)
+      await tap(btn(/^Save$/, sheet()), 600)
+      check('Save without a thought keeps the sheet open and says what is missing', /Write the thought \(step 2\) to save/.test(sheetText()) && document.activeElement?.id === 'tr-thought-input', document.activeElement?.id)
+      fill($('#tr-situation-input'), 'Missed the morning workout'); fill($('#tr-thought-input'), 'I never stick to anything')
+      const scales = $$('.chips.scale11', sheet())
+      $$('button.chip', scales[0])[7].click(); await sleep(100); $$('button.chip', scales[1])[4].click(); await sleep(300)
+      $$('button.chip', $('[aria-labelledby="tr-traps"]'))[0]?.click(); await sleep(200)
+      await tap(btn(/^Save$/, sheet()), 1200)
+      check('Save closes the sheet', !/When a thought upsets you/.test(sheetText()))
+      const st = await readState()
+      const tr = (st.thoughts || []).at(-1)
+      check('the record is saved with feeling 7 → 4 and one trap', tr?.thought === 'I never stick to anything' && tr.before === 7 && tr.after === 4 && tr.traps.length === 1, JSON.stringify(tr || null).slice(0, 160))
+      check('the hub lists the saved record', await openHub() && /I never stick to anything/.test(sheetText()))
+      await tap(hubRow(/I never stick to anything/), 1000)
+      check('the saved record opens with Delete', /A more balanced thought|The thought/.test(sheetText()) && !!btn(/^Delete$/, sheet()))
+      check('Delete is not focused when the record opens (audit H1)', document.activeElement !== btn(/^Delete$/, sheet()), document.activeElement?.tagName)
+      await shot('thought-view')
+    })
+
+    await safely('ui-audit', async () => {
+      for (const theme of ['Dark', 'Light']) {
+        await setTheme(theme)
+        for (const r of ['home', 'plan', 'stats', 'nutrition', 'library', 'history', 'settings', 'labs']) { await closeSheets(); await go(r); await sleep(500); await audit(`${theme.toLowerCase()}-${r}`, theme === 'Dark' ? 4 : 2) }
+      }
+      await setTheme('Dark')
+      await go('home')
+      const card = $$('.card').find(c => /Body weight/.test(c.innerText)); await tap(card && btn(/^Log$/, card), 900); await audit('weighin-sheet', 1); await closeSheets()
+      await go('settings'); await tap(btn(/^Wind down/, $('#app')), 1000); await audit('winddown-sheet', 2); await closeSheets()
+      await go('home'); await tap($('button.hero'), 1400)
+      if (sheets().length && /weigh|weight/i.test(sheetText())) await tap(btn(/Start without weighing in/, sheet()), 1400)
+      await audit('workout', 3)
+      await tap(btn(/^Discard$/, $('#app')), 800); if (sheets().length) await tap(btn(/^Discard$/, sheet()), 1200)
+      await go('settings'); await sleep(400)
+      check('no floating Start button on Settings (audit L1)', !visible($('#startfab')))
+      await go('home'); window.scrollTo(0, 0); await sleep(600)
+      check('at the top of Home the floating Start is tucked away; the card has Start (audit L1)', $('#startfab')?.classList.contains('tuck'), $('#startfab')?.className)
+      await go('stats'); await sleep(400)
+      check('Weight 30d says ±0 for no change, not "0 kg" (audit L4)', /Weight 30d\s*±0/.test(text()), (text().match(/Weight 30d\s*\S+/) || [''])[0])
+      await go('settings'); await tap(btn(/^Wind down/, $('#app')), 1000)
+      const mixes = $('[aria-labelledby="wd-mixes"]'), mr = mixes?.getBoundingClientRect()
+      check('Wind down mixes wrap inside the screen (audit L2)', !!mixes && $$('button.chip', mixes).every(b => b.getBoundingClientRect().right <= innerWidth + 1), mr ? `${Math.round(mr.right)} / ${innerWidth}` : 'none')
+      await closeSheets()
+      check('UI sweep finished', true)
+    })
+
     await Filesystem.writeFile({ path: 'oftest-phase.txt', directory: 'DATA', data: '2', encoding: 'utf8' })
-  } else {
+  } else if (phase === '3') {   // runner set the largest accessibility text size before this launch
+    await safely('large-text', async () => {
+      out({ info: 'body font at accessibility text size: ' + getComputedStyle(document.body).fontSize + ', -apple-system-body: ' + (CSS.supports('font', '-apple-system-body') ? 'supported' : 'no') })
+      for (const r of ['home', 'settings']) { await go(r); await audit(`largetext-${r}`, 2) }
+      check('the app still renders at the largest text size', text().length > 40)
+      check('Larger Text zooms the page (about 1.3x: the layout is narrower than the screen) (audit M1)', innerWidth <= screen.width / 1.25, `${innerWidth} of ${screen.width}`)
+      check('nothing scrolls sideways at the largest text size', document.scrollingElement.scrollWidth <= innerWidth + 1, document.scrollingElement.scrollWidth)
+    })
+    await Filesystem.deleteFile({ path: 'oftest-phase.txt', directory: 'DATA' }).catch(() => {})
+  } else if (phase === '2') {
     await safely('persistence', async () => {
       await go('home')
       const j = JSON.parse((await Filesystem.readFile({ path: 'openfit-state.json', directory: 'DATA', encoding: 'utf8' })).data)
       check('after a relaunch both weigh-ins are still saved', j.bodyweight.length === 2, j.bodyweight.length)
       await go('history')
       check('after a relaunch History still has 3 workouts (the discarded one is not saved)', /\b3 workouts?/.test(text()), (text().match(/\d+ workouts?/) || [''])[0])
+      check('after a relaunch the self-check results and thought record are still saved', (j.selfchecks || []).length >= 2 && (j.thoughts || []).length === 1, `${(j.selfchecks || []).length} results, ${(j.thoughts || []).length} records`)
+      check('the first-run setup does not open for a user with data', !/Welcome to OpenFettle/.test(sheetText()))
     })
-    await Filesystem.deleteFile({ path: 'oftest-phase.txt', directory: 'DATA' }).catch(() => {})
+    await Filesystem.writeFile({ path: 'oftest-phase.txt', directory: 'DATA', data: '3', encoding: 'utf8' })
   }
   out({ done: phase, toasts: R.toasts })
 })()

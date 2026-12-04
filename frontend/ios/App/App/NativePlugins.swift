@@ -11,6 +11,26 @@ class MainViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(PrivacyScreenPlugin())
         bridge?.registerPluginInstance(WindDownPlugin())
         bridge?.registerPluginInstance(VibratePlugin())
+        applyTextSize()
+        NotificationCenter.default.addObserver(self, selector: #selector(applyTextSize), name: UIContentSizeCategory.didChangeNotification, object: nil)
+    }
+
+    // The CSS is in px, so iOS Larger Text (Dynamic Type) would change nothing: zoom the whole page instead.
+    // Capped at 1.3 so a 375 pt iPhone SE still lays out at about 290 pt wide.
+    static func zoom(for c: UIContentSizeCategory) -> CGFloat {
+        switch c {
+        case .extraSmall: return 0.88
+        case .small: return 0.94
+        case .medium: return 0.97
+        case .large: return 1.0
+        case .extraLarge: return 1.1
+        case .extraExtraLarge: return 1.2
+        default: return c.isAccessibilityCategory || c == .extraExtraExtraLarge ? 1.3 : 1.0
+        }
+    }
+
+    @objc func applyTextSize() {
+        webView?.pageZoom = MainViewController.zoom(for: UIApplication.shared.preferredContentSizeCategory)
     }
 }
 

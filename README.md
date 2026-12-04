@@ -303,6 +303,8 @@ cd android && ./gradlew assembleDebug  # APK in app/build/outputs/apk/debug/
 
 Same app as on Android: data stays on the phone and is left out of iCloud backups, so use **Settings → Export backup** to move it to a new phone.
 
+One difference: Android blocks screenshots while Blood tests or self-check results are on screen; iOS doesn't let an app do that, so the iPhone app only hides them in the app switcher. Text follows **Settings → Accessibility → Display & Text Size → Larger Text**, up to 130%. The app runs in portrait only.
+
 Like the Android app, the iPhone app is free software under the [AGPL-3.0](LICENSE): every `.ipa` is built by `.github/workflows/ios.yml` from the tagged source in this repository, so you can check it or build it yourself. The simulator regression is `frontend/e2e/ios`.
 
 ## Development

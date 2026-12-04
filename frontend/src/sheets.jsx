@@ -511,7 +511,7 @@ function SavedMixes({ p, mix }) {
   const list = saved.length ? saved : STARTER_MIXES.map(m => ({ ...m, name: t(m.name), starter: true }))
   return <>
     <div className="small muted" id="wd-mixes" style={{ marginBottom: 2 }}>{saved.length ? t('Your mixes') : t('Try a mix')}</div>
-    <div className="chips" role="group" aria-labelledby="wd-mixes">
+    <div className="chips" role="group" aria-labelledby="wd-mixes" style={{ flexWrap: 'wrap', overflowX: 'visible' }}>
       {list.map(m => <span key={m.name} className="row" style={{ gap: 2, flex: 'none' }}>
         <button type="button" className={'chip nocap' + (same(m.mix) ? ' on' : '')} aria-pressed={same(m.mix)} onClick={() => p.setMix(m.mix)}>{m.name}</button>
         {!m.starter && <button type="button" className="iconbtn" style={{ width: 32, height: 32 }} aria-label={t('Delete mix {0}', m.name)} onClick={() => remove(m.name)}><Icon name="xmark" /></button>}

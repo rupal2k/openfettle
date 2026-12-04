@@ -184,6 +184,8 @@ img{max-width:100%}
 a{color:var(--acc-ink);text-decoration:none}
 :focus{outline:none}
 :focus-visible{outline:2.5px solid var(--acc);outline-offset:2px;border-radius:6px}
+/* headings and sheets focused by script (tabindex -1) are not controls: no ring on them */
+[tabindex="-1"]:focus-visible{outline:none}
 button,.chip,.tile,.item,.wday,.cal-d,.swatch,.hm-c,.lrow,.seg button,.stp button,.sld
 {-webkit-user-select:none;user-select:none}
 
@@ -584,6 +586,11 @@ body.resting #startfab{bottom:calc(240px + var(--sab))}
 .seg-range{margin-bottom:10px}
 .seg-inline button{padding:5px 10px;font-size:13px;min-height:28px}
 .seg-inline button .icn{font-size:14px}
+/* invisible hit areas up to 44 pt (Apple HIG) without changing how they look, like .iconbtn::before */
+.seg-inline button::before{content:"";position:absolute;left:0;right:0;top:-8px;bottom:-8px}
+.helpbtn{position:relative}
+.helpbtn::before{content:"";position:absolute;inset:-3px -10px}
+.exmedia .giftoggle::before{content:"";position:absolute;inset:-9px -4px}
 
 /* native time input, restyled to sit in a row like a value label */
 .timef{
