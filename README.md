@@ -17,6 +17,7 @@ Plan routines, run guided workouts with automatic progressive overload, log meal
 
 [![Visit the website](https://img.shields.io/badge/Visit-the%20website-a3e635?style=for-the-badge)](https://openfettle.dpdns.org/)
 [![Download APK](https://img.shields.io/badge/Download-Android%20APK-3ddc84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/rupal2k/openfettle/releases/latest/download/app-release.apk)
+[![Get it on Obtainium](https://img.shields.io/badge/Get%20it%20on-Obtainium-6650a4?style=for-the-badge&logo=android&logoColor=white)](https://openfettle.dpdns.org/#obtainium)
 [![Watch the video tour](https://img.shields.io/badge/Watch-8--episode%20tour-ff0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/playlist?list=PLIlQz5UNxQ1c)
 
 <br>
