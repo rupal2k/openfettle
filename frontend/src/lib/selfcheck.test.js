@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { INSTRUMENTS, CFPB_TABLE, traitScores, onsBand, detectRegion, healthShown, visibleChecks, missing, score, band, shown, selfHarm, waistIndex, ageIndex, ageFromYear, regionOf, dueOn, dueChecks, cleanEntry, cleanSelfchecks, cleanSelfcheckPrefs, mergeSelfchecks } from './selfcheck.js'
+import { postpartumOn, INSTRUMENTS, CFPB_TABLE, traitScores, onsBand, detectRegion, healthShown, visibleChecks, missing, score, band, shown, selfHarm, waistIndex, ageIndex, ageFromYear, regionOf, dueOn, dueChecks, cleanEntry, cleanSelfchecks, cleanSelfcheckPrefs, mergeSelfchecks } from './selfcheck.js'
 
 const e = (inst, a, extra = {}) => ({ id: inst + '-1', inst, d: '2026-11-19', at: 1, a, ...extra })
 
@@ -74,7 +74,7 @@ describe('region, due, cleaning, sync', () => {
     expect(cleanEntry({ ...e('who5', [0, 0, 0, 0, 0]), d: '2026-02-30' })).toBe(null)
     expect(cleanEntry({ ...e('who5', [0, 0, 0, 0, 0]), note: 'x' })).not.toHaveProperty('note')
     expect(cleanSelfchecks('junk')).toEqual([])
-    expect(cleanSelfcheckPrefs({ region: 'mars', deleted: [1, 'a'] })).toEqual({ region: null, showHealth: null, deleted: ['a'], cleared: null, hiddenTips: [], tipsShown: 0, tipsAsked: false, tipsUseful: null })
+    expect(cleanSelfcheckPrefs({ region: 'mars', deleted: [1, 'a'] })).toEqual({ region: null, showHealth: null, postpartum: null, deleted: ['a'], cleared: null, hiddenTips: [], tipsShown: 0, tipsAsked: false, tipsUseful: null })
     expect(cleanSelfcheckPrefs({ hiddenTips: ['walk', 'walk', 'Bad Id!', 3] }).hiddenTips).toEqual(['walk'])
     expect(cleanSelfcheckPrefs({ tipsShown: -2, tipsAsked: 'yes', tipsUseful: 'maybe' })).toMatchObject({ tipsShown: 0, tipsAsked: false, tipsUseful: null })
     expect(cleanSelfcheckPrefs({ tipsShown: 1e9 }).tipsShown).toBe(1000)
@@ -244,5 +244,43 @@ describe('ASRS-V1.1 Screener', () => {
     expect(INSTRUMENTS.asrs.items).toHaveLength(6)
     expect(INSTRUMENTS.asrs.items[0].opts.map(o => o.label)).toEqual(['Never', 'Rarely', 'Sometimes', 'Often', 'Very Often'])
     expect(INSTRUMENTS.asrs.source).toMatch(/New York University and President and Fellows of Harvard College/)
+  })
+})
+
+describe('EPDS and postpartum support (Cox, Holden & Sagovsky 1987)', () => {
+  const ep = a => e('epds', a)
+  it('scores items 1, 2 and 4 top-down 0-3 and the rest reversed', () => {
+    expect(INSTRUMENTS.epds.items).toHaveLength(10)
+    expect(score('epds', Array(10).fill(0))).toBe(21)          // top answers: 0 on 1, 2, 4; 3 on the seven reversed
+    expect(score('epds', [0, 0, 3, 0, 3, 3, 3, 3, 3, 3])).toBe(0)
+    expect(score('epds', [3, 3, 0, 3, 0, 0, 0, 0, 0, 0])).toBe(30)
+  })
+  it('bands at 10 and 13', () => {
+    const cases = [[[3, 3, 0, 0, 3, 3, 3, 3, 3, 3], 9, 'below'], [[3, 3, 0, 1, 3, 3, 3, 3, 3, 3], 10, 'possible'], [[3, 3, 0, 3, 3, 3, 3, 3, 3, 3], 12, 'possible'], [[3, 3, 0, 3, 2, 3, 3, 3, 3, 3], 13, 'likely']]
+    for (const [a, total, code] of cases) { expect(score('epds', a)).toBe(total); expect(band(ep(a)).code).toBe(code) }
+  })
+  it('flags any answer above Never on item 10, as PHQ-9 item 9', () => {
+    const a = [0, 0, 3, 0, 3, 3, 3, 3, 3, 3]
+    expect(selfHarm('epds', a)).toBe(false)
+    expect(selfHarm('epds', [...a.slice(0, 9), 2])).toBe(true)   // "Hardly ever" scores 1
+    expect(selfHarm('epds', [...a.slice(0, 9), null])).toBe(false)
+    expect(selfHarm('phq9', [0, 0, 0, 0, 0, 0, 0, 0, 1])).toBe(true)
+    expect(selfHarm('phq9', [0, 0, 0, 0, 0, 0, 0, 0, 0])).toBe(false)
+  })
+  it('shows only with postpartum support on (female default, switch wins) and health screeners shown', () => {
+    expect(postpartumOn({}, 'female')).toBe(true)
+    expect(postpartumOn({}, 'male')).toBe(false)
+    expect(postpartumOn({ postpartum: false }, 'female')).toBe(false)
+    expect(postpartumOn({ postpartum: true }, 'other')).toBe(true)
+    expect(visibleChecks({ region: 'in' })).not.toContain('epds')
+    expect(visibleChecks({ region: 'in' }, 'in', true)).toContain('epds')
+    expect(visibleChecks({ region: 'na' }, 'na', true)).not.toContain('epds')   // health screeners hidden by default there
+    expect(visibleChecks({ region: 'na', showHealth: true }, 'na', true)).toContain('epds')
+  })
+  it('keeps the postpartum choice through a backup', () => {
+    expect(cleanSelfcheckPrefs({ postpartum: false }).postpartum).toBe(false)
+    expect(cleanSelfcheckPrefs({ postpartum: 'yes' }).postpartum).toBe(null)
+    expect(cleanEntry(ep(Array(10).fill(1)))).toMatchObject({ inst: 'epds' })
+    expect(cleanEntry(ep(Array(10).fill(4)))).toBe(null)
   })
 })

@@ -7,15 +7,17 @@ import { nutritionProfileSheet, foodSearchSheet, foodAmountSheet, barcodeSheet, 
 import { photoSheet } from '../vision-sheets.jsx'
 import Icon from '../components/Icon.jsx'
 import { Button } from '../components/ui.jsx'
+import { MoreNutrients, MealNotes, useMealNotes, CopyMealRow, DayComplete, AdaptiveCard, FastingCard } from '../meal-extras.jsx'
 
 const shift = (iso, days) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + days); return isoOf(d) }
 
 // One macro as a tile: icon, big number, then "/ target unit" (or just the unit) and a bar.
 // Four sit side by side, so the number stands alone; kcal is rounded to keep it short.
-function Tile({ icon, tint, label, val, goal, unit }) {
+// hl: a blood-result note points at this one (orange outline)
+function Tile({ icon, tint, label, val, goal, unit, hl }) {
   const pct = goal ? Math.min(100, (val / goal) * 100) : 0
   const over = goal && val > goal
-  return <div className="mtile">
+  return <div className="mtile" style={hl ? { outline: '2px solid var(--orange)', outlineOffset: -2 } : undefined}>
     <span className="mtile-i" style={{ color: tint, background: `color-mix(in srgb, ${tint} 16%, transparent)` }}><Icon name={icon} /></span>
     <div className="mtile-l">{label}</div>
     <div className="mtile-v">{fmtNum(unit === 'kcal' ? Math.round(val) : val)}</div>
@@ -33,6 +35,7 @@ export default function Nutrition() {
   const tot = dayTotals(entries)
   const goal = targets(S)
   const isToday = iso === todayISO()
+  const allNotes = useMealNotes(), notes = goal ? allNotes : [], hl = notes.map(n => n.kind)
 
   const defaultMeal = () => {
     const h = new Date().getHours() + new Date().getMinutes() / 60
@@ -60,12 +63,15 @@ export default function Nutrition() {
       </div>
       <div className="mtiles">
         <Tile icon="flame" tint="var(--acc)" label={t('Calories')} val={tot.kcal} goal={goal?.kcal} unit="kcal" />
-        <Tile icon="arm" tint="var(--teal)" label={t('Protein')} val={tot.p} goal={goal?.protein} unit="g" />
-        <Tile icon="bolt" tint="var(--yellow)" label={t('Carbs')} val={tot.c} goal={goal?.carbs} unit="g" />
+        <Tile icon="arm" tint="var(--teal)" label={t('Protein')} val={tot.p} goal={goal?.protein} unit="g" hl={hl.includes('protein')} />
+        <Tile icon="bolt" tint="var(--yellow)" label={t('Carbs')} val={tot.c} goal={goal?.carbs} unit="g" hl={hl.includes('carbs')} />
         <Tile icon="dot" tint="var(--orange)" label={t('Fat')} val={tot.f} goal={goal?.fat} unit="g" />
       </div>
       {!goal && <Button size="sm" variant="tinted" icon="target" style={{ marginTop: 12 }} onClick={nutritionProfileSheet}>{t('Set your targets')}</Button>}
+      <MoreNutrients entries={entries} kcalGoal={goal?.kcal} hl={hl} />
+      {isToday && goal && <AdaptiveCard today={iso} />}
     </div>
+    <MealNotes notes={notes} />
 
     {MEALS.map(m => {
       const list = entries.filter(e => e.meal === m)
@@ -81,9 +87,12 @@ export default function Nutrition() {
             <span className="lrow-i"><Icon name="plus" /></span>
             <span className="lrow-m"><span className="lrow-t">{t('Add food')}</span></span>
           </button>
+          <CopyMealRow iso={iso} meal={m} />
         </div>
       </section>
     })}
+    <DayComplete iso={iso} hasEntries={entries.length > 0} />
+    {isToday && <FastingCard />}
     <div className="small dim" style={{ textAlign: 'center', margin: '16px 0 90px' }}>{t('Food data © Open Food Facts contributors, ODbL')}</div>
   </div>
 }

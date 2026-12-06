@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { tdee, targets, ageFrom, bodyKg, entryTotals, dayTotals, addEntry, updateEntry, removeEntry, recentFoods, KCAL_FLOOR, ADULT_AGE } from './nutrition.js'
+import { LACT_KCAL, bfOf, tdee, targets, ageFrom, bodyKg, entryTotals, dayTotals, addEntry, updateEntry, removeEntry, recentFoods, KCAL_FLOOR, ADULT_AGE } from './nutrition.js'
 
 const NOW = new Date('2026-06-01T12:00:00')
 const S = (over = {}) => ({
@@ -153,5 +153,26 @@ describe('adults only, inside targets() (correctness audit 1.6.2)', () => {
   it('a typed override still applies (it is the person\'s own number)', () => {
     const s = S({ nutrition: { profile: { sex: 'male', birthYear: 2014, heightCm: 150, pal: 'active', goal: 'maintain', kcal: 2000 }, days: {}, foods: [] } })
     expect(targets(s, NOW).kcal).toBe(2000)
+  })
+})
+
+describe('breastfeeding targets (IOM 2005 lactation)', () => {
+  const F = (prof, over = {}) => S({ nutrition: { profile: { sex: 'female', birthYear: 1996, heightCm: 165, pal: 'low', goal: 'maintain', kcal: null, ...prof }, days: {}, foods: [] }, ...over })
+  it('adds 330 kcal at 0-6 months and 400 at 7-12, protein unchanged with a weight', () => {
+    const base = targets(F({}), NOW)
+    expect(targets(F({ bf: '0-6' }), NOW).kcal).toBe(base.kcal + LACT_KCAL['0-6'])
+    expect(targets(F({ bf: '7-12' }), NOW).kcal).toBe(base.kcal + 400)
+    expect(targets(F({ bf: '0-6' }), NOW).protein).toBe(base.protein)
+  })
+  it('adds 25 g protein only to the no-weight fallback, and never changes a typed override', () => {
+    const noW = { bodyweight: [] }
+    const a = targets(F({ kcal: 2000 }, noW), NOW), b = targets(F({ kcal: 2000, bf: '0-6' }, noW), NOW)
+    expect(b.kcal).toBe(2000)
+    expect(b.protein).toBe(a.protein + 25)
+  })
+  it('ignores the setting for a male profile or a bad value', () => {
+    expect(bfOf({ sex: 'male', bf: '0-6' })).toBe(null)
+    expect(bfOf({ sex: 'other', bf: '7-12' })).toBe('7-12')
+    expect(bfOf({ sex: 'female', bf: 'x' })).toBe(null)
   })
 })

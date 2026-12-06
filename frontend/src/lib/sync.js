@@ -1,6 +1,8 @@
 import { mergeCheckins } from './checkin.js'
 import { mergeSelfchecks } from './selfcheck.js'
 import { mergeThoughts } from './thoughts.js'
+import { foodKey, MAX_FAVS } from './nutrition.js'
+import { mergeFasts } from './fasting.js'
 // Two-way merge of this device's state with a newer server copy saved by another device.
 // Records are unioned so neither side's workouts, meals or weigh-ins are lost; settings and the
 // weekly plan come from this device, the one the user is acting on.
@@ -41,7 +43,12 @@ export function mergeState(local, remote) {
   const ln = local.nutrition || {}, rn = remote.nutrition || {}
   const days = { ...(rn.days || {}) }
   for (const [iso, list] of Object.entries(ln.days || {})) days[iso] = byId(list, rn.days?.[iso])
-  out.nutrition = { ...ln, profile: ln.profile || rn.profile || null, days, foods: byId(ln.foods, rn.foods) }
+  // favourites by food key (this device's copy wins), complete days and hidden notes as a union
+  const favs = new Map([...(rn.favs || []), ...(ln.favs || [])].map(f => [foodKey(f), f]))
+  out.nutrition = { ...ln, profile: ln.profile || rn.profile || null, days, foods: byId(ln.foods, rn.foods),
+    favs: [...favs.values()].slice(0, MAX_FAVS), done: [...new Set([...(rn.done || []), ...(ln.done || [])])].sort(),
+    hideNotes: { ...(rn.hideNotes || {}), ...(ln.hideNotes || {}) } }
+  out.fasts = mergeFasts(local.fasts, remote.fasts)
 
   const ll = local.labs || {}, rl = remote.labs || {}
   out.labs = {

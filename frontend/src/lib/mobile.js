@@ -108,6 +108,23 @@ export async function syncCheckinReminder(S, interactive = false) {
   } catch (e) { return false }
 }
 
+// Fasting timer (lib/fasting.js): one notification when the open fast reaches its goal. Re-run on start and end.
+export const FAST_ID = 300
+export async function syncFastReminder(S, interactive = false) {
+  if (!MOBILE) return true
+  try {
+    const { LocalNotifications } = await import('@capacitor/local-notifications')
+    await LocalNotifications.cancel({ notifications: [{ id: FAST_ID }] }).catch(() => {})
+    const f = (S.fasts || []).find(x => x.end == null), at = f && f.start + f.goalH * 36e5
+    if (!f || at <= Date.now()) return true
+    let perm = await LocalNotifications.checkPermissions()
+    if (perm.display !== 'granted' && interactive) perm = await LocalNotifications.requestPermissions()
+    if (perm.display !== 'granted') return false
+    await LocalNotifications.schedule({ notifications: [{ id: FAST_ID, title: t('Fasting goal reached'), body: t('You reached your {0}-hour fast.', f.goalH), schedule: { at: new Date(at), allowWhileIdle: true }, extra: { kind: 'fast' } }] })
+    return true
+  } catch (e) { return false }
+}
+
 // WKWebView can't do blob-URL downloads, so the backup goes out through the OS share sheet
 // (Files, AirDrop, mail, …) from a temp file instead.
 // Imported text files above this are refused before they are read: a plan or a backup is a

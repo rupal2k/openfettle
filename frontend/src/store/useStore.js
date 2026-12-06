@@ -12,6 +12,9 @@ import { cleanRest } from '../lib/workout.js'
 import { cleanWindDown } from '../lib/noise.js'
 import { cleanCheckins, cleanCheckinPrefs, PREFS_DEF } from '../lib/checkin.js'
 import { cleanSelfchecks, cleanSelfcheckPrefs } from '../lib/selfcheck.js'
+import { MAX_FAVS } from '../lib/nutrition.js'
+import { NOTE_RULES } from '../lib/mealnotes.js'
+import { cleanFasts } from '../lib/fasting.js'
 import { cleanThoughts, cleanDeleted } from '../lib/thoughts.js'
 
 const KEY = 'gym_state_v1'
@@ -31,7 +34,8 @@ export const DEF = {
   // opt-in daily check for a newer release on GitHub (Settings → Data)
   updateCheck: false,
   // food diary — see lib/nutrition.js for the shapes
-  nutrition: { profile: null, days: {}, foods: [] },
+  nutrition: { profile: null, days: {}, foods: [], favs: [], done: [], hideNotes: {} },
+  fasts: [],
   // blood test reports — see lib/labs/reports.js for the shapes; units: 'si' | 'us' | null (not chosen yet)
   labs: { reports: [], units: null },
   // Wind down: the last sound mix and volume, and up to 5 saved mixes - see lib/noise.js cleanWindDown
@@ -55,8 +59,13 @@ export function normalizeState(raw) {
   s.nutrition = {
     profile: plain(s.nutrition?.profile) ? s.nutrition.profile : null,
     days: plain(s.nutrition?.days) ? s.nutrition.days : {},
-    foods: (Array.isArray(s.nutrition?.foods) ? s.nutrition.foods : []).filter(plain)
+    foods: (Array.isArray(s.nutrition?.foods) ? s.nutrition.foods : []).filter(plain),
+    // 1.13: favourite foods, days marked complete, meal notes hidden until a newer report (lib/mealnotes.js)
+    favs: (Array.isArray(s.nutrition?.favs) ? s.nutrition.favs : []).filter(f => plain(f) && plain(f.per100) && typeof f.name === 'string').slice(0, MAX_FAVS),
+    done: [...new Set((Array.isArray(s.nutrition?.done) ? s.nutrition.done : []).filter(d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)))].sort().slice(-1000),
+    hideNotes: Object.fromEntries(Object.entries(plain(s.nutrition?.hideNotes) ? s.nutrition.hideNotes : {}).filter(([k, d]) => NOTE_RULES[k] && typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)))
   }
+  s.fasts = cleanFasts(s.fasts)
   // A backup is untrusted input like a plan file (security audit 1.6.2): only shapes the
   // screens can render are kept. Custom exercise ids key EXIDX, so prototype names are refused.
   const BAD_ID = new Set(['__proto__', 'constructor', 'prototype'])
