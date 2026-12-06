@@ -145,6 +145,9 @@ export default function Settings() {
         <Switch aria-label={t('Postpartum support')} checked={postpartumOn(S.selfcheckPrefs)}
           onChange={v => update(s => { s.selfcheckPrefs = { ...s.selfcheckPrefs, postpartum: v } })} />
       </Row>
+      <Row icon="timer" iconTint="var(--indigo)" title={t('Fasting timer')} subtitle={t('Show a fasting timer on My Meals. Not for everyone: read the caution on the card.')}>
+        <Switch aria-label={t('Fasting timer')} checked={S.nutrition.fasting === true} onChange={v => update(s => { s.nutrition.fasting = v })} />
+      </Row>
       <Row icon="person" iconTint="var(--indigo)" title={t('Your profile')} subtitle={t('Sex, birth year and height, for calorie targets and blood test scores')} accessory="chevron" onClick={nutritionProfileSheet} />
     </Section>
     <VisionSettings />

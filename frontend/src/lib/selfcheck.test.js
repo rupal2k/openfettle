@@ -255,6 +255,11 @@ describe('EPDS and postpartum support (Cox, Holden & Sagovsky 1987)', () => {
     expect(score('epds', [0, 0, 3, 0, 3, 3, 3, 3, 3, 3])).toBe(0)
     expect(score('epds', [3, 3, 0, 3, 0, 0, 0, 0, 0, 0])).toBe(30)
   })
+  it('cites the 1987 paper and its copyright holder, and links an official copy', () => {
+    expect(INSTRUMENTS.epds.source).toMatch(/Cox JL, Holden JM, Sagovsky R.*Br J Psychiatry\. 1987;150:782-786.*Royal College of Psychiatrists/)
+    expect(INSTRUMENTS.epds.url).toMatch(/^https:\/\/nj\.gov\//)
+    expect(INSTRUMENTS.epds.verbatim).toBe(true)
+  })
   it('bands at 10 and 13', () => {
     const cases = [[[3, 3, 0, 0, 3, 3, 3, 3, 3, 3], 9, 'below'], [[3, 3, 0, 1, 3, 3, 3, 3, 3, 3], 10, 'possible'], [[3, 3, 0, 3, 3, 3, 3, 3, 3, 3], 12, 'possible'], [[3, 3, 0, 3, 2, 3, 3, 3, 3, 3], 13, 'likely']]
     for (const [a, total, code] of cases) { expect(score('epds', a)).toBe(total); expect(band(ep(a)).code).toBe(code) }

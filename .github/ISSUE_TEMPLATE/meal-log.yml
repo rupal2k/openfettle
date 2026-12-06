@@ -1,0 +1,32 @@
+name: Meal log and fasting feedback
+description: Tell us how the 1.13 meal log features work for you (nutrients, favourites, copy a meal, blood-result notes, calorie estimate, fasting timer).
+title: "Meal log feedback: "
+labels: ["meals", "feedback"]
+body:
+  - type: checkboxes
+    id: used
+    attributes:
+      label: Which did you use?
+      options:
+        - label: Fibre, sugars, saturated fat and sodium
+        - label: Favourites or copy a meal
+        - label: Notes from blood results
+        - label: Day complete and the calorie estimate
+        - label: Fasting timer
+  - type: dropdown
+    id: useful
+    attributes:
+      label: Overall, were they useful?
+      options: ["Yes", "Sometimes", "Not really"]
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: Anything wrong, confusing or missing?
+      description: Please don't paste your blood values or health details.
+  - type: input
+    id: setup
+    attributes:
+      label: App version, phone and language
+      placeholder: "1.13.0, Samsung Galaxy S21, English"

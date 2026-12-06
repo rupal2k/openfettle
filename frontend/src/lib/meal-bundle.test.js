@@ -186,6 +186,20 @@ describe('storage and sync', () => {
     expect(m.nutrition.favs).toEqual([])
     expect(m.nutrition.done).toEqual([])
   })
+  it('keeps the fasting timer off unless turned on, and the choice through backup and sync', () => {
+    expect(normalizeState({}).nutrition.fasting).toBe(false)
+    expect(normalizeState({ nutrition: { fasting: 'yes' } }).nutrition.fasting).toBe(false)
+    expect(normalizeState({ nutrition: { fasting: true } }).nutrition.fasting).toBe(true)
+    expect(mergeState({ nutrition: {} }, { nutrition: { fasting: true } }).nutrition.fasting).toBe(true)
+    expect(mergeState({ nutrition: { fasting: false } }, { nutrition: { fasting: true } }).nutrition.fasting).toBe(false)
+  })
+  it('keeps a breastfeeding birth month or old band from a backup, and drops anything else', () => {
+    const bf = v => normalizeState({ nutrition: { profile: { sex: 'female', bf: v } } }).nutrition.profile.bf
+    expect(bf('2026-10')).toBe('2026-10')
+    expect(bf('0-6')).toBe('0-6')
+    expect(bf('2026-13')).toBe(null)
+    expect(bf({ x: 1 })).toBe(null)
+  })
   it('drops favourites with non-numeric nutrients from a backup', () => {
     const s = normalizeState({ nutrition: { favs: [food('a'), { ...food('b'), per100: { kcal: 'x', p: 1, c: 1, f: 1 } }] } })
     expect(s.nutrition.favs.map(f => f.name)).toEqual(['a'])

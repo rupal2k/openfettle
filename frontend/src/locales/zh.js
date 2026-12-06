@@ -1811,4 +1811,6 @@ export default {
   "While breastfeeding the goal cuts at most {0} kcal a day and the target stays at {1} kcal or more. Talk to your doctor before cutting calories.": "哺乳期内，目标每天最多减少 {0} 千卡，且保持在 {1} 千卡或以上。减少热量前请先咨询医生。",
   "Removed from favourites": "已从收藏中移除",
   "Added to favourites": "已加入收藏",
+  "Show a fasting timer on My Meals. Not for everyone: read the caution on the card.": "在“我的饮食”中显示断食计时器。并不适合所有人：请阅读卡片上的提醒。",
+  "Spoons and cups count 1 ml as 1 g: close for drinks and sauces, not for oil, flour or sugar. Weigh those if it matters.": "勺和杯按 1 毫升 = 1 克计算：适用于饮品和酱汁，不适用于油、面粉或糖。重要时请称重。",
 }

@@ -1811,4 +1811,6 @@ export default {
   "While breastfeeding the goal cuts at most {0} kcal a day and the target stays at {1} kcal or more. Talk to your doctor before cutting calories.": "Emzirirken hedef günde en fazla {0} kcal düşer ve {1} kcal veya üzerinde kalır. Kaloriyi azaltmadan önce doktorunla konuş.",
   "Removed from favourites": "Favorilerden çıkarıldı",
   "Added to favourites": "Favorilere eklendi",
+  "Show a fasting timer on My Meals. Not for everyone: read the caution on the card.": "Öğünlerim’de bir oruç zamanlayıcısı göster. Herkese uygun değildir: karttaki uyarıyı oku.",
+  "Spoons and cups count 1 ml as 1 g: close for drinks and sauces, not for oil, flour or sugar. Weigh those if it matters.": "Kaşık ve bardaklar 1 ml’yi 1 g sayar: içecek ve soslar için yakındır, yağ, un veya şeker için değil. Önemliyse bunları tart.",
 }

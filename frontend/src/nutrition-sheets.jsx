@@ -136,7 +136,7 @@ function FoodAmount({ iso, meal: meal0, food: food0, entry, close }) {
     { value: 'serving', label: t('Serving ({0}{1})', food.serving, sUnit) },
     { value: sUnit, label: sUnit },
     { value: sUnit === 'ml' ? 'g' : 'oz', label: sUnit === 'ml' ? 'g' : 'oz' },
-    ...(sUnit === 'ml' ? spoons.slice(1) : [])
+    ...(sUnit === 'ml' ? spoons : [])
   ] : [
     { value: 'g', label: 'g' },
     { value: 'ml', label: 'ml' },
@@ -169,6 +169,7 @@ function FoodAmount({ iso, meal: meal0, food: food0, entry, close }) {
     {/* more than four units don't fit one row at a usable size: a picker instead */}
     {unitOptions.length > 4 ? <SelectRow title={t('Unit')} value={u} onChange={pickUnit} options={unitOptions} />
       : <div style={{ margin: '8px 0' }}><Segmented value={u} onChange={pickUnit} options={unitOptions} /></div>}
+    {['tsp', 'tbsp', 'cup'].includes(u) && <div className="small dim" style={{ margin: '-2px 0 6px' }}>{t('Spoons and cups count 1 ml as 1 g: close for drinks and sauces, not for oil, flour or sugar. Weigh those if it matters.')}</div>}
     {hasServing && (u !== 'serving' || qty !== 1) && (
       <Button size="sm" variant="ghost" onClick={() => { setU('serving'); setQty(1) }}>
         {t('1 serving ({0} {1})', food.serving, sUnit)}

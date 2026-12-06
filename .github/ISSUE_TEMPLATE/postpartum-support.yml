@@ -1,0 +1,32 @@
+name: Postpartum support feedback
+description: Tell us how the postpartum support tools work for you. Please don't share your scores or answers.
+title: "Postpartum support feedback: "
+labels: ["postpartum", "feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping. Your answers stay on your phone and we never see them. Please describe the tools, not your results.
+
+        If you are struggling right now, please talk to someone: in India call Tele-MANAS on 14416; in the US call or text 1-833-852-6262 (24 hours) or 988; elsewhere find a free helpline at https://findahelpline.com.
+  - type: dropdown
+    id: useful
+    attributes:
+      label: Were the postpartum tools useful to you?
+      options: ["Yes", "Sometimes", "Not really"]
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: Did anything feel wrong, upsetting or not right for you?
+      description: For example wording, timing, or a support line that didn't work where you live.
+  - type: textarea
+    id: wish
+    attributes:
+      label: What would make it better?
+  - type: input
+    id: setup
+    attributes:
+      label: App version, phone and language
+      placeholder: "1.13.0, Samsung Galaxy S21, English"

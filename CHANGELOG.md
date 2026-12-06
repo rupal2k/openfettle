@@ -1,8 +1,21 @@
 # Changelog
 
+## 1.13.0
+
+Faster meal logging, notes from your blood results, and opt-in postpartum support and fasting timer.
+
+- 🍽️ **Meal log:** fibre, sugars, saturated fat and sodium totals with guide lines (from Open Food Facts); favourite foods; copy a meal from any of the last 7 days (with undo); teaspoon, tablespoon and cup; refresh a food from Open Food Facts; search your own foods without accents.
+- 🩸 **Notes from your blood results:** a recent HbA1c, LDL or non-HDL, or eGFR past its published line adds a note on My Meals and highlights the related number. Notes only: a lab value never changes a target. Folded by default and kept out of screenshots.
+- ✅ **Day complete and a calorie estimate:** mark days that hold everything you ate; after 10 such days and 4 weigh-ins over two weeks, the app suggests how much you really burn. It applies only when you tap.
+- 🤱 **Postpartum support (opt-in):** the Edinburgh Postnatal Depression Scale, affirmations, 5-4-3-2-1 grounding and three guided visualizations, with support lines. A female profile is asked once; anyone can turn it on in Settings.
+- 🍼 **Breastfeeding:** an extra 330 or 400 kcal a day (IOM) by the baby's age, a water note, and a gentler weight-loss goal (at most 250 kcal less a day, at least 1,800 kcal).
+- ⏱️ **Fasting timer (opt-in):** turn it on in Settings. Presets from 12 to 20 hours, an alert when the goal is reached, editable history, and a standing caution. Not offered while breastfeeding or under 18.
+- ♿ Self-check answers are full-width rows that screen readers read as a choice; units past four open a picker.
+- 🔒 A backup can no longer smuggle in data that breaks a screen; a fast ended on one device stays ended after sync.
+
 ## 1.12.0
 
-More wellbeing checks, a thought record, and a first-run setup. (Draft.)
+More wellbeing checks, a thought record, and a first-run setup.
 
 - 📋 **New self-checks:** ONS4 personal wellbeing, a 3-question loneliness scale, CFPB financial wellbeing, a 20-question personality profile (Mini-IPIP, Big Five), and the ASRS-V1.1 adult ADHD screener.
 - 🌍 **Checks by region:** health screeners show by default only where they fit, based on where you live; you can show or hide them in Self-checks.

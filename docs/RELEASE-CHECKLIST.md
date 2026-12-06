@@ -64,6 +64,12 @@ Run on a real device with the **signed release APK**, installed over the previou
 - [ ] **Take photo opens the camera** (not the gallery) and returns the photo
 - [ ] **Choose photo shows a preview** of the picked image, then Recognise → review → save
 - [ ] Retake clears the preview
+- [ ] **1.13:** More nutrients shows fibre/sugars/sat fat/sodium with "from n of m foods"; favourite star + Favourites section; copy a meal (undo); tsp/tbsp/cup with the weigh-it note; Refresh from Open Food Facts (online, offline, unknown code)
+- [ ] **1.13:** Notes from your blood results: folded row, opens with privacy screen (screenshot blocked), See results, Hide until a newer report; HbA1c 5.7/6.5, LDL 3.36, eGFR 59/60 in mmol/L and mg/dL
+- [ ] **1.13:** Mark day complete; the calorie estimate after 10 days + 4 weigh-ins, "Use as my target" (kg and lb); hidden while breastfeeding
+- [ ] **1.13:** Fasting timer off by default; Settings switch shows it; start → alert scheduled; force-close and relaunch; end → alert removed; edit/delete; hidden with no birth year, under 18, breastfeeding (a running fast still shows)
+- [ ] **1.13:** Breastfeeding Yes → birth month; +330 (0-6 months) / +400 (7-12) / nothing after 12; lose goal cut at most 250 and at least 1,800 kcal; typed override note
+- [ ] **1.13:** Postpartum invite for a female profile only (Turn on / Not for me); Settings switch; EPDS item 10 safety card; result 10+ shows helplines; US/Canada block with both lines
 
 ## 9. Blood tests (Labs)
 - [ ] Open from My Stats; screenshots/screen recording blocked and recents preview blank; leaving the screen lifts the block elsewhere
@@ -90,6 +96,9 @@ Run on a real device with the **signed release APK**, installed over the previou
 ## 12. Privacy
 - [ ] Settings → "All data stays on this phone"; no sign-in screen in the app
 - [ ] (Android 12+) device-to-device transfer copies data; cloud backup does not include it (spot check via `adb shell bmgr` optional)
+
+## Before every release: helpline numbers
+- [ ] Re-check every number the app dials against its official page, and note the date in the code comment: Tele-MANAS 14416 (telemanas.mohfw.gov.in), 988 (988lifeline.org), HRSA National Maternal Mental Health Hotline 1-833-852-6262 (mchb.hrsa.gov), PSI HelpLine 1-800-944-4773 and Spanish texts 971-203-7773 (postpartum.net).
 
 ## Rules for every build
 - The **Android smoke** workflow (`.github/workflows/android-e2e.yml`, `frontend/e2e/smoke.sh`) must pass on the PR: app starts on an emulator, every tab renders, Take a photo opens a camera app. Run `bash frontend/e2e/smoke.sh <apk>` against a phone too. (no exceptions)

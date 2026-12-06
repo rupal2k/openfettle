@@ -53,7 +53,7 @@ export function mergeState(local, remote) {
   const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {})
   const hideNotes = { ...obj(rn.hideNotes) }
   for (const [k, d] of Object.entries(obj(ln.hideNotes))) if (!(hideNotes[k] > d)) hideNotes[k] = d
-  out.nutrition = { ...ln, profile: ln.profile || rn.profile || null, days, foods: byId(ln.foods, rn.foods),
+  out.nutrition = { ...ln, profile: ln.profile || rn.profile || null, fasting: typeof ln.fasting === 'boolean' ? ln.fasting : rn.fasting === true, days, foods: byId(ln.foods, rn.foods),
     favs: [...favs.values()].slice(0, MAX_FAVS), done: [...new Set([...strs(rn.done), ...strs(ln.done)])].sort().slice(-1000),
     hideNotes }
   out.fasts = mergeFasts(local.fasts, remote.fasts)

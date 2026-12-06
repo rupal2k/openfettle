@@ -1811,4 +1811,6 @@ export default {
   "While breastfeeding the goal cuts at most {0} kcal a day and the target stays at {1} kcal or more. Talk to your doctor before cutting calories.": "모유 수유 중에는 목표에서 하루 최대 {0}kcal만 줄이고, 목표는 {1}kcal 이상으로 유지돼요. 칼로리를 줄이기 전에 의사와 이야기하세요.",
   "Removed from favourites": "즐겨찾기에서 삭제했어요",
   "Added to favourites": "즐겨찾기에 추가했어요",
+  "Show a fasting timer on My Meals. Not for everyone: read the caution on the card.": "내 식사에 단식 타이머를 보여 줘요. 모두에게 맞지는 않아요. 카드의 주의 사항을 읽어 보세요.",
+  "Spoons and cups count 1 ml as 1 g: close for drinks and sauces, not for oil, flour or sugar. Weigh those if it matters.": "스푼과 컵은 1ml를 1g으로 계산해요. 음료와 소스에는 비슷하지만 기름, 밀가루, 설탕에는 맞지 않아요. 중요하면 무게를 재세요.",
 }

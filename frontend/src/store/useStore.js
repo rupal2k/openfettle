@@ -57,7 +57,7 @@ export function normalizeState(raw) {
   const s = Object.assign(clone(DEF), raw || {})
   const plain = o => o && typeof o === 'object' && !Array.isArray(o)
   s.nutrition = {
-    profile: plain(s.nutrition?.profile) ? s.nutrition.profile : null,
+    profile: plain(s.nutrition?.profile) ? { ...s.nutrition.profile, bf: typeof s.nutrition.profile.bf === 'string' && /^(\d{4}-(0[1-9]|1[0-2])|0-6|7-12)$/.test(s.nutrition.profile.bf) ? s.nutrition.profile.bf : null } : null,
     days: plain(s.nutrition?.days) ? s.nutrition.days : {},
     foods: (Array.isArray(s.nutrition?.foods) ? s.nutrition.foods : []).filter(plain),
     // 1.13: favourite foods, days marked complete, meal notes hidden until a newer report (lib/mealnotes.js)
@@ -65,6 +65,8 @@ export function normalizeState(raw) {
       .filter(f => plain(f) && plain(f.per100) && typeof f.name === 'string' && f.name.trim() && ['kcal', 'p', 'c', 'f'].every(k => Number.isFinite(f.per100[k]) && f.per100[k] >= 0))
       .map(f => ({ ...f, name: f.name.slice(0, 120), ...(typeof f.brand === 'string' ? { brand: f.brand.slice(0, 80) } : {}), per100: Object.fromEntries(Object.entries(f.per100).filter(([, v]) => Number.isFinite(v) && v >= 0)) }))
       .slice(0, MAX_FAVS),
+    // 1.13: the fasting timer is opt-in (PM review): off unless turned on in Settings
+    fasting: s.nutrition?.fasting === true,
     done: [...new Set((Array.isArray(s.nutrition?.done) ? s.nutrition.done : []).filter(d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)))].sort().slice(-1000),
     hideNotes: Object.fromEntries(Object.entries(plain(s.nutrition?.hideNotes) ? s.nutrition.hideNotes : {}).filter(([k, d]) => isRule(k) && typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)))
   }

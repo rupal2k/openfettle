@@ -1811,4 +1811,6 @@ export default {
   "While breastfeeding the goal cuts at most {0} kcal a day and the target stays at {1} kcal or more. Talk to your doctor before cutting calories.": "स्तनपान के दौरान लक्ष्य रोज़ ज़्यादा से ज़्यादा {0} kcal कम करता है और लक्ष्य {1} kcal या उससे ज़्यादा रहता है। कैलोरी कम करने से पहले अपने डॉक्टर से बात करें।",
   "Removed from favourites": "पसंदीदा से हटाया गया",
   "Added to favourites": "पसंदीदा में जोड़ा गया",
+  "Show a fasting timer on My Meals. Not for everyone: read the caution on the card.": "मेरा भोजन में उपवास टाइमर दिखाएँ। यह सबके लिए नहीं है: कार्ड पर दी गई सावधानी पढ़ें।",
+  "Spoons and cups count 1 ml as 1 g: close for drinks and sauces, not for oil, flour or sugar. Weigh those if it matters.": "चम्मच और कप 1 ml को 1 ग्राम गिनते हैं: पेय और सॉस के लिए ठीक, पर तेल, आटा या चीनी के लिए नहीं। ज़रूरी हो तो इन्हें तौलें।",
 }

@@ -1811,4 +1811,6 @@ export default {
   "While breastfeeding the goal cuts at most {0} kcal a day and the target stays at {1} kcal or more. Talk to your doctor before cutting calories.": "Durante la lactancia, el objetivo recorta como mucho {0} kcal al día y se mantiene en {1} kcal o más. Habla con tu médico antes de reducir calorías.",
   "Removed from favourites": "Quitado de favoritos",
   "Added to favourites": "Añadido a favoritos",
+  "Show a fasting timer on My Meals. Not for everyone: read the caution on the card.": "Muestra un temporizador de ayuno en Mis comidas. No es para todo el mundo: lee la advertencia de la tarjeta.",
+  "Spoons and cups count 1 ml as 1 g: close for drinks and sauces, not for oil, flour or sugar. Weigh those if it matters.": "Las cucharas y tazas cuentan 1 ml como 1 g: sirve para bebidas y salsas, no para aceite, harina o azúcar. Pésalos si importa.",
 }

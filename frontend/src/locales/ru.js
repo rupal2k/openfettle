@@ -1811,4 +1811,6 @@ export default {
   "While breastfeeding the goal cuts at most {0} kcal a day and the target stays at {1} kcal or more. Talk to your doctor before cutting calories.": "Во время грудного вскармливания цель срезает не больше {0} ккал в день и остаётся не ниже {1} ккал. Поговорите с врачом, прежде чем сокращать калории.",
   "Removed from favourites": "Убрано из избранного",
   "Added to favourites": "Добавлено в избранное",
+  "Show a fasting timer on My Meals. Not for everyone: read the caution on the card.": "Показывать таймер голодания в разделе «Мои приёмы пищи». Подходит не всем: прочитайте предупреждение на карточке.",
+  "Spoons and cups count 1 ml as 1 g: close for drinks and sauces, not for oil, flour or sugar. Weigh those if it matters.": "Ложки и чашки считают 1 мл за 1 г: подходит для напитков и соусов, но не для масла, муки или сахара. Взвешивайте их, если это важно.",
 }

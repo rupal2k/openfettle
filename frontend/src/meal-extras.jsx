@@ -161,10 +161,10 @@ export function FastingCard() {
   const [, tick] = useState(0)
   const f = openFast(S)
   useEffect(() => { if (!f) return; const id = setInterval(() => tick(x => x + 1), 30000); return () => clearInterval(id) }, [f])
-  // Not offered under 18, with no birth year, or while breastfeeding (spec C4, clinical review). A fast that is
+  // Opt-in from Settings. Not offered under 18, with no birth year, or while breastfeeding (spec C4, clinical review). A fast that is
   // already running still shows, so it can be ended.
   const p = S.nutrition.profile, by = p?.birthYear
-  if (!f && (bfOf(p) || !by || ageFrom(by) < ADULT_AGE)) return null
+  if (!f && (!S.nutrition.fasting || bfOf(p) || !by || ageFrom(by) < ADULT_AGE)) return null
   const done = (S.fasts || []).filter(x => x.end != null).slice(-30).reverse()
   const start = () => { update(s => { startFast(s, goal) }); syncFastReminder(useStore.getState().S, true) }
   const end = () => { update(s => { endFast(s) }); syncFastReminder(useStore.getState().S) }

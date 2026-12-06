@@ -1811,4 +1811,6 @@ export default {
   "While breastfeeding the goal cuts at most {0} kcal a day and the target stays at {1} kcal or more. Talk to your doctor before cutting calories.": "Durante a amamentação, a meta corta no máximo {0} kcal por dia e fica em {1} kcal ou mais. Fale com seu médico antes de cortar calorias.",
   "Removed from favourites": "Removido dos favoritos",
   "Added to favourites": "Adicionado aos favoritos",
+  "Show a fasting timer on My Meals. Not for everyone: read the caution on the card.": "Mostra um cronômetro de jejum em Minhas refeições. Não é para todo mundo: leia o aviso no cartão.",
+  "Spoons and cups count 1 ml as 1 g: close for drinks and sauces, not for oil, flour or sugar. Weigh those if it matters.": "Colheres e xícaras contam 1 ml como 1 g: serve para bebidas e molhos, não para óleo, farinha ou açúcar. Pese-os se fizer diferença.",
 }
