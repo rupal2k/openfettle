@@ -193,10 +193,17 @@ describe('storage and sync', () => {
     expect(mergeState({ nutrition: {} }, { nutrition: { fasting: true } }).nutrition.fasting).toBe(true)
     expect(mergeState({ nutrition: { fasting: false } }, { nutrition: { fasting: true } }).nutrition.fasting).toBe(false)
   })
+  it('rejects an edit that would leave a fast ending before it starts, and future starts from a backup', () => {
+    const S = { fasts: [{ id: 'a', start: Date.now() - 10 * 36e5, end: Date.now() - 2 * 36e5, goalH: 12 }] }
+    expect(editFast(S, 'a', Date.now() - 36e5, null)).toBe(false)        // new start after the kept end
+    expect(S.fasts[0].end).toBeGreaterThan(S.fasts[0].start)
+    expect(cleanFasts([{ id: 'b', start: Date.now() + 3 * 864e5, end: null, goalH: 16 }])).toEqual([])
+  })
   it('keeps a breastfeeding birth month or old band from a backup, and drops anything else', () => {
     const bf = v => normalizeState({ nutrition: { profile: { sex: 'female', bf: v } } }).nutrition.profile.bf
     expect(bf('2026-10')).toBe('2026-10')
     expect(bf('0-6')).toBe('0-6')
+    expect(bf('yes')).toBe('yes')
     expect(bf('2026-13')).toBe(null)
     expect(bf({ x: 1 })).toBe(null)
   })

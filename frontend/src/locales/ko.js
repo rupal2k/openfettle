@@ -1813,4 +1813,10 @@ export default {
   "Added to favourites": "즐겨찾기에 추가했어요",
   "Show a fasting timer on My Meals. Not for everyone: read the caution on the card.": "내 식사에 단식 타이머를 보여 줘요. 모두에게 맞지는 않아요. 카드의 주의 사항을 읽어 보세요.",
   "Spoons and cups count 1 ml as 1 g: close for drinks and sauces, not for oil, flour or sugar. Weigh those if it matters.": "스푼과 컵은 1ml를 1g으로 계산해요. 음료와 소스에는 비슷하지만 기름, 밀가루, 설탕에는 맞지 않아요. 중요하면 무게를 재세요.",
+  "Timer finished": "타이머 종료",
+  "Your OpenFettle timer is done.": "OpenFettle 타이머가 끝났어요.",
+  "On My Meals. Needs your birth year; not offered under 18 or while breastfeeding.": "내 식사에 표시돼요. 출생 연도가 필요하며 18세 미만이거나 수유 중에는 제공되지 않아요.",
+  "Goal met": "목표 달성",
+  "Enter the baby’s birth month to add the breastfeeding allowance.": "수유 추가량을 더하려면 아기의 출생 월을 입력하세요.",
+  "It is under {0} kcal, the least we suggest while breastfeeding.": "수유 중 권장하는 최소량인 {0}kcal보다 적어요.",
 }

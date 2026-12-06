@@ -293,10 +293,10 @@ export const healthShown = (prefs, region = regionOf(prefs)) => typeof prefs?.sh
 // an invitation (ppAsk) until the user says yes or no.
 export const postpartumOn = prefs => prefs?.postpartum === true
 export const ppAsk = (prefs, sex) => sex === 'female' && typeof prefs?.postpartum !== 'boolean'
-// pp: postpartumOn(...) for this user; the EPDS shows only then (and, like the other screeners, when health shows)
+// pp: postpartumOn(...) for this user; the EPDS shows only then, and then in every region (turning it on is the opt-in)
 export function visibleChecks(prefs, region = regionOf(prefs), pp = false) {
   const health = healthShown(prefs, region)
-  return INST_IDS.filter(i => (!INSTRUMENTS[i].regions || INSTRUMENTS[i].regions.includes(region)) && (!INSTRUMENTS[i].pp || pp) && (INSTRUMENTS[i].group === 'well' || health))
+  return INST_IDS.filter(i => (!INSTRUMENTS[i].regions || INSTRUMENTS[i].regions.includes(region)) && (!INSTRUMENTS[i].pp || pp) && (INSTRUMENTS[i].group === 'well' || health || INSTRUMENTS[i].pp))
 }
 
 export const lastOf = (list, inst) => (list || []).filter(e => e.inst === inst).sort((a, b) => a.at - b.at).at(-1) || null
@@ -336,7 +336,7 @@ export function cleanSelfcheckPrefs(p) {
     region: REGIONS.includes(p.region) ? p.region : null,
     // null: the region's default (HEALTH_DEFAULT); true/false: the user chose
     showHealth: typeof p.showHealth === 'boolean' ? p.showHealth : null,
-    // null: follow the profile (on for female); true/false: the user chose
+    // null: not asked yet (a female profile sees an invitation); true/false: the user chose
     postpartum: typeof p.postpartum === 'boolean' ? p.postpartum : null,
     deleted: (Array.isArray(p.deleted) ? p.deleted : []).filter(x => typeof x === 'string').slice(-MAX_SELFCHECKS),
     cleared: Number.isFinite(+p.cleared) && +p.cleared > 0 ? +p.cleared : null,

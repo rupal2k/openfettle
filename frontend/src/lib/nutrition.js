@@ -220,7 +220,7 @@ const dayNo = iso => Math.round(new Date(iso + 'T12:00:00').getTime() / 864e5)
 export function adaptiveTdee(S, today, now = new Date(today + 'T12:00:00')) {
   const p = S.nutrition?.profile
   if (!p) return null
-  if (bfOf(p)) return { reason: 'bf' }
+  if (bfOf(p) || p?.bf === 'yes') return { reason: 'bf' }
   if (!p.birthYear || ageFrom(p.birthYear, now) < ADULT_AGE) return { reason: 'age' }
   const end = dayNo(today), start = end - ADAPT.days + 1, inWin = iso => dayNo(iso) >= start && dayNo(iso) <= end
   const done = (S.nutrition.done || []).filter(inWin).filter(d => (S.nutrition.days?.[d] || []).length)

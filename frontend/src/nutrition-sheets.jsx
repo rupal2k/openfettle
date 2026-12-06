@@ -61,13 +61,14 @@ function NutritionProfile({ close }) {
     <Row title={t('Goal')}><Segmented className="seg-inline" value={p.goal} onChange={set('goal')}
       options={[{ value: 'lose', label: t('Lose') }, { value: 'maintain', label: t('Maintain') }, { value: 'gain', label: t('Gain') }]} /></Row>
     {/* p.bf: the baby's birth month, so the band moves on by itself (older builds stored '0-6' / '7-12') */}
-    {p.sex !== 'male' && <Row title={t('Breastfeeding')}><Segmented className="seg-inline" value={p.bf ? 'yes' : 'no'} onChange={v => set('bf')(v === 'no' ? null : isoOf(new Date()).slice(0, 7))}
+    {p.sex !== 'male' && <Row title={t('Breastfeeding')}><Segmented className="seg-inline" value={p.bf ? 'yes' : 'no'} onChange={v => set('bf')(v === 'no' ? null : 'yes')}
       options={[{ value: 'no', label: t('No') }, { value: 'yes', label: t('Yes') }]} /></Row>}
     {p.sex !== 'male' && p.bf && <Row title={t('Baby’s birth month')}>
       <input className="input" type="month" style={{ maxWidth: 170 }} aria-label={t('Baby’s birth month')} max={isoOf(new Date()).slice(0, 7)}
         value={/^\d{4}-\d{2}$/.test(p.bf) ? p.bf : ''} onChange={e => e.target.value && set('bf')(e.target.value)} /></Row>}
-    {p.sex !== 'male' && p.bf && !bfOf(p) && <div className="small muted" style={{ margin: '-4px 0 8px' }}>{t('After 12 months there is no extra allowance for breastfeeding in the IOM figures.')}</div>}
-    {bfOf(p) && <div className="small muted" style={{ margin: '-4px 0 8px' }}>{p.kcal ? t('Your calorie override is used as typed: breastfeeding adds nothing to it.') : t('Adds {0} kcal a day for breastfeeding (IOM). Aim for about 3.8 litres of water a day from food and drinks.', LACT_KCAL[bfOf(p)])}</div>}
+    {p.sex !== 'male' && p.bf === 'yes' && <div className="small muted" style={{ margin: '-4px 0 8px' }}>{t('Enter the baby’s birth month to add the breastfeeding allowance.')}</div>}
+    {p.sex !== 'male' && p.bf && p.bf !== 'yes' && !bfOf(p) && <div className="small muted" style={{ margin: '-4px 0 8px' }}>{t('After 12 months there is no extra allowance for breastfeeding in the IOM figures.')}</div>}
+    {bfOf(p) && <div className="small muted" style={{ margin: '-4px 0 8px' }}>{p.kcal ? t('Your calorie override is used as typed: breastfeeding adds nothing to it.') + (p.kcal < BF_FLOOR ? ' ' + t('It is under {0} kcal, the least we suggest while breastfeeding.', fmtNum(BF_FLOOR)) : '') : t('Adds {0} kcal a day for breastfeeding (IOM). Aim for about 3.8 litres of water a day from food and drinks.', LACT_KCAL[bfOf(p)])}</div>}
     {bfOf(p) && p.goal === 'lose' && <div className="small" style={{ margin: '-4px 0 8px', color: 'var(--orange-ink)' }}>{t('While breastfeeding the goal cuts at most {0} kcal a day and the target stays at {1} kcal or more. Talk to your doctor before cutting calories.', -BF_MAX_DEFICIT, fmtNum(BF_FLOOR))}</div>}
     <Row title={t('Calorie override')} subtitle={t('Leave empty to calculate')}>
       <NumberField decimal={false} nullable value={p.kcal} onChange={set('kcal')} placeholder="—" aria-label={t('Calorie override')} /></Row>

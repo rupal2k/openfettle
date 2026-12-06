@@ -1813,4 +1813,10 @@ export default {
   "Added to favourites": "已加入收藏",
   "Show a fasting timer on My Meals. Not for everyone: read the caution on the card.": "在“我的饮食”中显示断食计时器。并不适合所有人：请阅读卡片上的提醒。",
   "Spoons and cups count 1 ml as 1 g: close for drinks and sauces, not for oil, flour or sugar. Weigh those if it matters.": "勺和杯按 1 毫升 = 1 克计算：适用于饮品和酱汁，不适用于油、面粉或糖。重要时请称重。",
+  "Timer finished": "计时结束",
+  "Your OpenFettle timer is done.": "你的 OpenFettle 计时已结束。",
+  "On My Meals. Needs your birth year; not offered under 18 or while breastfeeding.": "显示在“我的饮食”中。需要你的出生年份；未满 18 岁或哺乳期间不提供。",
+  "Goal met": "已达成目标",
+  "Enter the baby’s birth month to add the breastfeeding allowance.": "输入宝宝的出生月份以加上哺乳额外热量。",
+  "It is under {0} kcal, the least we suggest while breastfeeding.": "低于 {0} 千卡，这是我们建议哺乳期间的最低摄入。",
 }

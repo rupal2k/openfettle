@@ -1,7 +1,7 @@
-Faster meal logging, notes from your blood results, and opt-in postpartum support and fasting timer.
+Meal log upgrades, blood-result notes, opt-in postpartum support and fasting timer.
 
-- Meal log: fibre, sugars, saturated fat and sodium; favourite foods; copy a meal; spoons and cups; refresh from Open Food Facts.
-- A recent HbA1c, LDL or eGFR result past its published line adds a note on My Meals (notes only).
-- Mark a day complete; after enough days the app suggests how much you really burn.
-- Postpartum support (opt-in): a mood check, calming tools and support lines.
-- Breastfeeding calorie allowance; fasting timer (opt-in, with a caution).
+- More nutrients, favourites, copy a meal, spoons and cups.
+- A recent HbA1c, LDL or eGFR past its line adds a note on My Meals.
+- Mark days complete for an estimate of what you burn.
+- Postpartum support (opt-in, English): a mood check, calming tools, support lines.
+- Breastfeeding calorie allowance; fasting timer (opt-in).

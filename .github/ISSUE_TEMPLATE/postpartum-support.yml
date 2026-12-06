@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thank you for helping. Your answers stay on your phone and we never see them. Please describe the tools, not your results.
+        **Issues on GitHub are public**, and anyone can see who wrote them. Describe the screens, wording or support lines, not your feelings, scores or answers. Your answers stay on your phone and we never see them.
 
         If you are struggling right now, please talk to someone: in India call Tele-MANAS on 14416; in the US call or text 1-833-852-6262 (24 hours) or 988; elsewhere find a free helpline at https://findahelpline.com.
   - type: dropdown
@@ -19,12 +19,12 @@ body:
   - type: textarea
     id: wrong
     attributes:
-      label: Did anything feel wrong, upsetting or not right for you?
-      description: For example wording, timing, or a support line that didn't work where you live.
+      label: Is any wording, timing or support line wrong or unclear?
+      description: For example a phrase that reads badly, a reminder at a bad moment, or a support line that doesn't work where you live. Please don't describe your own health.
   - type: textarea
     id: wish
     attributes:
-      label: What would make it better?
+      label: What would make the tools better?
   - type: input
     id: setup
     attributes:

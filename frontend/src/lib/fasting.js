@@ -24,7 +24,7 @@ export function cleanFasts(list) {
   for (const f of Array.isArray(list) ? list : []) {
     if (!f || typeof f !== 'object' || typeof f.id !== 'string' || !f.id) continue
     const start = +f.start, end = f.end == null ? null : +f.end, goalH = +f.goalH
-    if (!Number.isFinite(start) || start <= 0 || !Number.isFinite(goalH) || goalH < 1 || goalH > 72) continue
+    if (!Number.isFinite(start) || start <= 0 || start > Date.now() + 864e5 || !Number.isFinite(goalH) || goalH < 1 || goalH > 72) continue
     if (end !== null && (!Number.isFinite(end) || end < start)) continue
     const id = f.id.slice(0, 40), prev = seen.get(id)
     // the same fast from two devices: an ended copy beats an open one (else the later copy, this device's)
@@ -38,8 +38,9 @@ export function cleanFasts(list) {
 // Edit a past or running fast (spec C4). Returns false when the times don't make sense.
 export function editFast(S, id, start, end) {
   const f = (S.fasts || []).find(x => x.id === id)
-  if (!f || !Number.isFinite(start) || start > Date.now() || (end != null && (!Number.isFinite(end) || end < start || end > Date.now()))) return false
-  f.start = start; f.end = end ?? f.end
+  const e = end ?? f?.end ?? null
+  if (!f || !Number.isFinite(start) || start > Date.now() || (e != null && (!Number.isFinite(e) || e < start || e > Date.now()))) return false
+  f.start = start; f.end = e
   return true
 }
 export const removeFast = (S, id) => { S.fasts = (S.fasts || []).filter(x => x.id !== id) }

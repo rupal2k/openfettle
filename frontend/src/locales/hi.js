@@ -1813,4 +1813,10 @@ export default {
   "Added to favourites": "पसंदीदा में जोड़ा गया",
   "Show a fasting timer on My Meals. Not for everyone: read the caution on the card.": "मेरा भोजन में उपवास टाइमर दिखाएँ। यह सबके लिए नहीं है: कार्ड पर दी गई सावधानी पढ़ें।",
   "Spoons and cups count 1 ml as 1 g: close for drinks and sauces, not for oil, flour or sugar. Weigh those if it matters.": "चम्मच और कप 1 ml को 1 ग्राम गिनते हैं: पेय और सॉस के लिए ठीक, पर तेल, आटा या चीनी के लिए नहीं। ज़रूरी हो तो इन्हें तौलें।",
+  "Timer finished": "टाइमर पूरा हुआ",
+  "Your OpenFettle timer is done.": "आपका OpenFettle टाइमर पूरा हो गया।",
+  "On My Meals. Needs your birth year; not offered under 18 or while breastfeeding.": "मेरा भोजन में। आपका जन्म वर्ष चाहिए; 18 से कम उम्र या स्तनपान के दौरान उपलब्ध नहीं।",
+  "Goal met": "लक्ष्य पूरा",
+  "Enter the baby’s birth month to add the breastfeeding allowance.": "स्तनपान का अतिरिक्त भत्ता जोड़ने के लिए बच्चे का जन्म महीना दर्ज करें।",
+  "It is under {0} kcal, the least we suggest while breastfeeding.": "यह {0} kcal से कम है, जो स्तनपान के दौरान हमारी सुझाई न्यूनतम मात्रा है।",
 }

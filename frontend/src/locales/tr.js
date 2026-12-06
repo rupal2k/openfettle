@@ -1813,4 +1813,10 @@ export default {
   "Added to favourites": "Favorilere eklendi",
   "Show a fasting timer on My Meals. Not for everyone: read the caution on the card.": "Öğünlerim’de bir oruç zamanlayıcısı göster. Herkese uygun değildir: karttaki uyarıyı oku.",
   "Spoons and cups count 1 ml as 1 g: close for drinks and sauces, not for oil, flour or sugar. Weigh those if it matters.": "Kaşık ve bardaklar 1 ml’yi 1 g sayar: içecek ve soslar için yakındır, yağ, un veya şeker için değil. Önemliyse bunları tart.",
+  "Timer finished": "Zamanlayıcı bitti",
+  "Your OpenFettle timer is done.": "OpenFettle zamanlayıcın tamamlandı.",
+  "On My Meals. Needs your birth year; not offered under 18 or while breastfeeding.": "Öğünlerim’de. Doğum yılın gerekir; 18 yaş altında veya emzirirken sunulmaz.",
+  "Goal met": "Hedefe ulaşıldı",
+  "Enter the baby’s birth month to add the breastfeeding allowance.": "Emzirme payını eklemek için bebeğin doğum ayını gir.",
+  "It is under {0} kcal, the least we suggest while breastfeeding.": "Bu, emzirirken önerdiğimiz en az miktar olan {0} kcal’nin altında.",
 }

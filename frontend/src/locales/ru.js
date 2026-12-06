@@ -1813,4 +1813,10 @@ export default {
   "Added to favourites": "Добавлено в избранное",
   "Show a fasting timer on My Meals. Not for everyone: read the caution on the card.": "Показывать таймер голодания в разделе «Мои приёмы пищи». Подходит не всем: прочитайте предупреждение на карточке.",
   "Spoons and cups count 1 ml as 1 g: close for drinks and sauces, not for oil, flour or sugar. Weigh those if it matters.": "Ложки и чашки считают 1 мл за 1 г: подходит для напитков и соусов, но не для масла, муки или сахара. Взвешивайте их, если это важно.",
+  "Timer finished": "Таймер завершён",
+  "Your OpenFettle timer is done.": "Ваш таймер OpenFettle закончился.",
+  "On My Meals. Needs your birth year; not offered under 18 or while breastfeeding.": "В разделе «Мои приёмы пищи». Нужен год рождения; недоступно до 18 лет и во время грудного вскармливания.",
+  "Goal met": "Цель достигнута",
+  "Enter the baby’s birth month to add the breastfeeding allowance.": "Укажите месяц рождения ребёнка, чтобы добавить надбавку на грудное вскармливание.",
+  "It is under {0} kcal, the least we suggest while breastfeeding.": "Это меньше {0} ккал — минимума, который мы советуем при грудном вскармливании.",
 }

@@ -57,7 +57,7 @@ export function normalizeState(raw) {
   const s = Object.assign(clone(DEF), raw || {})
   const plain = o => o && typeof o === 'object' && !Array.isArray(o)
   s.nutrition = {
-    profile: plain(s.nutrition?.profile) ? { ...s.nutrition.profile, bf: typeof s.nutrition.profile.bf === 'string' && /^(\d{4}-(0[1-9]|1[0-2])|0-6|7-12)$/.test(s.nutrition.profile.bf) ? s.nutrition.profile.bf : null } : null,
+    profile: plain(s.nutrition?.profile) ? { ...s.nutrition.profile, bf: typeof s.nutrition.profile.bf === 'string' && /^(\d{4}-(0[1-9]|1[0-2])|0-6|7-12|yes)$/.test(s.nutrition.profile.bf) ? s.nutrition.profile.bf : null } : null,
     days: plain(s.nutrition?.days) ? s.nutrition.days : {},
     foods: (Array.isArray(s.nutrition?.foods) ? s.nutrition.foods : []).filter(plain),
     // 1.13: favourite foods, days marked complete, meal notes hidden until a newer report (lib/mealnotes.js)

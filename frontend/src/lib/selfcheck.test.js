@@ -282,7 +282,8 @@ describe('EPDS and postpartum support (Cox, Holden & Sagovsky 1987)', () => {
     expect(ppAsk({}, 'male')).toBe(false)
     expect(visibleChecks({ region: 'in' })).not.toContain('epds')
     expect(visibleChecks({ region: 'in' }, 'in', true)).toContain('epds')
-    expect(visibleChecks({ region: 'na' }, 'na', true)).not.toContain('epds')   // health screeners hidden by default there
+    expect(visibleChecks({ region: 'na' }, 'na', true)).toContain('epds')        // turning support on is the opt-in, in every region
+    expect(visibleChecks({ region: 'na' }, 'na', true)).not.toContain('phq9')
     expect(visibleChecks({ region: 'na', showHealth: true }, 'na', true)).toContain('epds')
   })
   it('keeps the postpartum choice through a backup', () => {

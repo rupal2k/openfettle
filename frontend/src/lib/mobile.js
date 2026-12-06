@@ -120,7 +120,7 @@ export async function syncFastReminder(S, interactive = false) {
     let perm = await LocalNotifications.checkPermissions()
     if (perm.display !== 'granted' && interactive) perm = await LocalNotifications.requestPermissions()
     if (perm.display !== 'granted') return false
-    await LocalNotifications.schedule({ notifications: [{ id: FAST_ID, title: t('Fasting goal reached'), body: t('You reached your {0}-hour fast.', f.goalH), schedule: { at: new Date(at), allowWhileIdle: true }, extra: { kind: 'fast' } }] })
+    await LocalNotifications.schedule({ notifications: [{ id: FAST_ID, title: t('Timer finished'), body: t('Your OpenFettle timer is done.'), schedule: { at: new Date(at), allowWhileIdle: true }, extra: { kind: 'fast' } }] })
     return true
   } catch (e) { return false }
 }

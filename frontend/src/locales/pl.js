@@ -1813,4 +1813,10 @@ export default {
   "Added to favourites": "Dodano do ulubionych",
   "Show a fasting timer on My Meals. Not for everyone: read the caution on the card.": "Pokazuje minutnik postu w Moich posiłkach. Nie dla każdego: przeczytaj ostrzeżenie na karcie.",
   "Spoons and cups count 1 ml as 1 g: close for drinks and sauces, not for oil, flour or sugar. Weigh those if it matters.": "Łyżki i szklanki liczą 1 ml jako 1 g: pasuje do napojów i sosów, nie do oleju, mąki czy cukru. Zważ je, jeśli to ważne.",
+  "Timer finished": "Minutnik skończony",
+  "Your OpenFettle timer is done.": "Twój minutnik OpenFettle skończył odliczanie.",
+  "On My Meals. Needs your birth year; not offered under 18 or while breastfeeding.": "W Moich posiłkach. Wymaga roku urodzenia; niedostępny poniżej 18 lat ani podczas karmienia piersią.",
+  "Goal met": "Cel osiągnięty",
+  "Enter the baby’s birth month to add the breastfeeding allowance.": "Wpisz miesiąc urodzenia dziecka, aby dodać dodatek na karmienie piersią.",
+  "It is under {0} kcal, the least we suggest while breastfeeding.": "To mniej niż {0} kcal, minimum, które zalecamy podczas karmienia piersią.",
 }

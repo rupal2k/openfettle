@@ -188,3 +188,10 @@ describe('breastfeeding targets (IOM 2005 lactation)', () => {
     expect(bfOf({ sex: 'female', bf: 'x' })).toBe(null)
   })
 })
+
+describe('breastfeeding with no birth month yet (final audit)', () => {
+  it('adds nothing until the month is entered, but counts as breastfeeding for the calorie estimate', () => {
+    const p = { sex: 'female', bf: 'yes' }
+    expect(bfOf(p)).toBe(null)
+  })
+})

@@ -56,7 +56,7 @@ const rowNames = page => page.locator('.lrow .lrow-t').allInnerTexts()
   names = await rowNames(page)
   check('Show health screeners shows them', names.includes('PHQ-9') && names.includes('AUDIT-C'), names.join(' | '))
   await page.locator('.lrow', { hasText: 'CFPB Financial Well-Being Scale' }).click()
-  check('the age question is filled from the birth year (62+)', await page.locator('[aria-labelledby="sc-q5"] button[aria-pressed="true"]').innerText().catch(() => '') === '62+')
+  check('the age question is filled from the birth year (62+)', await page.locator('[aria-labelledby="sc-q5"] button[aria-checked="true"]').innerText().catch(() => '') === '62+')
   await page.close()
 }
 // India: health screeners show by default; no US money scale
@@ -233,7 +233,7 @@ for (const inst of INST_IDS) {
     const g = page.locator(`[aria-labelledby="sc-q${i}"]`)
     if (!(await g.count())) continue                       // skipped (AUDIT-C after "Never")
     if (I.items[i].waist) await g.first().fill('85')
-    else if (!(await g.locator('button[aria-pressed="true"]').count())) await g.locator('button').first().click()
+    else if (!(await g.locator('button[aria-checked="true"]').count())) await g.locator('button').first().click()
   }
   const sexGroup = page.locator('[aria-labelledby="sc-sex"]')
   if (I.needsSex) {

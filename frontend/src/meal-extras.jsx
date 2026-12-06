@@ -53,10 +53,9 @@ export function useMealNotes() {
   const st = useStore(s => s.S)
   return mealNotes(st.labs?.reports, todayISO(), st.nutrition.hideNotes)
 }
-// Lab values are health data: folded away by default, and kept out of screenshots while open (like Labs)
+// Lab values are health data: folded away by default; MealNotes keeps the screen out of screenshots (like Labs)
 function NoteList({ notes }) {
   const sys = useStore(s => s.S.labs?.units) || 'si'
-  useEffect(() => { privacyScreen(true); return () => privacyScreen(false) }, [])
   const history = key => import('./views/Labs.jsx').then(m => ui().openSheet(close => <m.MarkerSheet markerKey={key} close={close} />))
   return notes.map(n => {
     const M = MARKERS[n.key], disp = n.key === 'diabetes.hba1c' || n.key === 'biochemistry.egfr' ? { v: n.v, unit: M.unit } : fromCanonical(n.key, n.v, sys)
@@ -73,7 +72,10 @@ function NoteList({ notes }) {
 }
 export function MealNotes({ notes }) {
   const [open, setOpen] = useState(false)
-  if (!notes.length) return null
+  // screened whenever notes exist: the count and the tile outlines also hint at the results
+  const any = notes.length > 0
+  useEffect(() => { if (!any) return; privacyScreen(true); return () => privacyScreen(false) }, [any])
+  if (!any) return null
   return <section role="region" aria-label={t('Notes from your blood results')} style={{ marginTop: 10 }}>
     <button type="button" className="lrow tap card" style={{ borderLeft: '3px solid var(--orange)', width: '100%' }} aria-expanded={open} onClick={() => setOpen(v => !v)}>
       <span className="lrow-i"><Icon name="info" /></span>
@@ -141,6 +143,7 @@ function FastEdit({ fast, close }) {
   const [bad, setBad] = useState(false)
   const save = () => {
     let ok = false
+    if (fast.end != null && !end) return setBad(true)   // an ended fast needs its end; empty would keep the old one silently
     update(s => { ok = editFast(s, fast.id, fromLocal(start), fast.end != null ? fromLocal(end) : null) })
     if (!ok) return setBad(true)
     syncFastReminder(useStore.getState().S); close()
@@ -164,14 +167,14 @@ export function FastingCard() {
   // Opt-in from Settings. Not offered under 18, with no birth year, or while breastfeeding (spec C4, clinical review). A fast that is
   // already running still shows, so it can be ended.
   const p = S.nutrition.profile, by = p?.birthYear
-  if (!f && (!S.nutrition.fasting || bfOf(p) || !by || ageFrom(by) < ADULT_AGE)) return null
+  if (!f && (!S.nutrition.fasting || bfOf(p) || p?.bf === 'yes' || !by || ageFrom(by) < ADULT_AGE)) return null
   const done = (S.fasts || []).filter(x => x.end != null).slice(-30).reverse()
   const start = () => { update(s => { startFast(s, goal) }); syncFastReminder(useStore.getState().S, true) }
   const end = () => { update(s => { endFast(s) }); syncFastReminder(useStore.getState().S) }
   const edit = x => ui().openSheet(close => <FastEdit fast={x} close={close} />)
   const history = () => ui().openSheet(() => <>
     <h3>{t('Fasting history')}</h3>
-    <Section>{done.map(x => <Row key={x.id} title={fmtDate(isoOf(new Date(x.start)), true)} subtitle={hm(hoursOf(x)) + ' · ' + t('Goal {0} h', x.goalH)} value={metGoal(x) ? '✓' : ''} accessory="chevron" onClick={() => edit(x)} />)}</Section>
+    <Section>{done.map(x => <Row key={x.id} title={fmtDate(isoOf(new Date(x.start)), true)} subtitle={hm(hoursOf(x)) + ' · ' + t('Goal {0} h', x.goalH)} value={metGoal(x) ? t('Goal met') : ''} accessory="chevron" onClick={() => edit(x)} />)}</Section>
   </>)
   return <section className="sect">
     <h2 className="sect-t">{t('Fasting')}</h2>
@@ -190,9 +193,10 @@ export function FastingCard() {
         <div className="chips" role="group" aria-label={t('Fasting goal')} style={{ flexWrap: 'wrap', overflowX: 'visible', marginBottom: 8 }}>
           {PRESETS.map(h => <button key={h} type="button" className={'chip nocap' + (goal === h ? ' on' : '')} style={{ minHeight: 44 }} aria-pressed={goal === h} onClick={() => setGoal(h)}>{t('{0} h', h)}</button>)}
         </div>
+        <div className="small" style={{ marginBottom: 8 }}>{FAST_CAUTION()}</div>
         <Button variant="primary" onClick={start}>{t('Start fast')}</Button>
       </>}
-      <div className="small dim" style={{ marginTop: 8 }}>{FAST_CAUTION()}</div>
+      {f && <div className="small muted" style={{ marginTop: 8 }}>{FAST_CAUTION()}</div>}
       {done.length > 0 && <Button size="sm" variant="ghost" style={{ marginTop: 4 }} onClick={history}>{t('History')}</Button>}
     </div>
   </section>

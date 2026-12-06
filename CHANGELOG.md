@@ -6,10 +6,10 @@ Faster meal logging, notes from your blood results, and opt-in postpartum suppor
 
 - 🍽️ **Meal log:** fibre, sugars, saturated fat and sodium totals with guide lines (from Open Food Facts); favourite foods; copy a meal from any of the last 7 days (with undo); teaspoon, tablespoon and cup; refresh a food from Open Food Facts; search your own foods without accents.
 - 🩸 **Notes from your blood results:** a recent HbA1c, LDL or non-HDL, or eGFR past its published line adds a note on My Meals and highlights the related number. Notes only: a lab value never changes a target. Folded by default and kept out of screenshots.
-- ✅ **Day complete and a calorie estimate:** mark days that hold everything you ate; after 10 such days and 4 weigh-ins over two weeks, the app suggests how much you really burn. It applies only when you tap.
-- 🤱 **Postpartum support (opt-in):** the Edinburgh Postnatal Depression Scale, affirmations, 5-4-3-2-1 grounding and three guided visualizations, with support lines. A female profile is asked once; anyone can turn it on in Settings.
-- 🍼 **Breastfeeding:** an extra 330 or 400 kcal a day (IOM) by the baby's age, a water note, and a gentler weight-loss goal (at most 250 kcal less a day, at least 1,800 kcal).
-- ⏱️ **Fasting timer (opt-in):** turn it on in Settings. Presets from 12 to 20 hours, an alert when the goal is reached, editable history, and a standing caution. Not offered while breastfeeding or under 18.
+- ✅ **Day complete and a calorie estimate:** mark days that hold everything you ate; after 10 such days and 4 weigh-ins over two weeks, the app estimates what you burn. It applies only when you tap.
+- 🤱 **Postpartum support (opt-in):** the Edinburgh Postnatal Depression Scale, affirmations, 5-4-3-2-1 grounding and three guided visualizations, with support lines (postpartum-specific in the US and Canada). A female profile sees an invitation until she answers; anyone can turn it on in Settings. The mood check shows in every region once it's on. English only for now.
+- 🍼 **Breastfeeding:** an extra 330 or 400 kcal a day (IOM) from the baby's birth month, a water note, and a gentler weight-loss goal (at most 250 kcal less a day, at least 1,800 kcal).
+- ⏱️ **Fasting timer (opt-in):** turn it on in Settings. Presets from 12 to 20 hours, an alert when the goal is reached, editable history, and a standing caution. Needs your birth year; not offered while breastfeeding or under 18.
 - ♿ Self-check answers are full-width rows that screen readers read as a choice; units past four open a picker.
 - 🔒 A backup can no longer smuggle in data that breaks a screen; a fast ended on one device stays ended after sync.
 
