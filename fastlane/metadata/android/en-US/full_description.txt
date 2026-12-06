@@ -1,0 +1,35 @@
+OpenFettle is a workout, nutrition, body-weight and blood-test tracker that keeps your data on your phone. There is no account, no ads and no telemetry. Free software under the AGPL-3.0.
+
+<b>Training</b>
+• 1,300+ exercises, searchable by name, muscle or equipment, each with an animated demo
+• Guided workouts with weights pre-filled from your last session, rest timers, supersets and PR detection
+• Progressive overload (linear, Greyskull LP, double and time progression), with the reason for each target
+• Optional RIR or RPE, estimated 1RM, progress curves, a 12-month heatmap and a muscle-balance map
+• Weekly planner with templates, printable plans, and CSV/JSON import, including history from FitNotes, Strong and Hevy
+• Count reps with the camera (beta) on 27 common exercises; the video is never recorded or sent
+
+<b>Nutrition</b>
+• Daily food diary with live calorie and macro totals
+• Food search and barcode scanning with Open Food Facts
+• Photo logging: recognises 101 common dishes with an on-device model; photos are never uploaded
+• Portions by serving, grams, ounces or millilitres; targets from the IOM 2005 equations
+
+<b>Blood tests</b>
+• Import a lab report PDF, a scan or a photo; it is read on your device (pdf.js and bundled Tesseract OCR)
+• A chart over time for every marker, against the lab's own range, in SI or US units
+• Published scores such as HOMA-IR, TG/HDL, FIB-4 and a PhenoAge estimate, each with its formula and source. Information, not medical advice.
+
+<b>Wellbeing</b>
+• Self-checks (PHQ-9, GAD-7, ONS4 and more), a thought record and suggestions backed by research
+
+<b>Your data</b>
+• Stored on the phone and left out of Google's cloud backup; one-tap JSON backup and import
+• 12 languages
+
+<b>What uses the network</b>
+• Food search and barcode lookups go to Open Food Facts.
+• Photo logging (about 120 MB) and the camera rep counter (24 MB) download their models once, when you first use them, from Hugging Face and jsDelivr. The pose runtime's usage logs to Google are blocked.
+• The video library loads its list from openfettle-library.pages.dev; a video opens on YouTube only when you tap it.
+• The update check asks GitHub for the latest release; it is off unless you turn it on.
+
+A self-hosted web version (Docker) is in the same repository.
