@@ -9,6 +9,7 @@ import { moreTotals, guides, copySources, copyMeal, removeEntry, isDone, toggleD
 import { mealNotes, hideNote } from './lib/mealnotes.js'
 import { PRESETS, openFast, startFast, endFast, hoursOf, metGoal, editFast, removeFast } from './lib/fasting.js'
 import { syncFastReminder, privacyScreen } from './lib/mobile.js'
+import { postpartumOn } from './lib/selfcheck.js'
 import { MARKERS } from './lib/labs/catalog.js'
 import { fromCanonical } from './lib/labs/units.js'
 import { MEAL_LABEL } from './nutrition-sheets.jsx'
@@ -44,14 +45,15 @@ export function MoreNutrients({ entries, kcalGoal, hl = [] }) {
 
 /* ------------------------------------------- notes from blood results (C1) -- */
 const NOTE_TEXT = {
-  carbs: (v, d, n) => n.high ? t('Your HbA1c on {0} was {1}%, in the diabetes range. Please see your doctor about it, and ask what amount of carbs suits you.', d, v)
-    : t('Your HbA1c on {0} was {1}%, in the prediabetes range. Ask your doctor what amount of carbs suits you.', d, v),
+  carbs: (v, d, n) => (n.high ? t('Your HbA1c on {0} was {1}%, in the diabetes range. Please see your doctor about it, and ask what amount of carbs suits you.', d, v)
+    : t('Your HbA1c on {0} was {1}%, in the prediabetes range. Ask your doctor what amount of carbs suits you.', d, v))
+    + (n.afterBirth ? ' ' + t('HbA1c can read low in the months after giving birth; after diabetes in pregnancy, doctors usually check with a glucose test instead.') : ''),
   fat: (v, d, n, name, unit) => t('Your {0} on {1} was {2} {3}. Fibre and saturated fat are highlighted under More nutrients.', name, d, v, unit),
-  protein: (v, d) => t('Your eGFR (kidney function) on {0} was {1}, lower than usual. Ask your doctor how much protein suits you.', d, v)
+  protein: (v, d) => t('Your eGFR (kidney function) on {0} was {1}, below the usual range. Ask your doctor how much protein suits you.', d, v)
 }
 export function useMealNotes() {
   const st = useStore(s => s.S)
-  return mealNotes(st.labs?.reports, todayISO(), st.nutrition.hideNotes)
+  return mealNotes(st.labs?.reports, todayISO(), st.nutrition.hideNotes, 365, { pp: postpartumOn(st.selfcheckPrefs) })
 }
 // Lab values are health data: folded away by default; MealNotes keeps the screen out of screenshots (like Labs)
 function NoteList({ notes }) {
@@ -65,7 +67,7 @@ function NoteList({ notes }) {
       <div className="dim" style={{ marginTop: 4 }}>{t('Source: {0}', n.src)}</div>
       <div className="row" style={{ gap: 4, flexWrap: 'wrap' }}>
         <Button size="sm" variant="ghost" onClick={() => history(n.key)} aria-label={t('See {0} results', name)}>{t('See results')}</Button>
-        <Button size="sm" variant="ghost" className="dim" onClick={() => update(s => hideNote(s, n.key, n.d))} aria-label={t('Hide the {0} note', name)}>{t('Hide this note')}</Button>
+        <Button size="sm" variant="ghost" className="dim" onClick={() => { const before = useStore.getState().S.nutrition.hideNotes?.[n.key]; update(s => hideNote(s, n.key, n.d)); ui().toast(t('Note hidden'), { undo: () => update(s => { const h = { ...s.nutrition.hideNotes }; if (before) h[n.key] = before; else delete h[n.key]; s.nutrition.hideNotes = h }) }) }} aria-label={t('Hide the {0} note', name)}>{t('Hide this note')}</Button>
       </div>
     </div>
   })
@@ -150,9 +152,9 @@ function FastEdit({ fast, close }) {
   }
   return <>
     <h3>{t('Edit fast')}</h3>
-    <label className="small muted">{t('Started')}<input className="input" type="datetime-local" value={start} max={toLocal(Date.now())} onChange={e => setStart(e.target.value)} /></label>
-    {fast.end != null && <label className="small muted" style={{ display: 'block', marginTop: 8 }}>{t('Ended')}<input className="input" type="datetime-local" value={end} max={toLocal(Date.now())} onChange={e => setEnd(e.target.value)} /></label>}
-    {bad && <div className="small" role="alert" style={{ color: 'var(--red)', marginTop: 6 }}>{t('The end must be after the start, and neither in the future.')}</div>}
+    <label className="small muted">{t('Started')}<input className="input" type="datetime-local" aria-invalid={bad || undefined} aria-describedby={bad ? 'fast-bad' : undefined} style={{ marginTop: 4 }} value={start} max={toLocal(Date.now())} onChange={e => setStart(e.target.value)} /></label>
+    {fast.end != null && <label className="small muted" style={{ display: 'block', marginTop: 8 }}>{t('Ended')}<input className="input" type="datetime-local" aria-invalid={bad || undefined} aria-describedby={bad ? 'fast-bad' : undefined} style={{ marginTop: 4 }} value={end} max={toLocal(Date.now())} onChange={e => setEnd(e.target.value)} /></label>}
+     {bad && <div id="fast-bad" className="small" role="alert" style={{ color: 'var(--red)', marginTop: 6 }}>{t('The end must be after the start, and neither in the future.')}</div>}
     <Button variant="primary" style={{ marginTop: 12 }} onClick={save}>{t('Save')}</Button>
     <Button variant="ghost" style={{ marginTop: 6 }} onClick={() => { update(s => removeFast(s, fast.id)); syncFastReminder(useStore.getState().S); close() }}>{t('Delete')}</Button>
   </>

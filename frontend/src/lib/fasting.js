@@ -1,6 +1,7 @@
 // Fasting timer (docs/specs/2026-12-06-release-1.13-bundle.md, C4). S.fasts: [{ id, start, end|null, goalH }],
 // times in ms. One open fast at a time. Pure functions; the card is in views/Nutrition.jsx.
 import { uid } from './format.js'
+import { mark } from './nutrition.js'
 
 export const PRESETS = [12, 14, 16, 18, 20]
 export const MAX_FASTS = 1000
@@ -43,5 +44,5 @@ export function editFast(S, id, start, end) {
   f.start = start; f.end = e
   return true
 }
-export const removeFast = (S, id) => { S.fasts = (S.fasts || []).filter(x => x.id !== id) }
+export const removeFast = (S, id) => { S.fasts = (S.fasts || []).filter(x => x.id !== id); if (S.nutrition) mark(S, 'fast:' + id, false) }
 export const mergeFasts = (local, remote) => cleanFasts([...(remote || []), ...(local || [])])

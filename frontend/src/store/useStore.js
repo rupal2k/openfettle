@@ -12,7 +12,7 @@ import { cleanRest } from '../lib/workout.js'
 import { cleanWindDown } from '../lib/noise.js'
 import { cleanCheckins, cleanCheckinPrefs, PREFS_DEF } from '../lib/checkin.js'
 import { cleanSelfchecks, cleanSelfcheckPrefs } from '../lib/selfcheck.js'
-import { MAX_FAVS } from '../lib/nutrition.js'
+import { MAX_FAVS, MAX_MARKS } from '../lib/nutrition.js'
 import { isRule } from '../lib/mealnotes.js'
 import { cleanFasts } from '../lib/fasting.js'
 import { cleanThoughts, cleanDeleted } from '../lib/thoughts.js'
@@ -53,11 +53,15 @@ export const DEF = {
 }
 const clone = o => JSON.parse(JSON.stringify(o))
 
+// gone/back removal times (lib/nutrition.js mark): own string keys, positive times, the newest MAX_MARKS
+const cleanMarks = v => (v && typeof v === 'object' && !Array.isArray(v)
+  ? Object.fromEntries(Object.entries(v).filter(([k, t]) => k.length <= 200 && Number.isFinite(t) && t > 0).sort((a, b) => b[1] - a[1]).slice(0, MAX_MARKS))
+  : {})
 export function normalizeState(raw) {
   const s = Object.assign(clone(DEF), raw || {})
   const plain = o => o && typeof o === 'object' && !Array.isArray(o)
   s.nutrition = {
-    profile: plain(s.nutrition?.profile) ? { ...s.nutrition.profile, bf: typeof s.nutrition.profile.bf === 'string' && /^(\d{4}-(0[1-9]|1[0-2])|0-6|7-12|yes)$/.test(s.nutrition.profile.bf) ? s.nutrition.profile.bf : null } : null,
+    profile: plain(s.nutrition?.profile) ? { ...s.nutrition.profile, bf: typeof s.nutrition.profile.bf === 'string' && /^(\d{4}-(0[1-9]|1[0-2])|yes)$/.test(s.nutrition.profile.bf) ? s.nutrition.profile.bf : /^(0-6|7-12)$/.test(s.nutrition.profile.bf) ? 'yes' : null } : null,
     days: plain(s.nutrition?.days) ? s.nutrition.days : {},
     foods: (Array.isArray(s.nutrition?.foods) ? s.nutrition.foods : []).filter(plain),
     // 1.13: favourite foods, days marked complete, meal notes hidden until a newer report (lib/mealnotes.js)
@@ -67,6 +71,7 @@ export function normalizeState(raw) {
       .slice(0, MAX_FAVS),
     // 1.13: the fasting timer is opt-in (PM review): off unless turned on in Settings
     fasting: s.nutrition?.fasting === true,
+    gone: cleanMarks(s.nutrition?.gone), back: cleanMarks(s.nutrition?.back),
     done: [...new Set((Array.isArray(s.nutrition?.done) ? s.nutrition.done : []).filter(d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)))].sort().slice(-1000),
     hideNotes: Object.fromEntries(Object.entries(plain(s.nutrition?.hideNotes) ? s.nutrition.hideNotes : {}).filter(([k, d]) => isRule(k) && typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)))
   }

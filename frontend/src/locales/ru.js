@@ -1819,4 +1819,9 @@ export default {
   "Goal met": "Цель достигнута",
   "Enter the baby’s birth month to add the breastfeeding allowance.": "Укажите месяц рождения ребёнка, чтобы добавить надбавку на грудное вскармливание.",
   "It is under {0} kcal, the least we suggest while breastfeeding.": "Это меньше {0} ккал — минимума, который мы советуем при грудном вскармливании.",
+  "Step {0} of {1}": "Шаг {0} из {1}",
+  "You can turn it on later in Settings.": "Включить можно позже в настройках.",
+  "HbA1c can read low in the months after giving birth; after diabetes in pregnancy, doctors usually check with a glucose test instead.": "В первые месяцы после родов HbA1c может быть заниженным; после гестационного диабета врачи обычно проверяют глюкозотолерантным тестом.",
+  "Your eGFR (kidney function) on {0} was {1}, below the usual range. Ask your doctor how much protein suits you.": "Ваша СКФ (функция почек) {0} была {1}, ниже обычного диапазона. Спросите врача, сколько белка вам подходит.",
+  "Note hidden": "Заметка скрыта",
 }

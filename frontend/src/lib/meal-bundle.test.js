@@ -202,7 +202,7 @@ describe('storage and sync', () => {
   it('keeps a breastfeeding birth month or old band from a backup, and drops anything else', () => {
     const bf = v => normalizeState({ nutrition: { profile: { sex: 'female', bf: v } } }).nutrition.profile.bf
     expect(bf('2026-10')).toBe('2026-10')
-    expect(bf('0-6')).toBe('0-6')
+    expect(bf('0-6')).toBe('yes')   // old bands become 'yes' (see below)
     expect(bf('yes')).toBe('yes')
     expect(bf('2026-13')).toBe(null)
     expect(bf({ x: 1 })).toBe(null)
@@ -210,5 +210,58 @@ describe('storage and sync', () => {
   it('drops favourites with non-numeric nutrients from a backup', () => {
     const s = normalizeState({ nutrition: { favs: [food('a'), { ...food('b'), per100: { kcal: 'x', p: 1, c: 1, f: 1 } }] } })
     expect(s.nutrition.favs.map(f => f.name)).toEqual(['a'])
+  })
+})
+
+describe('removals carry across devices (final audit: tombstones)', () => {
+  const food = { src: 'off', code: '12345678', name: 'Oats', per100: { kcal: 370, p: 13, c: 60, f: 7 } }
+  const dev = () => ({ nutrition: { days: {}, favs: [], done: [] }, fasts: [] })
+  it('un-favouriting on one device removes the favourite on the other after sync', () => {
+    const a = dev(), b = dev()
+    toggleFav(a, food); b.nutrition.favs = structuredClone(a.nutrition.favs); b.nutrition.back = { ...a.nutrition.back }
+    toggleFav(a, food)                                   // un-favourite on A
+    expect(mergeState(b, a).nutrition.favs).toHaveLength(0)
+    expect(mergeState(a, b).nutrition.favs).toHaveLength(0)
+  })
+  it('favouriting again after an un-favourite wins over the older removal', () => {
+    const a = dev(), b = dev()
+    toggleFav(a, food); toggleFav(a, food)               // on, off
+    b.nutrition.gone = { ...a.nutrition.gone }
+    toggleFav(b, food)                                   // B favourites it later
+    expect(mergeState(a, b).nutrition.favs).toHaveLength(1)
+  })
+  it('un-marking a complete day carries across', () => {
+    const a = dev(), b = dev()
+    toggleDone(a, '2026-12-01'); b.nutrition.done = ['2026-12-01']; b.nutrition.back = { ...a.nutrition.back }
+    toggleDone(a, '2026-12-01')
+    expect(mergeState(b, a).nutrition.done).toEqual([])
+  })
+  it('a deleted fast does not come back from the other device', () => {
+    const f = { id: 'f1', start: Date.now() - 20 * 36e5, end: Date.now() - 4 * 36e5, goalH: 16 }
+    const a = { ...dev(), fasts: [{ ...f }] }, b = { ...dev(), fasts: [{ ...f }] }
+    removeFast(a, 'f1')
+    expect(mergeState(b, a).fasts).toEqual([])
+    expect(mergeState(a, b).fasts).toEqual([])
+  })
+  it('cleans the removal maps from a backup', () => {
+    const n = normalizeState({ nutrition: { gone: { 'fav:x': 5, bad: 'x', ['k'.repeat(300)]: 1, __proto__: { y: 1 } }, back: [] } }).nutrition
+    expect(n.gone).toEqual({ 'fav:x': 5 })
+    expect(n.back).toEqual({})
+  })
+})
+
+describe('old breastfeeding bands (final audit)', () => {
+  it('turns a stored 0-6 or 7-12 band into "yes", so the birth month is asked and the allowance cannot run forever', () => {
+    const bf = v => normalizeState({ nutrition: { profile: { sex: 'female', bf: v } } }).nutrition.profile.bf
+    expect(bf('0-6')).toBe('yes')
+    expect(bf('7-12')).toBe('yes')
+  })
+})
+
+describe('HbA1c after giving birth (final clinical review)', () => {
+  const reports = [{ id: 'r', d: '2026-11-20', markers: [{ key: 'diabetes.hba1c', v: 5.9 }] }]
+  it('flags the HbA1c note when postpartum support is on, since HbA1c can read low in the months after birth', () => {
+    expect(mealNotes(reports, '2026-12-06', {}, 365, { pp: true })[0].afterBirth).toBe(true)
+    expect(mealNotes(reports, '2026-12-06')[0].afterBirth).toBeFalsy()
   })
 })

@@ -183,9 +183,20 @@ export const fold = s => String(s).normalize('NFD').replace(/\p{M}/gu, '').toLow
 export const foodKey = f => f.code || String(f.name || '').toLowerCase()
 export const MAX_FAVS = 100
 export const isFav = (S, food) => (S.nutrition?.favs || []).some(f => foodKey(f) === foodKey(food))
+// Removals that sync (final audit): each key keeps when it was last removed (gone) and last added (back);
+// after a merge an item is kept unless its removal is newer. Keys: 'fav:<foodKey>', 'done:<iso>', 'fast:<id>'.
+export const MAX_MARKS = 500
+export function mark(S, k, on) {
+  const n = S.nutrition, g = n.gone || {}, b = n.back || {}
+  const at = Math.max(Date.now(), (g[k] || 0) + 1, (b[k] || 0) + 1)   // strictly after the last change of this key
+  if (on) n.back = { ...b, [k]: at }; else n.gone = { ...g, [k]: at }
+}
+export const kept = (gone, back, k) => !((gone?.[k] || 0) > (back?.[k] || 0))
 export function toggleFav(S, food) {
   const k = foodKey(food), list = S.nutrition.favs || []
-  S.nutrition.favs = list.some(f => foodKey(f) === k) ? list.filter(f => foodKey(f) !== k) : [structuredClone(food), ...list].slice(0, MAX_FAVS)
+  const on = !list.some(f => foodKey(f) === k)
+  S.nutrition.favs = on ? [structuredClone(food), ...list].slice(0, MAX_FAVS) : list.filter(f => foodKey(f) !== k)
+  mark(S, 'fav:' + k, on)
 }
 // Replace the saved copy of a food (refresh from Open Food Facts); past diary entries keep their own copy
 export function replaceFav(S, food) {
@@ -211,7 +222,9 @@ export function copyMeal(S, from, to, meal) {
 export const isDone = (S, iso) => (S.nutrition?.done || []).includes(iso)
 export function toggleDone(S, iso) {
   const list = S.nutrition.done || []
-  S.nutrition.done = list.includes(iso) ? list.filter(d => d !== iso) : [...list, iso].sort().slice(-1000)
+  const on = !list.includes(iso)
+  S.nutrition.done = on ? [...list, iso].sort().slice(-1000) : list.filter(d => d !== iso)
+  mark(S, 'done:' + iso, on)
 }
 export const ADAPT = { days: 28, minDone: 10, minWeighins: 4, minSpan: 14, kcalPerKg: 7700, lo: 1000, hi: 5000 }
 const dayNo = iso => Math.round(new Date(iso + 'T12:00:00').getTime() / 864e5)

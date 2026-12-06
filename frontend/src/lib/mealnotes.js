@@ -7,8 +7,8 @@ import { byDate } from './labs/reports.js'
 export const NOTE_RULES = {
   'diabetes.hba1c': [v => v >= 5.7, 'carbs', v => v >= 6.5 ? 'ADA Standards of Care: 6.5% or more is in the diabetes range' : 'ADA Standards of Care: 5.7% to 6.4% is prediabetes'],
   // 130 mg/dL is 3.36 mmol/L (÷ 38.67)
-  'lipids.ldl': [v => v >= 3.36, 'fat', 'NCEP ATP III: LDL 130 mg/dL (3.4 mmol/L) or more is borderline high'],
-  'lipids.nonHdl': [v => v >= 4.1, 'fat', 'NCEP ATP III: non-HDL 160 mg/dL (4.1 mmol/L) or more is borderline high'],
+  'lipids.ldl': [v => v >= 3.36, 'fat', 'NCEP ATP III (US): LDL 130 mg/dL (3.4 mmol/L) or more is borderline high'],
+  'lipids.nonHdl': [v => v >= 4.1, 'fat', 'NCEP ATP III (US): non-HDL 160 mg/dL (4.1 mmol/L) or more is borderline high'],
   'biochemistry.egfr': [v => v < 60, 'protein', 'KDIGO 2024: an eGFR under 60 for 3 months or more is CKD stage G3a or beyond'],
 }
 const DAY = 864e5
@@ -17,7 +17,8 @@ export const isRule = k => Object.hasOwn(NOTE_RULES, k)
 
 // The latest value of each rule's marker from reports in the last `days` days (of `today`), when it crosses
 // the line and the user hasn't hidden it for that report date. → [{ key, v, d, reportId, kind, src }]
-export function mealNotes(reports, today, hidden = {}, days = 365) {
+// opts.pp: postpartum support is on; HbA1c can read low for months after birth, so its note says so
+export function mealNotes(reports, today, hidden = {}, days = 365, opts = {}) {
   const last = new Map(), now = Date.parse(today + 'T12:00:00')
   for (const r of byDate(reports || [])) {
     if (now - Date.parse(r.d + 'T12:00:00') > days * DAY) continue
@@ -26,7 +27,7 @@ export function mealNotes(reports, today, hidden = {}, days = 365) {
   const out = []
   for (const [key, { m, r }] of last) {
     const [test, kind, src] = NOTE_RULES[key]
-    if (test(m.v)) out.push({ key, v: m.v, d: r.d, reportId: r.id, kind, src: typeof src === 'function' ? src(m.v) : src, high: key === 'diabetes.hba1c' && m.v >= 6.5 })
+    if (test(m.v)) out.push({ key, v: m.v, d: r.d, reportId: r.id, kind, src: typeof src === 'function' ? src(m.v) : src, high: key === 'diabetes.hba1c' && m.v >= 6.5, afterBirth: key === 'diabetes.hba1c' && !!opts.pp })
   }
   // LDL and non-HDL say the same thing: one fat note, LDL first. Deduped before hiding, so hiding the LDL
   // note doesn't bring up the same message from non-HDL.

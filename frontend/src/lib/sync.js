@@ -1,7 +1,7 @@
 import { mergeCheckins } from './checkin.js'
 import { mergeSelfchecks } from './selfcheck.js'
 import { mergeThoughts } from './thoughts.js'
-import { foodKey, MAX_FAVS } from './nutrition.js'
+import { foodKey, MAX_FAVS, kept } from './nutrition.js'
 import { mergeFasts } from './fasting.js'
 // Two-way merge of this device's state with a newer server copy saved by another device.
 // Records are unioned so neither side's workouts, meals or weigh-ins are lost; settings and the
@@ -45,18 +45,21 @@ export function mergeState(local, remote) {
   for (const [iso, list] of Object.entries(ln.days || {})) days[iso] = byId(list, rn.days?.[iso])
   // favourites by food key (this device's first, so the cap drops the other device's oldest), complete days
   // as a union, a hidden note kept to the newest report date. normalizeState cleans the result.
-  // shortcut: a union can't carry un-favouriting or un-marking a day across devices; add tombstones if asked for.
+  // Removals ride along as gone/back times (newest per key wins), so un-favouriting, un-marking a day and deleting a fast carry across.
   const arr = v => (Array.isArray(v) ? v : []).filter(x => x && typeof x === 'object')
   const favs = new Map()
   for (const f of [...arr(ln.favs), ...arr(rn.favs)]) { const k = foodKey(f); if (!favs.has(k)) favs.set(k, f) }
   const strs = v => (Array.isArray(v) ? v : []).filter(x => typeof x === 'string')
   const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {})
+  const newest = (x, y) => { const o = { ...obj(x) }; for (const [k, t] of Object.entries(obj(y))) if (!(o[k] >= t)) o[k] = t; return o }
+  const gone = newest(rn.gone, ln.gone), back = newest(rn.back, ln.back)
   const hideNotes = { ...obj(rn.hideNotes) }
   for (const [k, d] of Object.entries(obj(ln.hideNotes))) if (!(hideNotes[k] > d)) hideNotes[k] = d
   out.nutrition = { ...ln, profile: ln.profile || rn.profile || null, fasting: typeof ln.fasting === 'boolean' ? ln.fasting : rn.fasting === true, days, foods: byId(ln.foods, rn.foods),
-    favs: [...favs.values()].slice(0, MAX_FAVS), done: [...new Set([...strs(rn.done), ...strs(ln.done)])].sort().slice(-1000),
-    hideNotes }
-  out.fasts = mergeFasts(local.fasts, remote.fasts)
+    favs: [...favs.values()].filter(f => kept(gone, back, 'fav:' + foodKey(f))).slice(0, MAX_FAVS),
+    done: [...new Set([...strs(rn.done), ...strs(ln.done)])].filter(d => kept(gone, back, 'done:' + d)).sort().slice(-1000),
+    hideNotes, gone, back }
+  out.fasts = mergeFasts(local.fasts, remote.fasts).filter(f => kept(gone, back, 'fast:' + f.id))
 
   const ll = local.labs || {}, rl = remote.labs || {}
   out.labs = {

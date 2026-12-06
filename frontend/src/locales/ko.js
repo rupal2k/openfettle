@@ -1819,4 +1819,9 @@ export default {
   "Goal met": "목표 달성",
   "Enter the baby’s birth month to add the breastfeeding allowance.": "수유 추가량을 더하려면 아기의 출생 월을 입력하세요.",
   "It is under {0} kcal, the least we suggest while breastfeeding.": "수유 중 권장하는 최소량인 {0}kcal보다 적어요.",
+  "Step {0} of {1}": "{1}단계 중 {0}단계",
+  "You can turn it on later in Settings.": "나중에 설정에서 켤 수 있어요.",
+  "HbA1c can read low in the months after giving birth; after diabetes in pregnancy, doctors usually check with a glucose test instead.": "출산 후 몇 달 동안은 HbA1c가 낮게 나올 수 있어요. 임신성 당뇨가 있었다면 보통 포도당 검사로 확인해요.",
+  "Your eGFR (kidney function) on {0} was {1}, below the usual range. Ask your doctor how much protein suits you.": "{0}의 eGFR(신장 기능)은 {1}로 일반 범위보다 낮았어요. 단백질을 얼마나 먹으면 좋을지 의사에게 물어보세요.",
+  "Note hidden": "메모를 숨겼어요",
 }

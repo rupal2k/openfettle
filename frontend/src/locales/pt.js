@@ -1819,4 +1819,9 @@ export default {
   "Goal met": "Meta atingida",
   "Enter the baby’s birth month to add the breastfeeding allowance.": "Informe o mês de nascimento do bebê para somar o adicional da amamentação.",
   "It is under {0} kcal, the least we suggest while breastfeeding.": "Está abaixo de {0} kcal, o mínimo que sugerimos durante a amamentação.",
+  "Step {0} of {1}": "Passo {0} de {1}",
+  "You can turn it on later in Settings.": "Você pode ativar depois em Configurações.",
+  "HbA1c can read low in the months after giving birth; after diabetes in pregnancy, doctors usually check with a glucose test instead.": "A HbA1c pode vir baixa nos meses após o parto; depois de diabetes gestacional, os médicos costumam verificar com um teste de glicose.",
+  "Your eGFR (kidney function) on {0} was {1}, below the usual range. Ask your doctor how much protein suits you.": "Sua TFGe (função renal) em {0} foi {1}, abaixo da faixa habitual. Pergunte ao seu médico quanta proteína é adequada para você.",
+  "Note hidden": "Nota oculta",
 }

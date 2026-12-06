@@ -1819,4 +1819,9 @@ export default {
   "Goal met": "已达成目标",
   "Enter the baby’s birth month to add the breastfeeding allowance.": "输入宝宝的出生月份以加上哺乳额外热量。",
   "It is under {0} kcal, the least we suggest while breastfeeding.": "低于 {0} 千卡，这是我们建议哺乳期间的最低摄入。",
+  "Step {0} of {1}": "第 {0} 步，共 {1} 步",
+  "You can turn it on later in Settings.": "你可以稍后在设置中开启。",
+  "HbA1c can read low in the months after giving birth; after diabetes in pregnancy, doctors usually check with a glucose test instead.": "产后几个月内 HbA1c 可能偏低；有妊娠糖尿病史的，医生通常改用葡萄糖检测来检查。",
+  "Your eGFR (kidney function) on {0} was {1}, below the usual range. Ask your doctor how much protein suits you.": "你在 {0} 的 eGFR（肾功能）为 {1}，低于常见范围。请咨询医生适合你的蛋白质摄入量。",
+  "Note hidden": "已隐藏提示",
 }

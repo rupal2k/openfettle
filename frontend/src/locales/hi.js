@@ -1819,4 +1819,9 @@ export default {
   "Goal met": "लक्ष्य पूरा",
   "Enter the baby’s birth month to add the breastfeeding allowance.": "स्तनपान का अतिरिक्त भत्ता जोड़ने के लिए बच्चे का जन्म महीना दर्ज करें।",
   "It is under {0} kcal, the least we suggest while breastfeeding.": "यह {0} kcal से कम है, जो स्तनपान के दौरान हमारी सुझाई न्यूनतम मात्रा है।",
+  "Step {0} of {1}": "चरण {0} / {1}",
+  "You can turn it on later in Settings.": "आप इसे बाद में सेटिंग्स में चालू कर सकते हैं।",
+  "HbA1c can read low in the months after giving birth; after diabetes in pregnancy, doctors usually check with a glucose test instead.": "प्रसव के बाद के महीनों में HbA1c कम आ सकता है; गर्भावस्था में मधुमेह के बाद डॉक्टर आमतौर पर ग्लूकोज़ टेस्ट से जाँचते हैं।",
+  "Your eGFR (kidney function) on {0} was {1}, below the usual range. Ask your doctor how much protein suits you.": "{0} को आपका eGFR (किडनी की कार्यक्षमता) {1} था, सामान्य सीमा से कम। अपने डॉक्टर से पूछें कि आपके लिए कितना प्रोटीन ठीक है।",
+  "Note hidden": "नोट छिपाया गया",
 }

@@ -1819,4 +1819,9 @@ export default {
   "Goal met": "Hedefe ulaşıldı",
   "Enter the baby’s birth month to add the breastfeeding allowance.": "Emzirme payını eklemek için bebeğin doğum ayını gir.",
   "It is under {0} kcal, the least we suggest while breastfeeding.": "Bu, emzirirken önerdiğimiz en az miktar olan {0} kcal’nin altında.",
+  "Step {0} of {1}": "Adım {0} / {1}",
+  "You can turn it on later in Settings.": "Daha sonra Ayarlar’dan açabilirsin.",
+  "HbA1c can read low in the months after giving birth; after diabetes in pregnancy, doctors usually check with a glucose test instead.": "Doğumdan sonraki aylarda HbA1c düşük çıkabilir; gebelik diyabetinden sonra doktorlar genellikle glukoz testiyle kontrol eder.",
+  "Your eGFR (kidney function) on {0} was {1}, below the usual range. Ask your doctor how much protein suits you.": "{0} tarihli eGFR (böbrek işlevi) değerin {1} idi, olağan aralığın altında. Ne kadar protein sana uygun, doktoruna sor.",
+  "Note hidden": "Not gizlendi",
 }

@@ -81,7 +81,8 @@ function Grounding({ close }) {
     <h3>{t('5-4-3-2-1 grounding')}</h3>
     <EnglishNote />
     <div className="card" aria-live="polite" aria-atomic="true" style={{ padding: 20, margin: '8px 0 12px', textAlign: 'center' }}>
-      {n && <div style={{ fontSize: 44, fontWeight: 700, color: 'var(--teal)' }}>{n}</div>}
+      <div className="small muted">{t('Step {0} of {1}', i + 1, GROUNDING.length)}</div>
+      {n && <div aria-hidden="true" style={{ fontSize: 44, fontWeight: 700, color: 'var(--teal)' }}>{n}</div>}
       <div style={{ fontSize: 18, lineHeight: 1.4 }}>{text}</div>
     </div>
     <Button variant="tinted" onClick={last ? close : () => setI(i + 1)}>{last ? t('Done') : t('Next')}</Button>
@@ -118,7 +119,7 @@ export function PostpartumInvite() {
       <div style={{ marginBottom: 8 }}>{t('Had a baby in the last year? Turn on a mood check and calming tools for after having a baby.')}</div>
       <div className="row" style={{ gap: 8 }}>
         <Button size="sm" variant="tinted" onClick={() => set(true)}>{t('Turn on')}</Button>
-        <Button size="sm" variant="ghost" onClick={() => set(false)}>{t('Not for me')}</Button>
+        <Button size="sm" variant="ghost" onClick={() => { set(false); ui().toast(t('You can turn it on later in Settings.')) }}>{t('Not for me')}</Button>
       </div>
     </div>
   </section>
