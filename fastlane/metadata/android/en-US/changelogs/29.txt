@@ -1,0 +1,7 @@
+More wellbeing checks, a thought record and a first-run setup.
+
+- New self-checks: ONS4 wellbeing, a loneliness scale, CFPB financial wellbeing, a Big Five personality profile and the ASRS adult ADHD screener.
+- Health screeners show by default only where they fit your region.
+- First-run setup asks your region and, optionally, your birth year.
+- Thought record: a CBT exercise that stays on your phone.
+- Half-written forms are cleared by Reset everything, sign-out and backup import.
