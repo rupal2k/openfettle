@@ -27,7 +27,7 @@ export function mergeState(local, remote) {
   out.thoughtsDeleted = [...new Set([...(local.thoughtsDeleted || []), ...(remote.thoughtsDeleted || [])])]
   out.setup = local.setup || remote.setup || null   // first-run setup asked on either device
   out.selfchecks = mergeSelfchecks(local.selfchecks, remote.selfchecks, lsp, rsp)
-  out.selfcheckPrefs = { ...lsp, region: lsp.region || rsp.region || null, deleted: [...new Set([...(lsp.deleted || []), ...(rsp.deleted || [])])], cleared: Math.max(lsp.cleared || 0, rsp.cleared || 0) || null, showHealth: typeof lsp.showHealth === 'boolean' ? lsp.showHealth : typeof rsp.showHealth === 'boolean' ? rsp.showHealth : null, hiddenTips: [...new Set([...(lsp.hiddenTips || []), ...(rsp.hiddenTips || [])])], tipsShown: Math.max(lsp.tipsShown || 0, rsp.tipsShown || 0), tipsAsked: !!(lsp.tipsAsked || rsp.tipsAsked), tipsUseful: lsp.tipsUseful || rsp.tipsUseful || null }
+  out.selfcheckPrefs = { ...lsp, region: lsp.region || rsp.region || null, deleted: [...new Set([...(lsp.deleted || []), ...(rsp.deleted || [])])], cleared: Math.max(lsp.cleared || 0, rsp.cleared || 0) || null, showHealth: typeof lsp.showHealth === 'boolean' ? lsp.showHealth : typeof rsp.showHealth === 'boolean' ? rsp.showHealth : null, postpartum: typeof lsp.postpartum === 'boolean' ? lsp.postpartum : typeof rsp.postpartum === 'boolean' ? rsp.postpartum : null, hiddenTips: [...new Set([...(lsp.hiddenTips || []), ...(rsp.hiddenTips || [])])], tipsShown: Math.max(lsp.tipsShown || 0, rsp.tipsShown || 0), tipsAsked: !!(lsp.tipsAsked || rsp.tipsAsked), tipsUseful: lsp.tipsUseful || rsp.tipsUseful || null }
   out.workouts = byId(local.workouts, remote.workouts).sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0))
   out.routines = byId(local.routines, remote.routines)
   out.customEx = byId(local.customEx, remote.customEx)
@@ -43,11 +43,19 @@ export function mergeState(local, remote) {
   const ln = local.nutrition || {}, rn = remote.nutrition || {}
   const days = { ...(rn.days || {}) }
   for (const [iso, list] of Object.entries(ln.days || {})) days[iso] = byId(list, rn.days?.[iso])
-  // favourites by food key (this device's copy wins), complete days and hidden notes as a union
-  const favs = new Map([...(rn.favs || []), ...(ln.favs || [])].map(f => [foodKey(f), f]))
+  // favourites by food key (this device's first, so the cap drops the other device's oldest), complete days
+  // as a union, a hidden note kept to the newest report date. normalizeState cleans the result.
+  // shortcut: a union can't carry un-favouriting or un-marking a day across devices; add tombstones if asked for.
+  const arr = v => (Array.isArray(v) ? v : []).filter(x => x && typeof x === 'object')
+  const favs = new Map()
+  for (const f of [...arr(ln.favs), ...arr(rn.favs)]) { const k = foodKey(f); if (!favs.has(k)) favs.set(k, f) }
+  const strs = v => (Array.isArray(v) ? v : []).filter(x => typeof x === 'string')
+  const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {})
+  const hideNotes = { ...obj(rn.hideNotes) }
+  for (const [k, d] of Object.entries(obj(ln.hideNotes))) if (!(hideNotes[k] > d)) hideNotes[k] = d
   out.nutrition = { ...ln, profile: ln.profile || rn.profile || null, days, foods: byId(ln.foods, rn.foods),
-    favs: [...favs.values()].slice(0, MAX_FAVS), done: [...new Set([...(rn.done || []), ...(ln.done || [])])].sort(),
-    hideNotes: { ...(rn.hideNotes || {}), ...(ln.hideNotes || {}) } }
+    favs: [...favs.values()].slice(0, MAX_FAVS), done: [...new Set([...strs(rn.done), ...strs(ln.done)])].sort().slice(-1000),
+    hideNotes }
   out.fasts = mergeFasts(local.fasts, remote.fasts)
 
   const ll = local.labs || {}, rl = remote.labs || {}

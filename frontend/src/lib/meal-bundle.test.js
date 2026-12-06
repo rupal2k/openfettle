@@ -7,8 +7,8 @@ vi.hoisted(() => {   // the store module touches document and localStorage on im
 })
 import { normalizeOFF } from './off.js'
 import { fold, moreTotals, guides, toGrams, fromGrams, foodKey, isFav, toggleFav, replaceFav, copySources, copyMeal, toggleDone, isDone, adaptiveTdee, adaptiveTarget, KCAL_FLOOR } from './nutrition.js'
-import { mealNotes, hideNote } from './mealnotes.js'
-import { startFast, endFast, openFast, fastStreak, cleanFasts, metGoal } from './fasting.js'
+import { mealNotes, hideNote, isRule } from './mealnotes.js'
+import { startFast, endFast, openFast, cleanFasts, mergeFasts, metGoal, editFast, removeFast } from './fasting.js'
 import { mergeState } from './sync.js'
 import { normalizeState } from '../store/useStore.js'
 
@@ -69,10 +69,23 @@ describe('C1 notes from blood results', () => {
   it('fires at the line and not below', () => {
     expect(mealNotes([rep('2026-11-01', [['diabetes.hba1c', 5.6]])], '2026-12-06')).toEqual([])
     expect(mealNotes([rep('2026-11-01', [['diabetes.hba1c', 5.7]])], '2026-12-06')[0]).toMatchObject({ kind: 'carbs', v: 5.7 })
-    expect(mealNotes([rep('2026-11-01', [['lipids.ldl', 3.39]])], '2026-12-06')).toEqual([])
-    expect(mealNotes([rep('2026-11-01', [['lipids.ldl', 3.4]])], '2026-12-06')[0].kind).toBe('fat')
+    expect(mealNotes([rep('2026-11-01', [['lipids.ldl', 3.35]])], '2026-12-06')).toEqual([])
+    expect(mealNotes([rep('2026-11-01', [['lipids.ldl', 3.36]])], '2026-12-06')[0].kind).toBe('fat')   // 130 mg/dL
     expect(mealNotes([rep('2026-11-01', [['biochemistry.egfr', 60]])], '2026-12-06')).toEqual([])
     expect(mealNotes([rep('2026-11-01', [['biochemistry.egfr', 59]])], '2026-12-06')[0].kind).toBe('protein')
+  })
+  it('says when HbA1c is in the diabetes range', () => {
+    const [a] = mealNotes([rep('2026-11-01', [['diabetes.hba1c', 6.4]])], '2026-12-06'), [b] = mealNotes([rep('2026-11-01', [['diabetes.hba1c', 6.5]])], '2026-12-06')
+    expect(a.high).toBe(false); expect(a.src).toMatch(/prediabetes/)
+    expect(b.high).toBe(true); expect(b.src).toMatch(/diabetes range/)
+  })
+  it('hiding the LDL note does not bring up the non-HDL one', () => {
+    const r = [rep('2026-11-01', [['lipids.ldl', 4], ['lipids.nonHdl', 5]])]
+    expect(mealNotes(r, '2026-12-06', { 'lipids.ldl': '2026-11-01' })).toEqual([])
+  })
+  it('ignores marker keys inherited from Object.prototype (crafted backup)', () => {
+    expect(isRule('constructor')).toBe(false)
+    expect(() => mealNotes([{ id: 'x', d: '2026-11-01', markers: [{ key: 'constructor', v: 1 }, { key: 'toString', v: 1 }] }], '2026-12-06')).not.toThrow()
   })
   it('uses the latest value, one fat note, and only the last 365 days', () => {
     expect(mealNotes([rep('2026-01-01', [['diabetes.hba1c', 6.0]]), rep('2026-06-01', [['diabetes.hba1c', 5.4]])], '2026-12-06')).toEqual([])
@@ -129,11 +142,18 @@ describe('C4 fasting', () => {
     expect(openFast(S)).toBe(null)
     expect(metGoal(S.fasts[0])).toBe(true)
   })
-  it('counts a streak of days that met the goal, across midnight', () => {
-    const f = (dayOff, h, goal = 16) => ({ id: 'f' + dayOff, start: T0 + dayOff * 24 * H, end: T0 + dayOff * 24 * H + h * H, goalH: goal })
-    const list = [f(0, 16), f(1, 17), f(2, 12)]   // ends 2, 3 Dec (met) and 3 Dec (missed)
-    expect(fastStreak(list, T0 + 2 * 24 * H + 14 * H)).toBe(2)
-    expect(fastStreak([f(0, 16)], T0 + 3 * 24 * H)).toBe(0)
+  it('a fast ended on another device stays ended after sync, whichever side merges', () => {
+    const open = { id: 'x', start: T0, end: null, goalH: 16 }, ended = { ...open, end: T0 + 16 * H }
+    expect(mergeFasts([open], [ended])[0].end).toBe(T0 + 16 * H)
+    expect(mergeFasts([ended], [open])[0].end).toBe(T0 + 16 * H)
+  })
+  it('edits and deletes a fast, refusing times that make no sense', () => {
+    const S = { fasts: [{ id: 'a', start: T0, end: T0 + 16 * H, goalH: 16 }] }
+    expect(editFast(S, 'a', T0 - H, T0 + 15 * H)).toBe(true)
+    expect(S.fasts[0]).toMatchObject({ start: T0 - H, end: T0 + 15 * H })
+    expect(editFast(S, 'a', T0 + 20 * H, T0 + 15 * H)).toBe(false)   // end before start
+    expect(editFast(S, 'a', Date.now() + H, null)).toBe(false)        // future start
+    removeFast(S, 'a'); expect(S.fasts).toEqual([])
   })
   it('cleaner drops bad records and keeps one open fast', () => {
     const out = cleanFasts([{ id: 'a', start: 1, end: null, goalH: 16 }, { id: 'b', start: 2, end: null, goalH: 16 }, { id: 'c', start: 5, end: 3, goalH: 16 }, { id: 'd', start: 1, end: 2, goalH: 99 }, 'x'])
@@ -155,5 +175,19 @@ describe('storage and sync', () => {
     expect(m.nutrition.favs.map(f => f.name).sort()).toEqual(['a', 'b'])
     expect(m.nutrition.done).toEqual(['2026-12-01', '2026-12-02'])
     expect(m.fasts.map(f => f.id)).toEqual(['x', 'y'])
+  })
+  it('keeps an explicit postpartum choice from either device', () => {
+    expect(mergeState({ selfcheckPrefs: { postpartum: null } }, { selfcheckPrefs: { postpartum: false } }).selfcheckPrefs.postpartum).toBe(false)
+    expect(mergeState({ selfcheckPrefs: { postpartum: true } }, { selfcheckPrefs: { postpartum: false } }).selfcheckPrefs.postpartum).toBe(true)
+  })
+  it('keeps a hidden note to the newest report date and survives malformed remote lists', () => {
+    const m = mergeState({ nutrition: { hideNotes: { 'lipids.ldl': '2026-01-01' } } }, { nutrition: { hideNotes: { 'lipids.ldl': '2026-06-01' }, favs: [null, 'x'], done: 'abc' } })
+    expect(m.nutrition.hideNotes['lipids.ldl']).toBe('2026-06-01')
+    expect(m.nutrition.favs).toEqual([])
+    expect(m.nutrition.done).toEqual([])
+  })
+  it('drops favourites with non-numeric nutrients from a backup', () => {
+    const s = normalizeState({ nutrition: { favs: [food('a'), { ...food('b'), per100: { kcal: 'x', p: 1, c: 1, f: 1 } }] } })
+    expect(s.nutrition.favs.map(f => f.name)).toEqual(['a'])
   })
 })

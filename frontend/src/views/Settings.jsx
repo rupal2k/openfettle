@@ -142,7 +142,7 @@ export default function Settings() {
       <Row icon="checkCircle" iconTint="var(--indigo)" title={t('End-of-day check-in')} subtitle={t('A few minutes to close your workday')} accessory="chevron" onClick={checkinSettingsSheet} />
       <Row icon="clipboard" iconTint="var(--indigo)" title={t('Self-checks')} subtitle={healthShown(S.selfcheckPrefs) ? t('Wellbeing, mood, anxiety, ADHD, alcohol and diabetes risk questionnaires') : t('Wellbeing, loneliness and personality questionnaires')} accessory="chevron" onClick={selfChecksSheet} />
       <Row icon="heart" iconTint="var(--indigo)" title={t('Postpartum support')} subtitle={t('A mood check and calming tools for after having a baby, in Self-checks')}>
-        <Switch aria-label={t('Postpartum support')} checked={postpartumOn(S.selfcheckPrefs, S.nutrition?.profile?.sex)}
+        <Switch aria-label={t('Postpartum support')} checked={postpartumOn(S.selfcheckPrefs)}
           onChange={v => update(s => { s.selfcheckPrefs = { ...s.selfcheckPrefs, postpartum: v } })} />
       </Row>
       <Row icon="person" iconTint="var(--indigo)" title={t('Your profile')} subtitle={t('Sex, birth year and height, for calorie targets and blood test scores')} accessory="chevron" onClick={nutritionProfileSheet} />

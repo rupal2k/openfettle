@@ -3,7 +3,7 @@ import { api } from '../lib/api.js'
 import { localTZ } from '../lib/format.js'
 import { registerCustom } from '../lib/exercises.js'
 import { DEMO, DEMO_SEEDED } from '../lib/demo.js'
-import { MOBILE, nativeLoad, nativeSave, syncReminder, syncCheckinReminder, clearCaptures } from '../lib/mobile.js'
+import { MOBILE, nativeLoad, nativeSave, syncReminder, syncCheckinReminder, syncFastReminder, clearCaptures } from '../lib/mobile.js'
 import { mergeState } from '../lib/sync.js'
 import { clearDrafts } from '../lib/drafts.js'
 import { cleanReports } from '../lib/labs/reports.js'
@@ -13,7 +13,7 @@ import { cleanWindDown } from '../lib/noise.js'
 import { cleanCheckins, cleanCheckinPrefs, PREFS_DEF } from '../lib/checkin.js'
 import { cleanSelfchecks, cleanSelfcheckPrefs } from '../lib/selfcheck.js'
 import { MAX_FAVS } from '../lib/nutrition.js'
-import { NOTE_RULES } from '../lib/mealnotes.js'
+import { isRule } from '../lib/mealnotes.js'
 import { cleanFasts } from '../lib/fasting.js'
 import { cleanThoughts, cleanDeleted } from '../lib/thoughts.js'
 
@@ -61,9 +61,12 @@ export function normalizeState(raw) {
     days: plain(s.nutrition?.days) ? s.nutrition.days : {},
     foods: (Array.isArray(s.nutrition?.foods) ? s.nutrition.foods : []).filter(plain),
     // 1.13: favourite foods, days marked complete, meal notes hidden until a newer report (lib/mealnotes.js)
-    favs: (Array.isArray(s.nutrition?.favs) ? s.nutrition.favs : []).filter(f => plain(f) && plain(f.per100) && typeof f.name === 'string').slice(0, MAX_FAVS),
+    favs: (Array.isArray(s.nutrition?.favs) ? s.nutrition.favs : [])
+      .filter(f => plain(f) && plain(f.per100) && typeof f.name === 'string' && f.name.trim() && ['kcal', 'p', 'c', 'f'].every(k => Number.isFinite(f.per100[k]) && f.per100[k] >= 0))
+      .map(f => ({ ...f, name: f.name.slice(0, 120), ...(typeof f.brand === 'string' ? { brand: f.brand.slice(0, 80) } : {}), per100: Object.fromEntries(Object.entries(f.per100).filter(([, v]) => Number.isFinite(v) && v >= 0)) }))
+      .slice(0, MAX_FAVS),
     done: [...new Set((Array.isArray(s.nutrition?.done) ? s.nutrition.done : []).filter(d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)))].sort().slice(-1000),
-    hideNotes: Object.fromEntries(Object.entries(plain(s.nutrition?.hideNotes) ? s.nutrition.hideNotes : {}).filter(([k, d]) => NOTE_RULES[k] && typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)))
+    hideNotes: Object.fromEntries(Object.entries(plain(s.nutrition?.hideNotes) ? s.nutrition.hideNotes : {}).filter(([k, d]) => isRule(k) && typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)))
   }
   s.fasts = cleanFasts(s.fasts)
   // A backup is untrusted input like a plan file (security audit 1.6.2): only shapes the
@@ -144,6 +147,7 @@ export const useStore = create((set, get) => {
   const reminderInputs = S => JSON.stringify([S.reminder, S.week, (S.routines || []).map(r => [r.id, r.name])])
   // the check-in reminder depends on its prefs and on whether today is already done
   let checkinKey = null
+  let fastKey = null
   const checkinInputs = S => JSON.stringify([S.checkinPrefs, (S.checkins || []).at(-1)?.d, S.lang])
   const nativePersist = () => {
     clearTimeout(saveTm)
@@ -155,6 +159,9 @@ export const useStore = create((set, get) => {
       if (k !== reminderKey) { reminderKey = k; syncReminder(S) }
       const c = checkinInputs(S)
       if (c !== checkinKey) { checkinKey = c; syncCheckinReminder(S) }
+      // the fasting goal alert follows the open fast, however it got here (this device, sync or a restore)
+      const of = (S.fasts || []).find(x => x.end == null), fk = of ? of.id + of.start + '/' + of.goalH : ''
+      if (fk !== fastKey) { fastKey = fk; syncFastReminder(S) }
     }, 800)
   }
 
@@ -335,6 +342,7 @@ export const useStore = create((set, get) => {
         get().setGuest(true)
         syncReminder(get().S)
         syncCheckinReminder(get().S)
+        syncFastReminder(get().S)
         clearCaptures()   // camera photos left by a cancelled or killed capture
         set({ ready: true })
         return

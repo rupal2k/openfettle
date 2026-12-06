@@ -4,11 +4,14 @@
 // so they are not passed through t().
 import { useState } from 'react'
 import { useUI } from './store/useUI.js'
+import { useStore } from './store/useStore.js'
 import { t, getLang } from './lib/i18n.js'
 import { Button, Section, Row } from './components/ui.jsx'
 
 const ui = () => useUI.getState()
 const PSI_TEL = '18009444773'
+// US: HRSA's National Maternal Mental Health Hotline, free, 24 hours, call or text (checked on hrsa.gov, 2026-12-06)
+const NMMHH_TEL = '18338526262'
 
 export const AFFIRMATIONS = [
   'You are learning, and so is your baby. It is fine not to know everything yet.',
@@ -67,7 +70,7 @@ function Affirmations() {
   return <>
     <h3>{t('Affirmations')}</h3>
     <EnglishNote />
-    <div className="card" aria-live="polite" style={{ fontSize: 20, lineHeight: 1.4, padding: 20, margin: '8px 0 12px' }}>{AFFIRMATIONS[i]}</div>
+    <div className="card" aria-live="polite" aria-atomic="true" style={{ fontSize: 20, lineHeight: 1.4, padding: 20, margin: '8px 0 12px' }}>{AFFIRMATIONS[i]}</div>
     <Button variant="tinted" onClick={() => setI((i + 1) % AFFIRMATIONS.length)}>{t('Next')}</Button>
   </>
 }
@@ -77,7 +80,7 @@ function Grounding({ close }) {
   return <>
     <h3>{t('5-4-3-2-1 grounding')}</h3>
     <EnglishNote />
-    <div className="card" aria-live="polite" style={{ padding: 20, margin: '8px 0 12px', textAlign: 'center' }}>
+    <div className="card" aria-live="polite" aria-atomic="true" style={{ padding: 20, margin: '8px 0 12px', textAlign: 'center' }}>
       {n && <div style={{ fontSize: 44, fontWeight: 700, color: 'var(--teal)' }}>{n}</div>}
       <div style={{ fontSize: 18, lineHeight: 1.4 }}>{text}</div>
     </div>
@@ -94,22 +97,40 @@ function Scene({ id }) {
   </>
 }
 
-// US and Canada: Postpartum Support International's HelpLine (checked on postpartum.net, 2026-12-06).
+// US and Canada: HRSA's 24-hour hotline (US) and Postpartum Support International's HelpLine, which answers
+// messages in business hours (both checked on hrsa.gov and postpartum.net, 2026-12-06).
 // Other regions: their usual Talk to someone lines, which the hub and the result already show.
 export function PostpartumLines({ region }) {
   if (region !== 'na') return null
-  return <Section title={t('Support after having a baby')} footer={t('Not a crisis line. In a crisis, call or text 988.')}>
-    <Row icon="phone" iconTint="var(--indigo)" title={t('Postpartum Support International HelpLine')} subtitle={t('Call or text 1-800-944-4773 · English and Spanish')} accessory="chevron" onClick={() => { window.location.href = 'tel:' + PSI_TEL }} />
+  const call = n => () => { window.location.href = 'tel:' + n }
+  return <Section title={t('Support after having a baby')} footer={t('Neither is an emergency line. In a crisis, call or text 988.')}>
+    <Row icon="phone" iconTint="var(--indigo)" title={t('National Maternal Mental Health Hotline')} subtitle={t('Tap to call · or text 1-833-852-6262 · free, 24 hours, in the US')} onClick={call(NMMHH_TEL)} />
+    <Row icon="phone" iconTint="var(--indigo)" title={t('Postpartum Support International HelpLine')} subtitle={t('Tap to call 1-800-944-4773 (English or Spanish) · text in English, or in Spanish to 971-203-7773 · replies in business hours')} onClick={call(PSI_TEL)} />
   </Section>
+}
+
+// A female profile that hasn't said yes or no yet: one invitation instead of a screener nobody asked for
+export function PostpartumInvite() {
+  const set = v => useStore.getState().update(s => { s.selfcheckPrefs = { ...s.selfcheckPrefs, postpartum: v } })
+  return <section className="sect">
+    <h2 className="sect-t">{t('Postpartum support')}</h2>
+    <div className="card small">
+      <div style={{ marginBottom: 8 }}>{t('Had a baby in the last year? Turn on a mood check and calming tools for after having a baby.')}</div>
+      <div className="row" style={{ gap: 8 }}>
+        <Button size="sm" variant="tinted" onClick={() => set(true)}>{t('Turn on')}</Button>
+        <Button size="sm" variant="ghost" onClick={() => set(false)}>{t('Not for me')}</Button>
+      </div>
+    </div>
+  </section>
 }
 
 export function PostpartumTools({ region }) {
   const open = C => () => ui().openSheet(close => <C close={close} />)
   return <>
-    <Section title={t('Postpartum support')} footer={t('Shown because your profile says female, or you turned it on. You can turn it off in Settings.')}>
+    <Section title={t('Postpartum support')} footer={t('You turned this on. You can turn it off in Settings.')}>
       <Row icon="heart" iconTint="var(--pink, var(--teal))" title={t('Affirmations')} subtitle={t('A kind thought for today')} accessory="chevron" onClick={open(Affirmations)} />
       <Row icon="sparkles" iconTint="var(--teal)" title={t('5-4-3-2-1 grounding')} subtitle={t('Come back to the present with your senses · 2 min')} accessory="chevron" onClick={open(Grounding)} />
-      {Object.entries(SCENES).map(([id, [title]]) => <Row key={id} icon="sun" iconTint="var(--teal)" title={t('Guided visualization: {0}', title)} subtitle={t('Read slowly, at your own pace · 3 min')} accessory="chevron" onClick={open(() => <Scene id={id} />)} />)}
+      {Object.entries(SCENES).map(([id, [title]]) => <Row key={id} icon="sun" iconTint="var(--teal)" title={title} subtitle={t('Guided visualization · read slowly, at your own pace · 3 min')} accessory="chevron" onClick={open(() => <Scene id={id} />)} />)}
     </Section>
     <PostpartumLines region={region} />
   </>

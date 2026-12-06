@@ -288,9 +288,11 @@ export function regionOf(prefs, tz = phoneTz(), langs = phoneLangs()) {
 // America and Europe, where health questions in a wellness app read as intrusive, they wait behind "Show".
 export const HEALTH_DEFAULT = { in: true, intl: true, na: false, eu: false }
 export const healthShown = (prefs, region = regionOf(prefs)) => typeof prefs?.showHealth === 'boolean' ? prefs.showHealth : HEALTH_DEFAULT[region]
-// Postpartum support (docs/specs/2026-12-06-postpartum-support.md): on by default when the nutrition profile
-// says female; prefs.postpartum true/false is the user's own choice and wins.
-export const postpartumOn = (prefs, sex) => typeof prefs?.postpartum === 'boolean' ? prefs.postpartum : sex === 'female'
+// Postpartum support (docs/specs/2026-12-06-postpartum-support.md): opt-in. Asking "recently had a baby" of
+// everyone with a female profile hurt after a loss (clinical review 2026-12-06), so a female profile only gets
+// an invitation (ppAsk) until the user says yes or no.
+export const postpartumOn = prefs => prefs?.postpartum === true
+export const ppAsk = (prefs, sex) => sex === 'female' && typeof prefs?.postpartum !== 'boolean'
 // pp: postpartumOn(...) for this user; the EPDS shows only then (and, like the other screeners, when health shows)
 export function visibleChecks(prefs, region = regionOf(prefs), pp = false) {
   const health = healthShown(prefs, region)

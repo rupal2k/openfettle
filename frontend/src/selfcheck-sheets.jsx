@@ -7,8 +7,8 @@ import { t, getLang } from './lib/i18n.js'
 import { fmtDate, todayISO } from './lib/format.js'
 import { privacyScreen } from './lib/mobile.js'
 import { latestByMarker } from './lib/labs/reports.js'
-import { INSTRUMENTS, INST_IDS, AUDIT_CUT, onsBand, TRAITS, traitScores, band, shown, skipped, selfHarm, HARM_ITEM, postpartumOn, missing, waistIndex, ageIndex, ageFromYear, regionOf, healthShown, visibleChecks, lastOf, dueOn, dueChecks } from './lib/selfcheck.js'
-import { PostpartumTools, PostpartumLines } from './postpartum-sheets.jsx'
+import { INSTRUMENTS, INST_IDS, AUDIT_CUT, onsBand, TRAITS, traitScores, band, shown, skipped, selfHarm, HARM_ITEM, postpartumOn, ppAsk, missing, waistIndex, ageIndex, ageFromYear, regionOf, healthShown, visibleChecks, lastOf, dueOn, dueChecks } from './lib/selfcheck.js'
+import { PostpartumTools, PostpartumLines, PostpartumInvite } from './postpartum-sheets.jsx'
 import { ADULT_AGE } from './lib/nutrition.js'
 import { ThoughtTools } from './thought-sheets.jsx'
 import { onClearDrafts } from './lib/drafts.js'
@@ -23,7 +23,7 @@ import Icon from './components/Icon.jsx'
 
 const S = () => useStore.getState().S
 // postpartum support on for this user (the EPDS and the Postpartum support section show)
-const ppOf = st => postpartumOn(st.selfcheckPrefs, st.nutrition?.profile?.sex)
+const ppOf = st => postpartumOn(st.selfcheckPrefs)
 const update = (...a) => useStore.getState().update(...a)
 const ui = () => useUI.getState()
 const toast = m => ui().toast(m)
@@ -63,9 +63,9 @@ const EMERGENCY = { in: '112', eu: '112', na: '911' }
 function Support({ region, footer }) {
   return <Section title={t('Talk to someone')} footer={footer || (EMERGENCY[region] ? t('In an emergency, call {0}.', EMERGENCY[region]) : t('In an emergency, call your local emergency number.'))}>
     {region === 'in'
-      ? <Row icon="phone" iconTint="var(--indigo)" title={t('Tele-MANAS 14416')} subtitle={t('Free mental health helpline from the Government of India, 24 hours, in many Indian languages')} accessory="chevron" onClick={() => { window.location.href = 'tel:14416' }} />
+      ? <Row icon="phone" iconTint="var(--indigo)" title={t('Tele-MANAS 14416')} subtitle={t('Free mental health helpline from the Government of India, 24 hours, in many Indian languages')} onClick={() => { window.location.href = 'tel:14416' }} />
       : region === 'na'
-      ? <Row icon="phone" iconTint="var(--indigo)" title={t('988 Suicide and Crisis Lifeline')} subtitle={t('Call or text 988 · free, 24 hours, in the US and Canada')} accessory="chevron" onClick={() => { window.location.href = 'tel:988' }} />
+      ? <Row icon="phone" iconTint="var(--indigo)" title={t('988 Suicide and Crisis Lifeline')} subtitle={t('Call or text 988 · free, 24 hours, in the US and Canada')} onClick={() => { window.location.href = 'tel:988' }} />
       : <Row icon="globe" iconTint="var(--indigo)" title={t('Find a helpline')} subtitle={t('Free helplines in over 130 countries (findahelpline.com)')} accessory="chevron" onClick={() => openUrl(LINKS.helpline)} />}
   </Section>
 }
@@ -81,10 +81,10 @@ function LonelyCard() {
 
 // PHQ-9 item 9 above "Not at all": shown under the question as soon as it is answered, and first on the result
 // announce: read out by screen readers as it appears (not when an old result is reopened)
-function SafetyCard({ region, announce }) {
+function SafetyCard({ region, announce, inst }) {
   return <div role={announce ? 'alert' : undefined} style={{ marginTop: 10 }}>
     <div className="card" style={{ borderLeft: '3px solid var(--orange)', marginBottom: 8 }}>
-      <div style={{ fontWeight: 600, marginBottom: 4 }}>{t('You said you have had thoughts of being better off dead or of hurting yourself.')}</div>
+      <div style={{ fontWeight: 600, marginBottom: 4 }}>{inst === 'epds' ? t('You said the thought of harming yourself has occurred to you.') : t('You said you have had thoughts of being better off dead or of hurting yourself.')}</div>
       <div className="small">{t('Thank you for answering honestly. You don’t have to handle these thoughts alone. Please talk to someone today: a helpline, a doctor, or someone you trust.')}</div>
     </div>
     <Support region={region} footer={EMERGENCY[region]
@@ -242,7 +242,7 @@ function SelfChecks() {
       <Row icon="globe" iconTint="var(--teal)" title={t('WHOeyes (vision)')} subtitle={t('Free WHO app · near and distance vision')} accessory="chevron" onClick={() => openUrl(LINKS.whoeyes)} />
     </Section>}
     <ThoughtTools />
-    {pp && <PostpartumTools region={region} />}
+    {pp ? <PostpartumTools region={region} /> : ppAsk(prefs, st.nutrition?.profile?.sex) && <PostpartumInvite />}
     <Support region={region} />
     <Tips hub only="gentle" />
     <Section title={t('Where you live')} footer={t('Sets which checks show, the helplines and drink sizes. Found from your phone’s time zone until you choose.')}>
@@ -329,12 +329,12 @@ function TakeForm({ inst, restart }) {
           </div>
           {waist != null && !cmOk && <div className="small" style={{ color: 'var(--red)', marginTop: 6 }}>{t('Enter a waist between 40 and 200 cm (16 and 79 in)')}</div>}
         </>
-        : <div className={it.scale ? 'chips scale11' : 'chips'} role="group" aria-labelledby={'sc-q' + i} aria-describedby={it.pre ? 'sc-pre' + I.items.findIndex(x => x.pre === it.pre) : undefined} style={it.scale ? undefined : { flexWrap: 'wrap', overflowX: 'visible' }}>
-          {it.opts.map((o, j) => <button key={j} type="button" className={'chip nocap' + (a[i] === j ? ' on' : '')} aria-pressed={a[i] === j}
-            style={it.scale ? undefined : { flex: '0 1 auto', maxWidth: '100%', whiteSpace: 'normal', textAlign: 'left' }}
+        : <div className={it.scale ? 'chips scale11' : 'chips'} role="radiogroup" aria-labelledby={'sc-q' + i} aria-describedby={it.pre ? 'sc-pre' + I.items.findIndex(x => x.pre === it.pre) : undefined} style={it.scale ? undefined : { flexWrap: 'wrap', overflowX: 'visible' }}>
+          {it.opts.map((o, j) => <button key={j} type="button" className={'chip nocap' + (a[i] === j ? ' on' : '')} role="radio" aria-checked={a[i] === j}
+            style={it.scale ? undefined : { flex: '1 1 100%', maxWidth: '100%', minHeight: 44, whiteSpace: 'normal', textAlign: 'left' }}
             onClick={() => pick(i, a[i] === j ? null : j)}>{label(o.label)}</button>)}
         </div>}
-      {i === HARM_ITEM[inst] && selfHarm(inst, a) && <SafetyCard region={region} announce />}
+      {i === HARM_ITEM[inst] && selfHarm(inst, a) && <SafetyCard region={region} inst={inst} announce />}
     </div>)}
     <div style={{ height: 16 }} />
     <Button variant="primary" aria-disabled={!done} style={done ? undefined : { opacity: 0.5 }} onClick={done ? save : goToMissing}>{t('See my result')}</Button>
@@ -393,7 +393,7 @@ function Result({ e, onDelete, noTitle }) {
   return <>
     {!noTitle && <h3>{nameOf(e.inst)}</h3>}
     <div className="small muted">{fmtDate(e.d, true)}</div>
-    {harm && <SafetyCard region={region} announce={!onDelete} />}
+    {harm && <SafetyCard region={region} inst={e.inst} announce={!onDelete} />}
     {e.inst !== 'ons4' && e.inst !== 'bigfive' && <div style={{ fontSize: 28, fontWeight: 600, margin: '8px 0', color: b.level === 'high' ? 'var(--orange)' : undefined }}>{scoreLine(e)}</div>}
     {I.everyDays > 0 && prev && <div className="small muted" style={{ margin: e.inst === 'ons4' ? '8px 0 6px' : '0 0 6px' }}>{e.inst === 'ons4' ? t('Life satisfaction since last time: {0} (higher is better)', diff) : I.better === 'up' ? t('Change since last time: {0} (higher is better)', diff) : t('Change since last time: {0} (lower is better)', diff)}</div>}
     {since?.n > 0 && <div className="small muted" style={{ marginBottom: 6 }}>{t('Since your last check · Sessions: {0} · Active minutes: {1}', since.n, since.minutes)}</div>}
@@ -402,7 +402,7 @@ function Result({ e, onDelete, noTitle }) {
       className={(i === 3 ? e.a[i] >= 6 : e.a[i] <= 4) ? 'sc-high' : ''} />)}</Section>}
     <div style={{ marginBottom: 10 }}>{resultText(e)}</div>
     {a1c && <div className="card small" style={{ marginBottom: 10 }}>{t('Your latest HbA1c in Labs: {0}% ({1}). A measured value tells you more than a risk score.', a1c.m.v, fmtDate(a1c.report.d))}</div>}
-    {b.level === 'high' && I.mental && !harm && <Support region={region} />}
+    {(b.level === 'high' || (e.inst === 'epds' && b.level === 'mid')) && I.mental && !harm && <Support region={region} />}
     {e.inst === 'lonely' && shown(e) === 9 && <LonelyCard />}
     {e.inst === 'epds' && <PostpartumLines region={region} />}
     {isLatest && !I.noTips && <Tips fresh={noTitle} inst={e.inst} />}

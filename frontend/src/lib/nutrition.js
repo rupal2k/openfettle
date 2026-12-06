@@ -46,7 +46,19 @@ export function bodyKg(S) {
 }
 
 // The breastfeeding band when it applies: set, and the profile isn't male (the option is hidden for male)
-export const bfOf = p => (p && p.sex !== 'male' && LACT_KCAL[p.bf] ? p.bf : null)
+// p.bf is the baby's birth month ('YYYY-MM'); older builds stored the band itself ('0-6' / '7-12').
+// Past 12 months there is no IOM addition, so it stops by itself.
+export function bfOf(p, now = new Date()) {
+  if (!p || p.sex === 'male' || !p.bf) return null
+  if (Object.hasOwn(LACT_KCAL, p.bf)) return p.bf
+  const m = /^(\d{4})-(\d{2})$/.exec(p.bf)
+  if (!m) return null
+  const months = (now.getFullYear() - +m[1]) * 12 + now.getMonth() + 1 - +m[2]
+  return months < 0 ? null : months < 6 ? '0-6' : months < 12 ? '7-12' : null
+}
+// Breastfeeding: the IOM addition already counts on some weight loss from body fat, so a full -500 goal
+// would count it twice. A smaller deficit and a higher floor (clinical review, 2026-12-06).
+export const BF_MAX_DEFICIT = -250, BF_FLOOR = 1800
 
 // Daily targets, or null when there isn't enough to give an honest number.
 export function targets(S, now = new Date()) {
@@ -58,11 +70,13 @@ export function targets(S, now = new Date()) {
   else {
     if (!w || !p.heightCm || !p.birthYear) return null
     if (ageFrom(p.birthYear, now) < ADULT_AGE) return null   // the IOM adult equations do not apply
-    kcal = tdee({ sex: p.sex, age: ageFrom(p.birthYear, now), heightCm: p.heightCm, weightKg: w, pal: p.pal }) + (GOAL_ADJ[p.goal] ?? 0)
-    kcal = Math.max(kcal, KCAL_FLOOR[p.sex] ?? KCAL_FLOOR.other) + (bfOf(p) ? LACT_KCAL[p.bf] : 0)
+    const bf = bfOf(p, now), adj = GOAL_ADJ[p.goal] ?? 0
+    kcal = tdee({ sex: p.sex, age: ageFrom(p.birthYear, now), heightCm: p.heightCm, weightKg: w, pal: p.pal })
+    kcal = bf ? Math.max(kcal + Math.max(adj, BF_MAX_DEFICIT) + LACT_KCAL[bf], BF_FLOOR)
+      : Math.max(kcal + adj, KCAL_FLOOR[p.sex] ?? KCAL_FLOOR.other)
   }
   kcal = Math.round(kcal)
-  const protein = w ? Math.round(w * PROTEIN_PER_KG) : Math.round(kcal * 0.25 / 4) + (bfOf(p) ? LACT_PROTEIN : 0)
+  const protein = w ? Math.round(w * PROTEIN_PER_KG) : Math.round(kcal * 0.25 / 4) + (bfOf(p, now) ? LACT_PROTEIN : 0)
   const fat = Math.round(kcal * FAT_SHARE / 9)
   const carbs = Math.max(0, Math.round((kcal - protein * 4 - fat * 9) / 4))
   return { kcal, protein, carbs, fat }

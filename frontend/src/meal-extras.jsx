@@ -4,11 +4,11 @@ import { useEffect, useState } from 'react'
 import { useStore } from './store/useStore.js'
 import { useUI } from './store/useUI.js'
 import { t } from './lib/i18n.js'
-import { fmtNum, fmtDate } from './lib/format.js'
-import { moreTotals, guides, copySources, copyMeal, removeEntry, isDone, toggleDone, adaptiveTdee, adaptiveTarget, ADAPT, bfOf } from './lib/nutrition.js'
+import { fmtNum, fmtDate, todayISO, isoOf } from './lib/format.js'
+import { moreTotals, guides, copySources, copyMeal, removeEntry, isDone, toggleDone, adaptiveTdee, adaptiveTarget, ADAPT, bfOf, ageFrom, ADULT_AGE } from './lib/nutrition.js'
 import { mealNotes, hideNote } from './lib/mealnotes.js'
-import { PRESETS, openFast, startFast, endFast, hoursOf, metGoal, fastStreak } from './lib/fasting.js'
-import { syncFastReminder } from './lib/mobile.js'
+import { PRESETS, openFast, startFast, endFast, hoursOf, metGoal, editFast, removeFast } from './lib/fasting.js'
+import { syncFastReminder, privacyScreen } from './lib/mobile.js'
 import { MARKERS } from './lib/labs/catalog.js'
 import { fromCanonical } from './lib/labs/units.js'
 import { MEAL_LABEL } from './nutrition-sheets.jsx'
@@ -44,28 +44,44 @@ export function MoreNutrients({ entries, kcalGoal, hl = [] }) {
 
 /* ------------------------------------------- notes from blood results (C1) -- */
 const NOTE_TEXT = {
-  carbs: (v, d) => t('Your HbA1c on {0} was {1}%. Ask your doctor what amount of carbs suits you.', d, v),
-  fat: (v, d, name, unit) => t('Your {0} on {1} was {2} {3}. Fibre and saturated fat are highlighted under More nutrients.', name, d, v, unit),
-  protein: (v, d) => t('Your eGFR on {0} was {1}. Check with your doctor before eating this much protein.', d, v)
+  carbs: (v, d, n) => n.high ? t('Your HbA1c on {0} was {1}%, in the diabetes range. Please see your doctor about it, and ask what amount of carbs suits you.', d, v)
+    : t('Your HbA1c on {0} was {1}%, in the prediabetes range. Ask your doctor what amount of carbs suits you.', d, v),
+  fat: (v, d, n, name, unit) => t('Your {0} on {1} was {2} {3}. Fibre and saturated fat are highlighted under More nutrients.', name, d, v, unit),
+  protein: (v, d) => t('Your eGFR (kidney function) on {0} was {1}, lower than usual. Ask your doctor how much protein suits you.', d, v)
 }
 export function useMealNotes() {
   const st = useStore(s => s.S)
-  return mealNotes(st.labs?.reports, new Date().toISOString().slice(0, 10), st.nutrition.hideNotes)
+  return mealNotes(st.labs?.reports, todayISO(), st.nutrition.hideNotes)
+}
+// Lab values are health data: folded away by default, and kept out of screenshots while open (like Labs)
+function NoteList({ notes }) {
+  const sys = useStore(s => s.S.labs?.units) || 'si'
+  useEffect(() => { privacyScreen(true); return () => privacyScreen(false) }, [])
+  const history = key => import('./views/Labs.jsx').then(m => ui().openSheet(close => <m.MarkerSheet markerKey={key} close={close} />))
+  return notes.map(n => {
+    const M = MARKERS[n.key], disp = n.key === 'diabetes.hba1c' || n.key === 'biochemistry.egfr' ? { v: n.v, unit: M.unit } : fromCanonical(n.key, n.v, sys)
+    const v = fmtNum(Math.round((disp.v ?? n.v) * 10) / 10), unit = disp.unit || M.unit, name = t(M.name)
+    return <div key={n.key} className="card small" style={{ borderLeft: '3px solid var(--orange)', margin: '8px 0 0' }}>
+      <div>{NOTE_TEXT[n.kind](v, fmtDate(n.d), n, name, unit)}</div>
+      <div className="dim" style={{ marginTop: 4 }}>{t('Source: {0}', n.src)}</div>
+      <div className="row" style={{ gap: 4, flexWrap: 'wrap' }}>
+        <Button size="sm" variant="ghost" onClick={() => history(n.key)} aria-label={t('See {0} results', name)}>{t('See results')}</Button>
+        <Button size="sm" variant="ghost" className="dim" onClick={() => update(s => hideNote(s, n.key, n.d))} aria-label={t('Hide the {0} note', name)}>{t('Hide this note')}</Button>
+      </div>
+    </div>
+  })
 }
 export function MealNotes({ notes }) {
-  const sys = useStore(s => s.S.labs?.units) || 'si'
+  const [open, setOpen] = useState(false)
   if (!notes.length) return null
-  return <div style={{ marginTop: 10 }}>
-    {notes.map(n => {
-      const M = MARKERS[n.key], disp = n.key === 'diabetes.hba1c' || n.key === 'biochemistry.egfr' ? { v: n.v, unit: M.unit } : fromCanonical(n.key, n.v, sys)
-      const v = fmtNum(Math.round((disp.v ?? n.v) * 10) / 10), unit = disp.unit || M.unit
-      return <div key={n.key} className="card small" style={{ borderLeft: '3px solid var(--orange)', marginBottom: 8 }}>
-        <div>{NOTE_TEXT[n.kind](v, fmtDate(n.d), t(M.name), unit)}</div>
-        <div className="dim" style={{ marginTop: 4 }}>{t('Source: {0}', n.src)}</div>
-        <Button size="sm" variant="ghost" className="dim" onClick={() => update(s => hideNote(s, n.key, n.d))}>{t('Hide this note')}</Button>
-      </div>
-    })}
-  </div>
+  return <section role="region" aria-label={t('Notes from your blood results')} style={{ marginTop: 10 }}>
+    <button type="button" className="lrow tap card" style={{ borderLeft: '3px solid var(--orange)', width: '100%' }} aria-expanded={open} onClick={() => setOpen(v => !v)}>
+      <span className="lrow-i"><Icon name="info" /></span>
+      <span className="lrow-m"><span className="lrow-t">{t('Notes from your blood results ({0})', notes.length)}</span></span>
+      <Icon name={open ? 'chevronUp' : 'chevronDown'} />
+    </button>
+    {open && <NoteList notes={notes} />}
+  </section>
 }
 
 /* ------------------------------------------------- copy a meal (B3) -- */
@@ -117,30 +133,45 @@ export function AdaptiveCard({ today }) {
 /* ------------------------------------------------ fasting timer (C4) -- */
 const hm = h => { const m = Math.max(0, Math.floor(h * 60)); return t('{0} h {1} min', Math.floor(m / 60), m % 60) }
 const clock = ms => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+// datetime-local works in local time: 'YYYY-MM-DDTHH:MM' both ways
+const toLocal = ms => { const d = new Date(ms); return isoOf(d) + 'T' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') }
+const fromLocal = s => (s ? new Date(s).getTime() : null)
+function FastEdit({ fast, close }) {
+  const [start, setStart] = useState(toLocal(fast.start)), [end, setEnd] = useState(fast.end ? toLocal(fast.end) : '')
+  const [bad, setBad] = useState(false)
+  const save = () => {
+    let ok = false
+    update(s => { ok = editFast(s, fast.id, fromLocal(start), fast.end != null ? fromLocal(end) : null) })
+    if (!ok) return setBad(true)
+    syncFastReminder(useStore.getState().S); close()
+  }
+  return <>
+    <h3>{t('Edit fast')}</h3>
+    <label className="small muted">{t('Started')}<input className="input" type="datetime-local" value={start} max={toLocal(Date.now())} onChange={e => setStart(e.target.value)} /></label>
+    {fast.end != null && <label className="small muted" style={{ display: 'block', marginTop: 8 }}>{t('Ended')}<input className="input" type="datetime-local" value={end} max={toLocal(Date.now())} onChange={e => setEnd(e.target.value)} /></label>}
+    {bad && <div className="small" role="alert" style={{ color: 'var(--red)', marginTop: 6 }}>{t('The end must be after the start, and neither in the future.')}</div>}
+    <Button variant="primary" style={{ marginTop: 12 }} onClick={save}>{t('Save')}</Button>
+    <Button variant="ghost" style={{ marginTop: 6 }} onClick={() => { update(s => removeFast(s, fast.id)); syncFastReminder(useStore.getState().S); close() }}>{t('Delete')}</Button>
+  </>
+}
+const FAST_CAUTION = () => t('Fasting isn’t right for everyone: not during pregnancy or breastfeeding, with an eating disorder or kidney disease, or on insulin or other diabetes medicines that can cause low blood sugar. Check with your doctor.')
 export function FastingCard() {
   const S = useStore(s => s.S)
   const [goal, setGoal] = useState(() => S.fasts?.at(-1)?.goalH || 16)
   const [, tick] = useState(0)
   const f = openFast(S)
   useEffect(() => { if (!f) return; const id = setInterval(() => tick(x => x + 1), 30000); return () => clearInterval(id) }, [f])
-  // not offered under 18 or while breastfeeding with postpartum support on (spec C4)
+  // Not offered under 18, with no birth year, or while breastfeeding (spec C4, clinical review). A fast that is
+  // already running still shows, so it can be ended.
   const p = S.nutrition.profile, by = p?.birthYear
-  if (bfOf(p) || (by && new Date().getFullYear() - by < 18)) return null
-  const done = (S.fasts || []).filter(x => x.end != null).slice(-30).reverse(), streak = fastStreak(S.fasts)
-  const start = () => {
-    const first = !(S.fasts || []).length
-    const go = () => { update(s => { startFast(s, goal) }); syncFastReminder(useStore.getState().S, true) }
-    if (!first) return go()
-    ui().openSheet(close => <>
-      <h3>{t('Fasting timer')}</h3>
-      <div style={{ marginBottom: 12 }}>{t('Fasting isn’t right for everyone, including during pregnancy, with an eating disorder, or with diabetes medicines. Check with your doctor.')}</div>
-      <Button variant="primary" onClick={() => { close(); go() }}>{t('Start fast')}</Button>
-    </>)
-  }
+  if (!f && (bfOf(p) || !by || ageFrom(by) < ADULT_AGE)) return null
+  const done = (S.fasts || []).filter(x => x.end != null).slice(-30).reverse()
+  const start = () => { update(s => { startFast(s, goal) }); syncFastReminder(useStore.getState().S, true) }
   const end = () => { update(s => { endFast(s) }); syncFastReminder(useStore.getState().S) }
+  const edit = x => ui().openSheet(close => <FastEdit fast={x} close={close} />)
   const history = () => ui().openSheet(() => <>
     <h3>{t('Fasting history')}</h3>
-    <Section>{done.map(x => <Row key={x.id} title={fmtDate(new Date(x.start).toISOString().slice(0, 10), true)} subtitle={hm(hoursOf(x)) + ' · ' + t('Goal {0} h', x.goalH)} value={metGoal(x) ? '✓' : ''} />)}</Section>
+    <Section>{done.map(x => <Row key={x.id} title={fmtDate(isoOf(new Date(x.start)), true)} subtitle={hm(hoursOf(x)) + ' · ' + t('Goal {0} h', x.goalH)} value={metGoal(x) ? '✓' : ''} accessory="chevron" onClick={() => edit(x)} />)}</Section>
   </>)
   return <section className="sect">
     <h2 className="sect-t">{t('Fasting')}</h2>
@@ -148,20 +179,21 @@ export function FastingCard() {
       {f ? <>
         <div style={{ fontSize: 24, fontWeight: 600 }}>{hm(hoursOf(f))}</div>
         <div className="small muted">{t('Goal {0} h · ends at {1}', f.goalH, clock(f.start + f.goalH * 36e5))}</div>
-        <div className="mtile-bar" role="progressbar" aria-label={t('Fasting')} aria-valuenow={Math.round(Math.min(100, hoursOf(f) / f.goalH * 100))} aria-valuemin={0} aria-valuemax={100} style={{ margin: '8px 0' }}>
+        <div className="mtile-bar" role="progressbar" aria-label={t('Fasting')} aria-valuenow={Math.round(Math.min(100, hoursOf(f) / f.goalH * 100))} aria-valuemin={0} aria-valuemax={100} aria-valuetext={hm(hoursOf(f)) + ' / ' + t('{0} h', f.goalH)} style={{ margin: '8px 0' }}>
           <div style={{ width: Math.min(100, hoursOf(f) / f.goalH * 100) + '%', background: 'var(--teal)' }} />
         </div>
-        <Button variant="tinted" onClick={end}>{t('End fast')}</Button>
+        <div className="row" style={{ gap: 8 }}>
+          <Button variant="tinted" onClick={end}>{t('End fast')}</Button>
+          <Button variant="ghost" onClick={() => edit(f)}>{t('Edit')}</Button>
+        </div>
       </> : <>
         <div className="chips" role="group" aria-label={t('Fasting goal')} style={{ flexWrap: 'wrap', overflowX: 'visible', marginBottom: 8 }}>
-          {PRESETS.map(h => <button key={h} type="button" className={'chip nocap' + (goal === h ? ' on' : '')} aria-pressed={goal === h} onClick={() => setGoal(h)}>{t('{0} h', h)}</button>)}
+          {PRESETS.map(h => <button key={h} type="button" className={'chip nocap' + (goal === h ? ' on' : '')} style={{ minHeight: 44 }} aria-pressed={goal === h} onClick={() => setGoal(h)}>{t('{0} h', h)}</button>)}
         </div>
-        <Button variant="tinted" onClick={start}>{t('Start fast')}</Button>
+        <Button variant="primary" onClick={start}>{t('Start fast')}</Button>
       </>}
-      {(streak > 0 || done.length > 0) && <div className="row between small" style={{ marginTop: 8 }}>
-        <span className="muted">{streak > 0 ? t('Streak: {0} days', streak) : ''}</span>
-        {done.length > 0 && <Button size="sm" variant="ghost" onClick={history}>{t('History')}</Button>}
-      </div>}
+      <div className="small dim" style={{ marginTop: 8 }}>{FAST_CAUTION()}</div>
+      {done.length > 0 && <Button size="sm" variant="ghost" style={{ marginTop: 4 }} onClick={history}>{t('History')}</Button>}
     </div>
   </section>
 }

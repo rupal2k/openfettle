@@ -9,7 +9,7 @@ import { uid } from '../format.js'
 // A report from an old backup, a hand edit or a bad synced copy must not break the screen that
 // would let the person delete it: keep only well-formed reports and markers.
 export function cleanReports(list) {
-  const okMarker = m => m && MARKERS[m.key] && Number.isFinite(m.v)
+  const okMarker = m => m && Object.hasOwn(MARKERS, m.key) && Number.isFinite(m.v)
   return (Array.isArray(list) ? list : [])
     .filter(r => r && typeof r.id === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.d) && Array.isArray(r.markers))
     .map(({ dob, ...r }) => ({

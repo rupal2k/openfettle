@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { postpartumOn, INSTRUMENTS, CFPB_TABLE, traitScores, onsBand, detectRegion, healthShown, visibleChecks, missing, score, band, shown, selfHarm, waistIndex, ageIndex, ageFromYear, regionOf, dueOn, dueChecks, cleanEntry, cleanSelfchecks, cleanSelfcheckPrefs, mergeSelfchecks } from './selfcheck.js'
+import { postpartumOn, ppAsk, INSTRUMENTS, CFPB_TABLE, traitScores, onsBand, detectRegion, healthShown, visibleChecks, missing, score, band, shown, selfHarm, waistIndex, ageIndex, ageFromYear, regionOf, dueOn, dueChecks, cleanEntry, cleanSelfchecks, cleanSelfcheckPrefs, mergeSelfchecks } from './selfcheck.js'
 
 const e = (inst, a, extra = {}) => ({ id: inst + '-1', inst, d: '2026-11-19', at: 1, a, ...extra })
 
@@ -267,11 +267,14 @@ describe('EPDS and postpartum support (Cox, Holden & Sagovsky 1987)', () => {
     expect(selfHarm('phq9', [0, 0, 0, 0, 0, 0, 0, 0, 1])).toBe(true)
     expect(selfHarm('phq9', [0, 0, 0, 0, 0, 0, 0, 0, 0])).toBe(false)
   })
-  it('shows only with postpartum support on (female default, switch wins) and health screeners shown', () => {
-    expect(postpartumOn({}, 'female')).toBe(true)
-    expect(postpartumOn({}, 'male')).toBe(false)
-    expect(postpartumOn({ postpartum: false }, 'female')).toBe(false)
-    expect(postpartumOn({ postpartum: true }, 'other')).toBe(true)
+  it('is opt-in (a female profile is only invited) and shows only with health screeners shown', () => {
+    expect(postpartumOn({})).toBe(false)
+    expect(postpartumOn({ postpartum: false })).toBe(false)
+    expect(postpartumOn({ postpartum: true })).toBe(true)
+    expect(ppAsk({}, 'female')).toBe(true)
+    expect(ppAsk({ postpartum: false }, 'female')).toBe(false)
+    expect(ppAsk({ postpartum: true }, 'female')).toBe(false)
+    expect(ppAsk({}, 'male')).toBe(false)
     expect(visibleChecks({ region: 'in' })).not.toContain('epds')
     expect(visibleChecks({ region: 'in' }, 'in', true)).toContain('epds')
     expect(visibleChecks({ region: 'na' }, 'na', true)).not.toContain('epds')   // health screeners hidden by default there

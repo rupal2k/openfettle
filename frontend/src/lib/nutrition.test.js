@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { LACT_KCAL, bfOf, tdee, targets, ageFrom, bodyKg, entryTotals, dayTotals, addEntry, updateEntry, removeEntry, recentFoods, KCAL_FLOOR, ADULT_AGE } from './nutrition.js'
+import { LACT_KCAL, BF_FLOOR, BF_MAX_DEFICIT, bfOf, tdee, targets, ageFrom, bodyKg, entryTotals, dayTotals, addEntry, updateEntry, removeEntry, recentFoods, KCAL_FLOOR, ADULT_AGE } from './nutrition.js'
 
 const NOW = new Date('2026-06-01T12:00:00')
 const S = (over = {}) => ({
@@ -169,6 +169,18 @@ describe('breastfeeding targets (IOM 2005 lactation)', () => {
     const a = targets(F({ kcal: 2000 }, noW), NOW), b = targets(F({ kcal: 2000, bf: '0-6' }, noW), NOW)
     expect(b.kcal).toBe(2000)
     expect(b.protein).toBe(a.protein + 25)
+  })
+  it('cuts at most 250 kcal and keeps 1,800 kcal or more when losing weight while breastfeeding', () => {
+    const keep = targets(F({ bf: '0-6' }), NOW).kcal, lose = targets(F({ bf: '0-6', goal: 'lose' }), NOW).kcal
+    expect(lose).toBe(Math.max(keep + BF_MAX_DEFICIT, BF_FLOOR))
+    expect(lose).toBeGreaterThanOrEqual(BF_FLOOR)
+  })
+  it('works out the band from the baby’s birth month and stops after 12 months', () => {
+    const now = new Date('2026-12-06T12:00:00')
+    expect(bfOf({ sex: 'female', bf: '2026-12' }, now)).toBe('0-6')
+    expect(bfOf({ sex: 'female', bf: '2026-06' }, now)).toBe('7-12')
+    expect(bfOf({ sex: 'female', bf: '2025-12' }, now)).toBe(null)
+    expect(bfOf({ sex: 'female', bf: '2027-01' }, now)).toBe(null)
   })
   it('ignores the setting for a male profile or a bad value', () => {
     expect(bfOf({ sex: 'male', bf: '0-6' })).toBe(null)

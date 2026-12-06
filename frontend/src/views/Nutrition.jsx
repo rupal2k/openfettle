@@ -69,7 +69,6 @@ export default function Nutrition() {
       </div>
       {!goal && <Button size="sm" variant="tinted" icon="target" style={{ marginTop: 12 }} onClick={nutritionProfileSheet}>{t('Set your targets')}</Button>}
       <MoreNutrients entries={entries} kcalGoal={goal?.kcal} hl={hl} />
-      {isToday && goal && <AdaptiveCard today={iso} />}
     </div>
     <MealNotes notes={notes} />
 
@@ -92,6 +91,7 @@ export default function Nutrition() {
       </section>
     })}
     <DayComplete iso={iso} hasEntries={entries.length > 0} />
+    {isToday && goal && <AdaptiveCard today={iso} />}
     {isToday && <FastingCard />}
     <div className="small dim" style={{ textAlign: 'center', margin: '16px 0 90px' }}>{t('Food data © Open Food Facts contributors, ODbL')}</div>
   </div>
