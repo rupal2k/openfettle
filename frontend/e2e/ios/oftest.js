@@ -286,10 +286,10 @@
     }
     const hubRow = re => $$('button, [role=button]', sheet()).find(e => visible(e) && re.test(e.innerText || ''))
     const answerAll = async pickIdx => {
-      for (const g of $$('[role=group]', sheet())) {
+      for (const g of $$('[role=group],[role=radiogroup]', sheet())) {   // 1.13: answers are radio groups
         const chips = $$('button.chip', g); if (!chips.length || /Where you live/.test(g.getAttribute('aria-label') || '')) continue
         const want = chips[Math.min(typeof pickIdx === 'function' ? pickIdx(chips.length) : pickIdx, chips.length - 1)]
-        if (want.getAttribute('aria-pressed') !== 'true') { want.click(); await sleep(60) }
+        if (want.getAttribute('aria-pressed') !== 'true' && want.getAttribute('aria-checked') !== 'true') { want.click(); await sleep(60) }
       }
       await sleep(300)
     }
@@ -314,7 +314,7 @@
 
       check('back in the hub', await openHub())
       await tap(hubRow(/personality/i), 1200)
-      const items = $$('[role=group]', sheet()).filter(g => $$('button.chip', g).length).length
+      const items = $$('[role=group],[role=radiogroup]', sheet()).filter(g => $$('button.chip', g).length).length
       check('the personality questionnaire opens (20 items)', items === 20, items)
       await answerAll(n => Math.floor(n / 2))
       await tap(btn(/^See my result$/, sheet()), 1200)
