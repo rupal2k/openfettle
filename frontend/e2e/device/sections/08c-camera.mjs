@@ -27,6 +27,13 @@ export default {
     // Take photo: the camera app (not the gallery), back with a preview
     shell('pm', 'grant', PKG, 'android.permission.CAMERA')
     await app.tapButton('Log from photo', app.main(), { after: 800 })
+    // without the model the sheet offers only the download (vision-sheets.jsx): don't crash, hand it to a person
+    if (await sheet().getByRole('button', { name: /Take photo/ }).count() === 0) {
+      check('without the model, Log from photo offers the download', /Download the model once to start/.test(await app.sheetText()))
+      t.manual('Take photo opens the camera, preview and Retake', 'food model not installed in the debug app: run with --with model,camera, or Log from photo → Download, then Take photo')
+      t.manual('Choose photo shows a preview with Retake', 'My Meals → Log from photo → Choose photo, pick any photo')
+      return
+    }
     await app.tap(sheet().getByRole('button', { name: /Take photo/ }), { after: 300 })
     const cam = await waitFor(() => { const a = topActivity(); return /camera/i.test(a) && a }, { timeout: 10000, label: 'a camera app' }).catch(() => topActivity())
     check('Take photo opens a camera app, not the gallery', /camera/i.test(cam) && !/photopicker|documentsui/i.test(cam), cam.split('/')[0])

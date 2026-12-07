@@ -9,7 +9,7 @@ const exe = process.argv[2] || process.env.PW_CHROME
 const browser = await chromium.launch(exe ? { executablePath: exe } : {})
 const fails = []
 // the questionnaires as the app defines them, read through the dev server (the module needs Vite)
-const meta = await browser.newPage().then(async p => { await p.goto(URL); const m = await p.evaluate(() => import('/src/lib/selfcheck.js').then(m => Object.fromEntries(m.INST_IDS.map(k => [k, { name: m.INSTRUMENTS[k].name, needsSex: !!m.INSTRUMENTS[k].needsSex, items: m.INSTRUMENTS[k].items.map(it => ({ waist: !!it.waist })) }])))); await p.close(); return m })
+const meta = await browser.newPage().then(async p => { await p.goto(URL); const m = await p.evaluate(() => import('/src/lib/selfcheck.js').then(m => Object.fromEntries(m.INST_IDS.map(k => [k, { name: m.INSTRUMENTS[k].name, needsSex: !!m.INSTRUMENTS[k].needsSex, pp: !!m.INSTRUMENTS[k].pp, items: m.INSTRUMENTS[k].items.map(it => ({ waist: !!it.waist })) }])))); await p.close(); return m })
 const INST_IDS = Object.keys(meta), INSTRUMENTS = meta
 const check = (name, ok, extra = '') => { console.log((ok ? 'PASS ' : 'FAIL ') + name + (ok || !extra ? '' : '  · ' + extra)); if (!ok) fails.push(name) }
 
@@ -56,7 +56,7 @@ const rowNames = page => page.locator('.lrow .lrow-t').allInnerTexts()
   names = await rowNames(page)
   check('Show health screeners shows them', names.includes('PHQ-9') && names.includes('AUDIT-C'), names.join(' | '))
   await page.locator('.lrow', { hasText: 'CFPB Financial Well-Being Scale' }).click()
-  check('the age question is filled from the birth year (62+)', await page.locator('[aria-labelledby="sc-q5"] button[aria-pressed="true"]').innerText().catch(() => '') === '62+')
+  check('the age question is filled from the birth year (62+)', await page.locator('[aria-labelledby="sc-q5"] button[aria-checked="true"]').innerText().catch(() => '') === '62+')
   await page.close()
 }
 // India: health screeners show by default; no US money scale
@@ -223,8 +223,47 @@ const rowNames = page => page.locator('.lrow .lrow-t').allInnerTexts()
   await page.close()
 }
 
+// 1.13 postpartum support: invitation for a female profile, opt-in, EPDS in every region once on, item-10 safety card
+{
+  const female = async prefs => {
+    const page = await start()
+    await page.getByText('Welcome to OpenFettle').waitFor()
+    await page.getByRole('button', { name: 'Skip' }).click()
+    await page.evaluate(p => { const S = JSON.parse(localStorage.getItem('gym_state_v1') || '{}'); S.selfcheckPrefs = { ...S.selfcheckPrefs, ...p }; S.nutrition = { ...S.nutrition, profile: { ...(S.nutrition?.profile || {}), sex: 'female' } }; localStorage.setItem('gym_state_v1', JSON.stringify(S)) }, prefs)
+    await page.reload()
+    await page.locator('.wind-card', { hasText: 'Self-checks' }).click()
+    return page
+  }
+  let page = await female({ region: 'na' })
+  check('PP: a female profile sees the invitation', await page.getByText('Had a baby in the last year?').waitFor({ timeout: 4000 }).then(() => true, () => false))
+  await page.getByRole('button', { name: 'Not for me' }).click()
+  check('PP: Not for me says it can be turned on later', await page.getByText('You can turn it on later in Settings.').waitFor({ timeout: 3000 }).then(() => true, () => false))
+  check('PP: Not for me hides the invitation', (await page.getByText('Had a baby in the last year?').count()) === 0)
+  await page.waitForTimeout(1500)   // the store saves on a debounce
+  check('PP: and stores the choice', (await state(page)).selfcheckPrefs?.postpartum === false)
+  await page.close()
+
+  page = await female({ region: 'na', postpartum: true })
+  await page.locator('.lrow', { hasText: 'Edinburgh Postnatal Depression Scale (EPDS)' }).first().waitFor({ timeout: 4000 }).catch(() => {})
+  check('PP: on, the EPDS shows in the US even with health screeners hidden', (await page.locator('.lrow', { hasText: 'Edinburgh Postnatal Depression Scale (EPDS)' }).count()) > 0)
+  check('PP: the other screeners stay hidden there', (await page.locator('.lrow', { hasText: 'PHQ-9' }).count()) === 0)
+  check('PP: the US/Canada postpartum lines show', (await page.getByText('Support after having a baby').count()) > 0)
+  await page.locator('.lrow', { hasText: 'Edinburgh Postnatal Depression Scale (EPDS)' }).first().click()
+  const see = page.getByRole('button', { name: 'See my result' })
+  await see.waitFor()
+  for (let i = 0; i < 10; i++) {   // first option everywhere: item 10 becomes "Yes, quite often"
+    const g = page.locator(`[aria-labelledby="sc-q${i}"]`)
+    check(`PP: EPDS question ${i + 1} is a radio group`, (await g.getAttribute('role')) === 'radiogroup')
+    await g.locator('button').first().click()
+  }
+  await see.click()
+  check('PP: item 10 brings up the safety card in EPDS wording', await page.getByText('the thought of harming yourself', { exact: false }).first().waitFor({ timeout: 4000 }).then(() => true, () => false))
+  check('PP: and the 988 line', (await page.getByText('988', { exact: false }).count()) > 0)
+  await page.close()
+}
+
 for (const inst of INST_IDS) {
-  const I = INSTRUMENTS[inst], page = await fresh({ region: inst === 'cfpb' ? 'na' : 'in', showHealth: true })
+  const I = INSTRUMENTS[inst], page = await fresh({ region: inst === 'cfpb' ? 'na' : 'in', showHealth: true, ...(I.pp ? { postpartum: true } : {}) })
   await page.locator('.lrow', { hasText: I.name }).first().click()
   const see = page.getByRole('button', { name: 'See my result' })
   await see.waitFor()
@@ -233,7 +272,7 @@ for (const inst of INST_IDS) {
     const g = page.locator(`[aria-labelledby="sc-q${i}"]`)
     if (!(await g.count())) continue                       // skipped (AUDIT-C after "Never")
     if (I.items[i].waist) await g.first().fill('85')
-    else if (!(await g.locator('button[aria-pressed="true"]').count())) await g.locator('button').first().click()
+    else if (!(await g.locator('button[aria-checked="true"]').count())) await g.locator('button').first().click()
   }
   const sexGroup = page.locator('[aria-labelledby="sc-sex"]')
   if (I.needsSex) {

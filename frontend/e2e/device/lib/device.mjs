@@ -18,7 +18,10 @@ export const grepOnPhone = (cmd, needle) => adb('shell', `${cmd} | grep -F '${ne
 export const sleep = ms => new Promise(r => setTimeout(r, ms))
 export const adb = (...a) => execFileSync(ADB, a, { env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 256e6 })
 export const adbRaw = (...a) => execFileSync(ADB, a, { env, stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 256e6 })
-export const shell = (...a) => adb('shell', ...a)
+// pm/am calls always name the main profile, even where a caller left --user out
+const USER_SUBS = { pm: ['grant', 'revoke', 'clear-permission-flags', 'clear'], am: ['start', 'force-stop'] }
+const withUser = a => USER_SUBS[a[0]]?.includes(a[1]) && !a.includes('--user') ? [a[0], a[1], '--user', '0', ...a.slice(2)] : a
+export const shell = (...a) => adb('shell', ...withUser(a))
 
 export function device() {
   const lines = adb('devices').trim().split(/\r?\n/).slice(1).filter(l => /\tdevice$/.test(l))
@@ -26,7 +29,7 @@ export function device() {
   return { serial: lines[0].split('\t')[0], model: shell('getprop', 'ro.product.model').trim() }
 }
 export const installed = () => shell('pm', 'list', 'packages', '--user', USER, PKG).split(/\r?\n/).some(l => l.trim() === 'package:' + PKG)
-export const versionName = () => (shell('dumpsys', 'package', PKG).match(/versionName=(\S+)/) || [])[1]
+export const versionName = () => (grepOnPhone('dumpsys package ' + PKG, 'versionName=').match(/versionName=(\S+)/) || [])[1]
 export const uid = () => shell('cmd', 'package', 'list', 'packages', '-U', '--user', USER, PKG).match(/uid:(\d+)/)[1]
 // only the one top line is read (filtered on the phone)
 export const topActivity = () => (grepOnPhone('dumpsys activity activities', 'topResumedActivity').match(/topResumedActivity=.*\{\S+ \S+ ([^ }]+)/) || [])[1] || '?'

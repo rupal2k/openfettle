@@ -3,7 +3,7 @@ import { api } from '../lib/api.js'
 import { localTZ } from '../lib/format.js'
 import { registerCustom } from '../lib/exercises.js'
 import { DEMO, DEMO_SEEDED } from '../lib/demo.js'
-import { MOBILE, nativeLoad, nativeSave, syncReminder, syncCheckinReminder, clearCaptures } from '../lib/mobile.js'
+import { MOBILE, nativeLoad, nativeSave, syncReminder, syncCheckinReminder, syncFastReminder, clearCaptures } from '../lib/mobile.js'
 import { mergeState } from '../lib/sync.js'
 import { clearDrafts } from '../lib/drafts.js'
 import { cleanReports } from '../lib/labs/reports.js'
@@ -12,6 +12,9 @@ import { cleanRest } from '../lib/workout.js'
 import { cleanWindDown } from '../lib/noise.js'
 import { cleanCheckins, cleanCheckinPrefs, PREFS_DEF } from '../lib/checkin.js'
 import { cleanSelfchecks, cleanSelfcheckPrefs } from '../lib/selfcheck.js'
+import { MAX_FAVS, MAX_MARKS } from '../lib/nutrition.js'
+import { isRule } from '../lib/mealnotes.js'
+import { cleanFasts } from '../lib/fasting.js'
 import { cleanThoughts, cleanDeleted } from '../lib/thoughts.js'
 
 const KEY = 'gym_state_v1'
@@ -31,7 +34,8 @@ export const DEF = {
   // opt-in daily check for a newer release on GitHub (Settings → Data)
   updateCheck: false,
   // food diary — see lib/nutrition.js for the shapes
-  nutrition: { profile: null, days: {}, foods: [] },
+  nutrition: { profile: null, days: {}, foods: [], favs: [], done: [], hideNotes: {} },
+  fasts: [],
   // blood test reports — see lib/labs/reports.js for the shapes; units: 'si' | 'us' | null (not chosen yet)
   labs: { reports: [], units: null },
   // Wind down: the last sound mix and volume, and up to 5 saved mixes - see lib/noise.js cleanWindDown
@@ -49,14 +53,29 @@ export const DEF = {
 }
 const clone = o => JSON.parse(JSON.stringify(o))
 
+// gone/back removal times (lib/nutrition.js mark): own string keys, positive times, the newest MAX_MARKS
+const cleanMarks = v => (v && typeof v === 'object' && !Array.isArray(v)
+  ? Object.fromEntries(Object.entries(v).filter(([k, t]) => k.length <= 200 && Number.isFinite(t) && t > 0).sort((a, b) => b[1] - a[1]).slice(0, MAX_MARKS))
+  : {})
 export function normalizeState(raw) {
   const s = Object.assign(clone(DEF), raw || {})
   const plain = o => o && typeof o === 'object' && !Array.isArray(o)
   s.nutrition = {
-    profile: plain(s.nutrition?.profile) ? s.nutrition.profile : null,
+    profile: plain(s.nutrition?.profile) ? { ...s.nutrition.profile, bf: typeof s.nutrition.profile.bf === 'string' && /^(\d{4}-(0[1-9]|1[0-2])|yes)$/.test(s.nutrition.profile.bf) ? s.nutrition.profile.bf : /^(0-6|7-12)$/.test(s.nutrition.profile.bf) ? 'yes' : null } : null,
     days: plain(s.nutrition?.days) ? s.nutrition.days : {},
-    foods: (Array.isArray(s.nutrition?.foods) ? s.nutrition.foods : []).filter(plain)
+    foods: (Array.isArray(s.nutrition?.foods) ? s.nutrition.foods : []).filter(plain),
+    // 1.13: favourite foods, days marked complete, meal notes hidden until a newer report (lib/mealnotes.js)
+    favs: (Array.isArray(s.nutrition?.favs) ? s.nutrition.favs : [])
+      .filter(f => plain(f) && plain(f.per100) && typeof f.name === 'string' && f.name.trim() && ['kcal', 'p', 'c', 'f'].every(k => Number.isFinite(f.per100[k]) && f.per100[k] >= 0))
+      .map(f => ({ ...f, name: f.name.slice(0, 120), ...(typeof f.brand === 'string' ? { brand: f.brand.slice(0, 80) } : {}), per100: Object.fromEntries(Object.entries(f.per100).filter(([, v]) => Number.isFinite(v) && v >= 0)) }))
+      .slice(0, MAX_FAVS),
+    // 1.13: the fasting timer is opt-in (PM review): off unless turned on in Settings
+    fasting: s.nutrition?.fasting === true,
+    gone: cleanMarks(s.nutrition?.gone), back: cleanMarks(s.nutrition?.back),
+    done: [...new Set((Array.isArray(s.nutrition?.done) ? s.nutrition.done : []).filter(d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)))].sort().slice(-1000),
+    hideNotes: Object.fromEntries(Object.entries(plain(s.nutrition?.hideNotes) ? s.nutrition.hideNotes : {}).filter(([k, d]) => isRule(k) && typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)))
   }
+  s.fasts = cleanFasts(s.fasts)
   // A backup is untrusted input like a plan file (security audit 1.6.2): only shapes the
   // screens can render are kept. Custom exercise ids key EXIDX, so prototype names are refused.
   const BAD_ID = new Set(['__proto__', 'constructor', 'prototype'])
@@ -135,6 +154,7 @@ export const useStore = create((set, get) => {
   const reminderInputs = S => JSON.stringify([S.reminder, S.week, (S.routines || []).map(r => [r.id, r.name])])
   // the check-in reminder depends on its prefs and on whether today is already done
   let checkinKey = null
+  let fastKey = null
   const checkinInputs = S => JSON.stringify([S.checkinPrefs, (S.checkins || []).at(-1)?.d, S.lang])
   const nativePersist = () => {
     clearTimeout(saveTm)
@@ -146,6 +166,9 @@ export const useStore = create((set, get) => {
       if (k !== reminderKey) { reminderKey = k; syncReminder(S) }
       const c = checkinInputs(S)
       if (c !== checkinKey) { checkinKey = c; syncCheckinReminder(S) }
+      // the fasting goal alert follows the open fast, however it got here (this device, sync or a restore)
+      const of = (S.fasts || []).find(x => x.end == null), fk = of ? of.id + of.start + '/' + of.goalH : ''
+      if (fk !== fastKey) { fastKey = fk; syncFastReminder(S) }
     }, 800)
   }
 
@@ -326,6 +349,7 @@ export const useStore = create((set, get) => {
         get().setGuest(true)
         syncReminder(get().S)
         syncCheckinReminder(get().S)
+        syncFastReminder(get().S)
         clearCaptures()   // camera photos left by a cancelled or killed capture
         set({ ready: true })
         return

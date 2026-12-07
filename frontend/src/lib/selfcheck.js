@@ -146,6 +146,29 @@ export const INSTRUMENTS = {
     source: 'Babor TF et al. AUDIT: The Alcohol Use Disorders Identification Test, 2nd ed. Geneva: WHO; 2001. Cut-offs: Bradley KA et al. Alcohol Clin Exp Res. 2007;31(7):1208-17.',
     url: 'https://www.who.int/publications/i/item/who-msd-msb-01.6a'
   },
+  // Edinburgh Postnatal Depression Scale (Cox, Holden & Sagovsky 1987). The authors' terms: "may be reproduced
+  // without further permission providing they respect copyright by quoting the names of the authors, the title and
+  // the source of the paper in all reproduced copies" (source below). Wording checked against the 1987 form; only the
+  // instruction's "UNDERLINE" became "choose". Items 3 and 5-10 score 3-0 from the top. Shown only while postpartum
+  // support is on (pp, postpartumOn below). Item 10 is about self-harm (HARM_ITEM).
+  epds: {
+    name: 'Edinburgh Postnatal Depression Scale (EPDS)', group: 'health', verbatim: true, everyDays: 14, max: 30, mental: true, better: 'down', noTips: true, pp: true,
+    intro: 'Because you have recently had a baby, we would like to know how you are feeling. Please choose the answer that comes closest to how you have felt IN THE PAST 7 DAYS, not just how you feel today.',
+    items: [
+      ['I have been able to laugh and see the funny side of things.', ['As much as I always could', 'Not quite so much now', 'Definitely not so much now', 'Not at all']],
+      ['I have looked forward with enjoyment to things.', ['As much as I ever did', 'Rather less than I used to', 'Definitely less than I used to', 'Hardly at all']],
+      ['I have blamed myself unnecessarily when things went wrong.', ['Yes, most of the time', 'Yes, some of the time', 'Not very often', 'No, never'], 1],
+      ['I have been anxious or worried for no good reason.', ['No, not at all', 'Hardly ever', 'Yes, sometimes', 'Yes, very often']],
+      ['I have felt scared or panicky for no very good reason.', ['Yes, quite a lot', 'Yes, sometimes', 'No, not much', 'No, not at all'], 1],
+      ['Things have been getting on top of me.', ['Yes, most of the time I haven\'t been able to cope at all', 'Yes, sometimes I haven\'t been coping as well as usual', 'No, most of the time I have coped quite well', 'No, I have been coping as well as ever'], 1],
+      ['I have been so unhappy that I have had difficulty sleeping.', ['Yes, most of the time', 'Yes, sometimes', 'Not very often', 'No, not at all'], 1],
+      ['I have felt sad or miserable.', ['Yes, most of the time', 'Yes, quite often', 'Not very often', 'No, not at all'], 1],
+      ['I have been so unhappy that I have been crying.', ['Yes, most of the time', 'Yes, quite often', 'Only occasionally', 'No, never'], 1],
+      ['The thought of harming myself has occurred to me.', ['Yes, quite often', 'Sometimes', 'Hardly ever', 'Never'], 1]
+    ].map(([q, labels, rev]) => ({ q, opts: rev ? desc(labels) : asc(labels) })),
+    source: 'Cox JL, Holden JM, Sagovsky R. Detection of postnatal depression. Development of the 10-item Edinburgh Postnatal Depression Scale. Br J Psychiatry. 1987;150:782-786. © 1987 The Royal College of Psychiatrists.',
+    url: 'https://nj.gov/health/fhs/maternalchild/documents/PPD-Edinburgh-Scale.pdf'
+  },
   // A risk score, not a fixed-wording questionnaire: its categories are translated (t() keys below).
   idrs: {
     name: 'Indian Diabetes Risk Score', group: 'health', verbatim: false, everyDays: 0, max: 100, needsSex: true,
@@ -221,10 +244,13 @@ export function band(e) {
   // ASRS: 4 or more marks in the shaded area 'may be consistent with Adult ADHD'
   if (e.inst === 'asrs') return score('asrs', e.a) >= 4 ? { code: 'consistent', level: 'high' } : { code: 'under', level: 'good' }
   if (e.inst === 'auditc') return e.a[0] === 0 ? { code: 'none', level: 'good' } : s >= AUDIT_CUT[e.sex || 'f'] ? { code: 'over', level: 'high' } : { code: 'under', level: 'good' }
+  // EPDS: under 10 below the usual cut-off; 10-12 possible depression; 13 or more likely depression
+  if (e.inst === 'epds') return s < 10 ? { code: 'below', level: 'good' } : s < 13 ? { code: 'possible', level: 'mid' } : { code: 'likely', level: 'high' }
   return s < 30 ? { code: 'low', level: 'good' } : s < 60 ? { code: 'moderate', level: 'mid' } : { code: 'high', level: 'high' }
 }
-// PHQ-9 item 9 (thoughts of being better off dead or of self-harm) answered above "Not at all"
-export const selfHarm = (inst, answers) => inst === 'phq9' && answers[8] > 0
+// The self-harm question (PHQ-9 item 9, EPDS item 10) answered with anything that scores above 0
+export const HARM_ITEM = { phq9: 8, epds: 9 }
+export const selfHarm = (inst, answers) => HARM_ITEM[inst] != null && (INSTRUMENTS[inst].items[HARM_ITEM[inst]].opts[answers[HARM_ITEM[inst]]]?.pts ?? 0) > 0
 // What the result screen shows as the number: WHO-5 as a percentage (raw x 4, 0-100)
 export const shown = e => e.inst === 'who5' ? score(e.inst, e.a) * 4 : score(e.inst, e.a)
 
@@ -262,9 +288,15 @@ export function regionOf(prefs, tz = phoneTz(), langs = phoneLangs()) {
 // America and Europe, where health questions in a wellness app read as intrusive, they wait behind "Show".
 export const HEALTH_DEFAULT = { in: true, intl: true, na: false, eu: false }
 export const healthShown = (prefs, region = regionOf(prefs)) => typeof prefs?.showHealth === 'boolean' ? prefs.showHealth : HEALTH_DEFAULT[region]
-export function visibleChecks(prefs, region = regionOf(prefs)) {
+// Postpartum support (docs/specs/2026-12-06-postpartum-support.md): opt-in. Asking "recently had a baby" of
+// everyone with a female profile hurt after a loss (clinical review 2026-12-06), so a female profile only gets
+// an invitation (ppAsk) until the user says yes or no.
+export const postpartumOn = prefs => prefs?.postpartum === true
+export const ppAsk = (prefs, sex) => sex === 'female' && typeof prefs?.postpartum !== 'boolean'
+// pp: postpartumOn(...) for this user; the EPDS shows only then, and then in every region (turning it on is the opt-in)
+export function visibleChecks(prefs, region = regionOf(prefs), pp = false) {
   const health = healthShown(prefs, region)
-  return INST_IDS.filter(i => (!INSTRUMENTS[i].regions || INSTRUMENTS[i].regions.includes(region)) && (INSTRUMENTS[i].group === 'well' || health))
+  return INST_IDS.filter(i => (!INSTRUMENTS[i].regions || INSTRUMENTS[i].regions.includes(region)) && (!INSTRUMENTS[i].pp || pp) && (INSTRUMENTS[i].group === 'well' || health || INSTRUMENTS[i].pp))
 }
 
 export const lastOf = (list, inst) => (list || []).filter(e => e.inst === inst).sort((a, b) => a.at - b.at).at(-1) || null
@@ -279,7 +311,7 @@ export const dueChecks = (list, today, ids = INST_IDS) => ids.filter(inst => due
 
 /* ------------------------------------------------ backup and sync -- */
 export const MAX_SELFCHECKS = 500
-export const PREFS_DEF = Object.freeze({ region: null, showHealth: null, deleted: [], cleared: null, hiddenTips: [] })
+export const PREFS_DEF = Object.freeze({ region: null, showHealth: null, postpartum: null, deleted: [], cleared: null, hiddenTips: [] })
 const ISO = /^\d{4}-\d{2}-\d{2}$/
 const plain = o => o && typeof o === 'object' && !Array.isArray(o)
 
@@ -304,6 +336,8 @@ export function cleanSelfcheckPrefs(p) {
     region: REGIONS.includes(p.region) ? p.region : null,
     // null: the region's default (HEALTH_DEFAULT); true/false: the user chose
     showHealth: typeof p.showHealth === 'boolean' ? p.showHealth : null,
+    // null: not asked yet (a female profile sees an invitation); true/false: the user chose
+    postpartum: typeof p.postpartum === 'boolean' ? p.postpartum : null,
     deleted: (Array.isArray(p.deleted) ? p.deleted : []).filter(x => typeof x === 'string').slice(-MAX_SELFCHECKS),
     cleared: Number.isFinite(+p.cleared) && +p.cleared > 0 ? +p.cleared : null,
     // "Things that can help" cards the user hid (tip ids from lib/move.js)

@@ -44,12 +44,17 @@ export function normalizeOFF(p) {
   const serving = parseServing(p)
   const servingUnit = serving ? parseServingUnit(p) : 'g'
   const servingSize = (typeof p.serving_size === 'string' && p.serving_size.trim()) ? p.serving_size.trim().slice(0, 50) : null
+  // fibre, sugars, saturated fat (g/100 g) and sodium (stored as mg); missing stays absent, never 0
+  const more = {}, put = (k, v, max) => { if (v !== null && v >= 0 && v <= max) more[k] = Math.round(v * 10) / 10 }
+  put('fib', num(n.fiber_100g), 100); put('sug', num(n.sugars_100g), 100); put('sat', num(n['saturated-fat_100g']), 100)
+  const na = num(n.sodium_100g) ?? (num(n.salt_100g) !== null ? num(n.salt_100g) / 2.5 : null)   // salt = sodium x 2.5
+  put('na', na === null ? null : na * 1000, 40000)
   return {
     src: 'off', code: String(p.code || ''), name, brand,
     serving,
     servingUnit,
     servingSize,
-    per100: { kcal, p: pProt, c: pCarb, f: pFat }
+    per100: { kcal, p: pProt, c: pCarb, f: pFat, ...more }
   }
 }
 

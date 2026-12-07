@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { tdee, targets, ageFrom, bodyKg, entryTotals, dayTotals, addEntry, updateEntry, removeEntry, recentFoods, KCAL_FLOOR, ADULT_AGE } from './nutrition.js'
+import { LACT_KCAL, BF_FLOOR, BF_MAX_DEFICIT, bfOf, tdee, targets, ageFrom, bodyKg, entryTotals, dayTotals, addEntry, updateEntry, removeEntry, recentFoods, KCAL_FLOOR, ADULT_AGE } from './nutrition.js'
 
 const NOW = new Date('2026-06-01T12:00:00')
 const S = (over = {}) => ({
@@ -153,5 +153,45 @@ describe('adults only, inside targets() (correctness audit 1.6.2)', () => {
   it('a typed override still applies (it is the person\'s own number)', () => {
     const s = S({ nutrition: { profile: { sex: 'male', birthYear: 2014, heightCm: 150, pal: 'active', goal: 'maintain', kcal: 2000 }, days: {}, foods: [] } })
     expect(targets(s, NOW).kcal).toBe(2000)
+  })
+})
+
+describe('breastfeeding targets (IOM 2005 lactation)', () => {
+  const F = (prof, over = {}) => S({ nutrition: { profile: { sex: 'female', birthYear: 1996, heightCm: 165, pal: 'low', goal: 'maintain', kcal: null, ...prof }, days: {}, foods: [] }, ...over })
+  it('adds 330 kcal at 0-6 months and 400 at 7-12, protein unchanged with a weight', () => {
+    const base = targets(F({}), NOW)
+    expect(targets(F({ bf: '0-6' }), NOW).kcal).toBe(base.kcal + LACT_KCAL['0-6'])
+    expect(targets(F({ bf: '7-12' }), NOW).kcal).toBe(base.kcal + 400)
+    expect(targets(F({ bf: '0-6' }), NOW).protein).toBe(base.protein)
+  })
+  it('adds 25 g protein only to the no-weight fallback, and never changes a typed override', () => {
+    const noW = { bodyweight: [] }
+    const a = targets(F({ kcal: 2000 }, noW), NOW), b = targets(F({ kcal: 2000, bf: '0-6' }, noW), NOW)
+    expect(b.kcal).toBe(2000)
+    expect(b.protein).toBe(a.protein + 25)
+  })
+  it('cuts at most 250 kcal and keeps 1,800 kcal or more when losing weight while breastfeeding', () => {
+    const keep = targets(F({ bf: '0-6' }), NOW).kcal, lose = targets(F({ bf: '0-6', goal: 'lose' }), NOW).kcal
+    expect(lose).toBe(Math.max(keep + BF_MAX_DEFICIT, BF_FLOOR))
+    expect(lose).toBeGreaterThanOrEqual(BF_FLOOR)
+  })
+  it('works out the band from the baby’s birth month and stops after 12 months', () => {
+    const now = new Date('2026-12-06T12:00:00')
+    expect(bfOf({ sex: 'female', bf: '2026-12' }, now)).toBe('0-6')
+    expect(bfOf({ sex: 'female', bf: '2026-06' }, now)).toBe('7-12')
+    expect(bfOf({ sex: 'female', bf: '2025-12' }, now)).toBe(null)
+    expect(bfOf({ sex: 'female', bf: '2027-01' }, now)).toBe(null)
+  })
+  it('ignores the setting for a male profile or a bad value', () => {
+    expect(bfOf({ sex: 'male', bf: '0-6' })).toBe(null)
+    expect(bfOf({ sex: 'other', bf: '7-12' })).toBe('7-12')
+    expect(bfOf({ sex: 'female', bf: 'x' })).toBe(null)
+  })
+})
+
+describe('breastfeeding with no birth month yet (final audit)', () => {
+  it('adds nothing until the month is entered, but counts as breastfeeding for the calorie estimate', () => {
+    const p = { sex: 'female', bf: 'yes' }
+    expect(bfOf(p)).toBe(null)
   })
 })

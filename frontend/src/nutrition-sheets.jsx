@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useStore } from './store/useStore.js'
 import { useUI } from './store/useUI.js'
 import { t } from './lib/i18n.js'
-import { fmtNum, uid } from './lib/format.js'
-import { targets, bodyKg, entryTotals, addEntry, updateEntry, removeEntry, recentFoods, MEALS, UNITS, toGrams, fromGrams, ADULT_AGE } from './lib/nutrition.js'
+import { fmtNum, uid, isoOf } from './lib/format.js'
+import { targets, bfOf, LACT_KCAL, BF_FLOOR, BF_MAX_DEFICIT, bodyKg, entryTotals, addEntry, updateEntry, removeEntry, recentFoods, MEALS, UNITS, toGrams, fromGrams, ADULT_AGE, MORE, fold, foodKey, isFav, toggleFav, replaceFav } from './lib/nutrition.js'
 import { searchFoods, lookupBarcode, SEARCH_OK } from './lib/food.js'
 import { bwSheet } from './sheets.jsx'
 import { MOBILE } from './lib/mobile.js'
@@ -18,7 +18,7 @@ const toast = m => ui().toast(m)
 export const MEAL_LABEL = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snacks' }
 
 /* ============================ profile / targets ============================ */
-const DEF_PROFILE = { sex: 'male', birthYear: null, heightCm: null, pal: 'low', goal: 'maintain', kcal: null }
+const DEF_PROFILE = { sex: 'male', birthYear: null, heightCm: null, pal: 'low', goal: 'maintain', kcal: null, bf: null }
 
 export const nutritionProfileSheet = () => ui().openSheet(close => <NutritionProfile close={close} />)
 
@@ -60,6 +60,16 @@ function NutritionProfile({ close }) {
       { value: 'very', label: t('Very active'), subtitle: t('Physical job or training daily') }]} />
     <Row title={t('Goal')}><Segmented className="seg-inline" value={p.goal} onChange={set('goal')}
       options={[{ value: 'lose', label: t('Lose') }, { value: 'maintain', label: t('Maintain') }, { value: 'gain', label: t('Gain') }]} /></Row>
+    {/* p.bf: the baby's birth month, so the band moves on by itself (older builds stored '0-6' / '7-12') */}
+    {p.sex !== 'male' && <Row title={t('Breastfeeding')}><Segmented className="seg-inline" value={p.bf ? 'yes' : 'no'} onChange={v => set('bf')(v === 'no' ? null : 'yes')}
+      options={[{ value: 'no', label: t('No') }, { value: 'yes', label: t('Yes') }]} /></Row>}
+    {p.sex !== 'male' && p.bf && <Row title={t('Baby’s birth month')}>
+      <input className="input" type="month" style={{ maxWidth: 170 }} aria-label={t('Baby’s birth month')} max={isoOf(new Date()).slice(0, 7)}
+        value={/^\d{4}-\d{2}$/.test(p.bf) ? p.bf : ''} onChange={e => e.target.value && set('bf')(e.target.value)} /></Row>}
+    {p.sex !== 'male' && p.bf === 'yes' && <div className="small muted" style={{ margin: '-4px 0 8px' }}>{t('Enter the baby’s birth month to add the breastfeeding allowance.')}</div>}
+    {p.sex !== 'male' && p.bf && p.bf !== 'yes' && !bfOf(p) && <div className="small muted" style={{ margin: '-4px 0 8px' }}>{t('After 12 months there is no extra allowance for breastfeeding in the IOM figures.')}</div>}
+    {bfOf(p) && <div className="small muted" style={{ margin: '-4px 0 8px' }}>{p.kcal ? t('Your calorie override is used as typed: breastfeeding adds nothing to it.') + (p.kcal < BF_FLOOR ? ' ' + t('It is under {0} kcal, the least we suggest while breastfeeding.', fmtNum(BF_FLOOR)) : '') : t('Adds {0} kcal a day for breastfeeding (IOM). Aim for about 3.8 litres of water a day from food and drinks.', LACT_KCAL[bfOf(p)])}</div>}
+    {bfOf(p) && p.goal === 'lose' && <div className="small" style={{ margin: '-4px 0 8px', color: 'var(--orange-ink)' }}>{t('While breastfeeding the goal cuts at most {0} kcal a day and the target stays at {1} kcal or more. Talk to your doctor before cutting calories.', -BF_MAX_DEFICIT, fmtNum(BF_FLOOR))}</div>}
     <Row title={t('Calorie override')} subtitle={t('Leave empty to calculate')}>
       <NumberField decimal={false} nullable value={p.kcal} onChange={set('kcal')} placeholder="—" aria-label={t('Calorie override')} /></Row>
     {!validKcal && <div className="small" style={{ color: 'var(--red)', marginTop: -6, marginBottom: 6 }}>{t('Calories must be between 500 and 10,000 kcal')}</div>}
@@ -79,7 +89,18 @@ function NutritionProfile({ close }) {
 export const foodAmountSheet = (iso, meal, food, entry) =>
   ui().openSheet(close => <FoodAmount iso={iso} meal={meal} food={food} entry={entry} close={close} />)
 
-function FoodAmount({ iso, meal: meal0, food, entry, close }) {
+function FoodAmount({ iso, meal: meal0, food: food0, entry, close }) {
+  const [food, setFood] = useState(food0)   // a refresh from Open Food Facts replaces it for this new entry
+  const fav = useStore(s => isFav(s.S, food))
+  const [busy, setBusy] = useState(false)
+  const refresh = async () => {
+    setBusy(true)
+    try {
+      const f = await lookupBarcode(food.code)
+      if (!f) return toast(t('Not found on Open Food Facts'))
+      setFood(f); update(s => replaceFav(s, f)); toast(t('Updated from Open Food Facts'))
+    } catch { toast(t('Could not reach Open Food Facts')) } finally { setBusy(false) }
+  }
   const hasServing = Boolean(food.serving && food.serving > 0)
   const sUnit = food.servingUnit || 'g'
   const defUnit = entry
@@ -110,24 +131,31 @@ function FoodAmount({ iso, meal: meal0, food, entry, close }) {
     toast(entry ? t('Entry updated') : t('Added to {0}', t(MEAL_LABEL[meal])))
   }
 
+  // spoons and cups only where a volume makes sense: no serving, or a serving measured in ml
+  const spoons = ['tsp', 'tbsp', 'cup'].map(v => ({ value: v, label: t(v) }))
   const unitOptions = hasServing ? [
     { value: 'serving', label: t('Serving ({0}{1})', food.serving, sUnit) },
     { value: sUnit, label: sUnit },
-    { value: sUnit === 'ml' ? 'g' : 'oz', label: sUnit === 'ml' ? 'g' : 'oz' }
+    { value: sUnit === 'ml' ? 'g' : 'oz', label: sUnit === 'ml' ? 'g' : 'oz' },
+    ...(sUnit === 'ml' ? spoons : [])
   ] : [
     { value: 'g', label: 'g' },
     { value: 'ml', label: 'ml' },
     { value: 'oz', label: 'oz' },
-    { value: 'kg', label: 'kg' }
+    ...(u === 'kg' ? [{ value: 'kg', label: 'kg' }] : []),
+    ...spoons
   ]
 
   const isServing = u === 'serving'
   const step = isServing ? 0.5 : (UNITS[u]?.step || 10)
   const dec = isServing ? true : Boolean(UNITS[u]?.dec)
-  const stepperUnit = isServing ? (qty === 1 ? t('serving') : t('servings')) : u
+  const stepperUnit = isServing ? (qty === 1 ? t('serving') : t('servings')) : ['tsp', 'tbsp', 'cup'].includes(u) ? t(u) : u
 
   return <>
-    <h3>{food.name}</h3>
+    <div className="row between" style={{ alignItems: 'flex-start', gap: 8 }}>
+      <h3 style={{ flex: 1 }}>{food.name}</h3>
+      <button type="button" className="iconbtn" aria-pressed={fav} aria-label={t('Favourites')} onClick={() => { update(s => toggleFav(s, food)); ui().toast(fav ? t('Removed from favourites') : t('Added to favourites')) }}><Icon name={fav ? 'starFill' : 'star'} /></button>
+    </div>
     {(food.brand || food.servingSize) && (
       <div className="small muted" style={{ marginTop: -6, marginBottom: 10 }}>
         {[food.brand, food.servingSize].filter(Boolean).join(' · ')}
@@ -139,7 +167,10 @@ function FoodAmount({ iso, meal: meal0, food, entry, close }) {
         {t('{0} {1} = {2} {3}', qty, qty === 1 ? t('serving') : t('servings'), g, sUnit)}
       </div>
     )}
-    <div style={{ margin: '8px 0' }}><Segmented value={u} onChange={pickUnit} options={unitOptions} /></div>
+    {/* more than four units don't fit one row at a usable size: a picker instead */}
+    {unitOptions.length > 4 ? <SelectRow title={t('Unit')} value={u} onChange={pickUnit} options={unitOptions} />
+      : <div style={{ margin: '8px 0' }}><Segmented value={u} onChange={pickUnit} options={unitOptions} /></div>}
+    {['tsp', 'tbsp', 'cup'].includes(u) && <div className="small dim" style={{ margin: '-2px 0 6px' }}>{t('Spoons and cups count 1 ml as 1 g: close for drinks and sauces, not for oil, flour or sugar. Weigh those if it matters.')}</div>}
     {hasServing && (u !== 'serving' || qty !== 1) && (
       <Button size="sm" variant="ghost" onClick={() => { setU('serving'); setQty(1) }}>
         {t('1 serving ({0} {1})', food.serving, sUnit)}
@@ -151,6 +182,7 @@ function FoodAmount({ iso, meal: meal0, food, entry, close }) {
       <span className="small muted">{t('P {0} g · C {1} g · F {2} g', fmtNum(tot.p), fmtNum(tot.c), fmtNum(tot.f))}</span>
     </div>
     <Button variant="primary" onClick={save}>{entry ? t('Save') : t('Add')}</Button>
+    {!entry && food.src === 'off' && /^\d{8,14}$/.test(food.code || '') && <Button variant="ghost" size="sm" disabled={busy} onClick={refresh}>{busy ? t('Updating…') : t('Refresh from Open Food Facts')}</Button>}
     {entry && <><div style={{ height: 8 }} />
       <Button variant="danger" icon="trash" onClick={() => {
         const backupEntry = { ...entry }
@@ -169,7 +201,8 @@ export const customFoodSheet = onDone => ui().openSheet(close => <CustomFood onD
 function CustomFood({ onDone, close }) {
   const [name, setName] = useState('')
   const [serving, setServing] = useState(null)
-  const [n, setN] = useState({ kcal: null, p: null, c: null, f: null })
+  const [n, setN] = useState({ kcal: null, p: null, c: null, f: null, fib: null, sug: null, sat: null, na: null })
+  const [more, setMore] = useState(false)
   const setK = k => v => setN(o => ({ ...o, [k]: v }))
   const save = () => {
     if (!name.trim() || n.kcal === null) return toast(t('Name and calories are required'))
@@ -178,7 +211,7 @@ function CustomFood({ onDone, close }) {
       serving: serving ? +serving : null,
       servingUnit: 'g',
       servingSize: serving ? `${serving} g` : null,
-      per100: { kcal: n.kcal, p: n.p ?? 0, c: n.c ?? 0, f: n.f ?? 0 }
+      per100: { kcal: n.kcal, p: n.p ?? 0, c: n.c ?? 0, f: n.f ?? 0, ...Object.fromEntries(MORE.filter(k => n[k] != null && n[k] >= 0).map(k => [k, n[k]])) }
     }
     update(s => {
       s.nutrition ||= { profile: null, days: {}, foods: [] }
@@ -198,12 +231,16 @@ function CustomFood({ onDone, close }) {
     <Row title={t('Protein (g)')}><NumberField nullable value={n.p} onChange={setK('p')} placeholder="0" aria-label={t('Protein (g)')} /></Row>
     <Row title={t('Carbs (g)')}><NumberField nullable value={n.c} onChange={setK('c')} placeholder="0" aria-label={t('Carbs (g)')} /></Row>
     <Row title={t('Fat (g)')}><NumberField nullable value={n.f} onChange={setK('f')} placeholder="0" aria-label={t('Fat (g)')} /></Row>
+    <button type="button" className="lab-more" onClick={() => setMore(v => !v)} aria-expanded={more}>{t('More nutrients')} <Icon name={more ? 'chevronUp' : 'chevronDown'} /></button>
+    {more && [['fib', t('Fibre (g)')], ['sug', t('Sugars (g)')], ['sat', t('Saturated fat (g)')], ['na', t('Sodium (mg)')]].map(([k, label]) =>
+      <Row key={k} title={label} subtitle={t('Optional')}><NumberField nullable value={n[k]} onChange={setK(k)} placeholder="—" aria-label={label} /></Row>)}
     <div style={{ height: 10 }} />
     <Button variant="primary" onClick={save}>{t('Save')}</Button>
   </>
 }
 
 /* ============================ search ============================ */
+
 export const foodSearchSheet = (iso, meal) => ui().openSheet(close => <FoodSearch iso={iso} meal={meal} close={close} />)
 
 function FoodSearch({ iso, meal, close }) {
@@ -225,9 +262,10 @@ function FoodSearch({ iso, meal, close }) {
   }, [q, canSearch])
 
   const pick = food => { close(); foodAmountSheet(iso, meal, food) }
-  const term = q.trim().toLowerCase()
-  const foodsList = S.nutrition?.foods || []
-  const mine = foodsList.filter(f => !term || f.name.toLowerCase().includes(term))
+  const term = fold(q.trim())
+  const foodsList = S.nutrition?.foods || [], favs = S.nutrition?.favs || []
+  // with a search term, matching favourites join My foods; without one they get their own section
+  const mine = term ? [...foodsList, ...favs.filter(f => !foodsList.some(x => foodKey(x) === foodKey(f)))].filter(f => fold(f.name).includes(term)) : foodsList
   const recent = term ? [] : recentFoods(S, 15)
   const row = (f, i) => <Row key={(f.code || f.id || f.name) + i} title={f.name}
     subtitle={[f.brand, t('{0} kcal / 100 g', fmtNum(f.per100.kcal))].filter(Boolean).join(' · ')}
@@ -252,6 +290,7 @@ function FoodSearch({ iso, meal, close }) {
     {res.err && <div className="small" style={{ color: 'var(--red)' }}>{(typeof navigator !== 'undefined' && navigator.onLine === false) || /fetch|network/i.test(String(res.err))
       ? t('You’re offline. Food search needs internet. You can still add a food by hand with New food.')
       : t('Search failed: {0}', res.err)}</div>}
+    {!term && !!favs.length && <><h4 className="sec">{t('Favourites')}</h4><div className="sect-b">{favs.map(row)}</div></>}
     {!!mine.length && <><h4 className="sec">{t('My foods')}</h4><div className="sect-b">{mine.map(row)}</div></>}
     {!!recent.length && <><h4 className="sec">{t('Recent')}</h4><div className="sect-b">{recent.map(row)}</div></>}
     {!!res.foods.length && <><h4 className="sec">{t('Open Food Facts')}</h4><div className="sect-b">{res.foods.map(row)}</div></>}

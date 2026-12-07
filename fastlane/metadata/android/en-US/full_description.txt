@@ -7,10 +7,10 @@ Import a lab report as a PDF, a scan or a photo. The app reads it on the phone w
 The exercise library has more than 1,300 exercises with animated demos. In a guided workout, weights come pre-filled from your last session, with rest timers, supersets and PR detection. Progressive overload can follow linear, Greyskull LP, double or time progression, and each target says why it was chosen. You can log RIR or RPE, see your estimated 1RM and a 12-month activity heatmap, and import past workouts from FitNotes, Strong and Hevy. In beta, the front camera counts reps on 27 common exercises. The video is never recorded or sent.
 
 <b>Food</b>
-Search Open Food Facts or scan a barcode to log meals with live calorie and macro totals. Photo logging recognises 101 common dishes with a model that runs on the phone, so your photos are never uploaded.
+Search Open Food Facts or scan a barcode to log meals with live calorie and macro totals, plus fibre, sugars, saturated fat and sodium. Save favourites, copy a meal from another day, and log in grams, ounces, spoons or cups. Photo logging recognises 101 common dishes with a model that runs on the phone, so your photos are never uploaded. If a recent blood result such as HbA1c or LDL is past its published line, My Meals shows a short note. It never changes your targets by itself.
 
 <b>Wellbeing</b>
-Self-checks include the WHO-5, PHQ-9 and GAD-7 questionnaires. Results come with suggestions drawn from research, and a thought record helps you write down an upsetting thought and find a more balanced view.
+Self-checks include the WHO-5, PHQ-9 and GAD-7 questionnaires. Results come with suggestions drawn from research, and a thought record helps you write down an upsetting thought and find a more balanced view. New parents can turn on postpartum support (in English): a mood check, calming exercises and support lines, with postpartum-specific lines in the US and Canada.
 
 <b>Your data</b>
 Export everything to one JSON file and import it on another phone. Your data is left out of Google's cloud backup. The app is available in 12 languages.

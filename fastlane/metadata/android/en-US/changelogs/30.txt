@@ -1,0 +1,7 @@
+Meal log upgrades, blood-result notes, opt-in postpartum support and fasting timer.
+
+- More nutrients, favourites, copy a meal, spoons and cups.
+- A recent HbA1c, LDL or eGFR past its line adds a note on My Meals.
+- Mark days complete for an estimate of what you burn.
+- Postpartum support (opt-in, English): a mood check, calming tools, support lines.
+- Breastfeeding calorie allowance; fasting timer (opt-in).

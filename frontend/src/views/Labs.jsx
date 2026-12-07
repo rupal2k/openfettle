@@ -222,7 +222,7 @@ function ReviewSheet({ parsed, kind, ocr = false, close }) {
 
 /* ---------------- one marker over time ---------------- */
 
-function MarkerSheet({ markerKey, close }) {
+export function MarkerSheet({ markerKey, close }) {
   const S = useStore(s => s.S)
   const sys = S.labs.units || 'si'
   const d = MARKERS[markerKey]

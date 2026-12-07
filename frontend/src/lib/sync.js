@@ -1,6 +1,8 @@
 import { mergeCheckins } from './checkin.js'
 import { mergeSelfchecks } from './selfcheck.js'
 import { mergeThoughts } from './thoughts.js'
+import { foodKey, MAX_FAVS, kept } from './nutrition.js'
+import { mergeFasts } from './fasting.js'
 // Two-way merge of this device's state with a newer server copy saved by another device.
 // Records are unioned so neither side's workouts, meals or weigh-ins are lost; settings and the
 // weekly plan come from this device, the one the user is acting on.
@@ -25,7 +27,7 @@ export function mergeState(local, remote) {
   out.thoughtsDeleted = [...new Set([...(local.thoughtsDeleted || []), ...(remote.thoughtsDeleted || [])])]
   out.setup = local.setup || remote.setup || null   // first-run setup asked on either device
   out.selfchecks = mergeSelfchecks(local.selfchecks, remote.selfchecks, lsp, rsp)
-  out.selfcheckPrefs = { ...lsp, region: lsp.region || rsp.region || null, deleted: [...new Set([...(lsp.deleted || []), ...(rsp.deleted || [])])], cleared: Math.max(lsp.cleared || 0, rsp.cleared || 0) || null, showHealth: typeof lsp.showHealth === 'boolean' ? lsp.showHealth : typeof rsp.showHealth === 'boolean' ? rsp.showHealth : null, hiddenTips: [...new Set([...(lsp.hiddenTips || []), ...(rsp.hiddenTips || [])])], tipsShown: Math.max(lsp.tipsShown || 0, rsp.tipsShown || 0), tipsAsked: !!(lsp.tipsAsked || rsp.tipsAsked), tipsUseful: lsp.tipsUseful || rsp.tipsUseful || null }
+  out.selfcheckPrefs = { ...lsp, region: lsp.region || rsp.region || null, deleted: [...new Set([...(lsp.deleted || []), ...(rsp.deleted || [])])], cleared: Math.max(lsp.cleared || 0, rsp.cleared || 0) || null, showHealth: typeof lsp.showHealth === 'boolean' ? lsp.showHealth : typeof rsp.showHealth === 'boolean' ? rsp.showHealth : null, postpartum: typeof lsp.postpartum === 'boolean' ? lsp.postpartum : typeof rsp.postpartum === 'boolean' ? rsp.postpartum : null, hiddenTips: [...new Set([...(lsp.hiddenTips || []), ...(rsp.hiddenTips || [])])], tipsShown: Math.max(lsp.tipsShown || 0, rsp.tipsShown || 0), tipsAsked: !!(lsp.tipsAsked || rsp.tipsAsked), tipsUseful: lsp.tipsUseful || rsp.tipsUseful || null }
   out.workouts = byId(local.workouts, remote.workouts).sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0))
   out.routines = byId(local.routines, remote.routines)
   out.customEx = byId(local.customEx, remote.customEx)
@@ -41,7 +43,23 @@ export function mergeState(local, remote) {
   const ln = local.nutrition || {}, rn = remote.nutrition || {}
   const days = { ...(rn.days || {}) }
   for (const [iso, list] of Object.entries(ln.days || {})) days[iso] = byId(list, rn.days?.[iso])
-  out.nutrition = { ...ln, profile: ln.profile || rn.profile || null, days, foods: byId(ln.foods, rn.foods) }
+  // favourites by food key (this device's first, so the cap drops the other device's oldest), complete days
+  // as a union, a hidden note kept to the newest report date. normalizeState cleans the result.
+  // Removals ride along as gone/back times (newest per key wins), so un-favouriting, un-marking a day and deleting a fast carry across.
+  const arr = v => (Array.isArray(v) ? v : []).filter(x => x && typeof x === 'object')
+  const favs = new Map()
+  for (const f of [...arr(ln.favs), ...arr(rn.favs)]) { const k = foodKey(f); if (!favs.has(k)) favs.set(k, f) }
+  const strs = v => (Array.isArray(v) ? v : []).filter(x => typeof x === 'string')
+  const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {})
+  const newest = (x, y) => { const o = { ...obj(x) }; for (const [k, t] of Object.entries(obj(y))) if (!(o[k] >= t)) o[k] = t; return o }
+  const gone = newest(rn.gone, ln.gone), back = newest(rn.back, ln.back)
+  const hideNotes = { ...obj(rn.hideNotes) }
+  for (const [k, d] of Object.entries(obj(ln.hideNotes))) if (!(hideNotes[k] > d)) hideNotes[k] = d
+  out.nutrition = { ...ln, profile: ln.profile || rn.profile || null, fasting: typeof ln.fasting === 'boolean' ? ln.fasting : rn.fasting === true, days, foods: byId(ln.foods, rn.foods),
+    favs: [...favs.values()].filter(f => kept(gone, back, 'fav:' + foodKey(f))).slice(0, MAX_FAVS),
+    done: [...new Set([...strs(rn.done), ...strs(ln.done)])].filter(d => kept(gone, back, 'done:' + d)).sort().slice(-1000),
+    hideNotes, gone, back }
+  out.fasts = mergeFasts(local.fasts, remote.fasts).filter(f => kept(gone, back, 'fast:' + f.id))
 
   const ll = local.labs || {}, rl = remote.labs || {}
   out.labs = {

@@ -7,7 +7,8 @@ import { t, getLang } from './lib/i18n.js'
 import { fmtDate, todayISO } from './lib/format.js'
 import { privacyScreen } from './lib/mobile.js'
 import { latestByMarker } from './lib/labs/reports.js'
-import { INSTRUMENTS, INST_IDS, AUDIT_CUT, onsBand, TRAITS, traitScores, band, shown, skipped, selfHarm, missing, waistIndex, ageIndex, ageFromYear, regionOf, healthShown, visibleChecks, lastOf, dueOn, dueChecks } from './lib/selfcheck.js'
+import { INSTRUMENTS, INST_IDS, AUDIT_CUT, onsBand, TRAITS, traitScores, band, shown, skipped, selfHarm, HARM_ITEM, postpartumOn, ppAsk, missing, waistIndex, ageIndex, ageFromYear, regionOf, healthShown, visibleChecks, lastOf, dueOn, dueChecks } from './lib/selfcheck.js'
+import { PostpartumTools, PostpartumLines, PostpartumInvite } from './postpartum-sheets.jsx'
 import { ADULT_AGE } from './lib/nutrition.js'
 import { ThoughtTools } from './thought-sheets.jsx'
 import { onClearDrafts } from './lib/drafts.js'
@@ -21,6 +22,8 @@ import { Button, Segmented, Section, Row, NumberField } from './components/ui.js
 import Icon from './components/Icon.jsx'
 
 const S = () => useStore.getState().S
+// postpartum support on for this user (the EPDS and the Postpartum support section show)
+const ppOf = st => postpartumOn(st.selfcheckPrefs)
 const update = (...a) => useStore.getState().update(...a)
 const ui = () => useUI.getState()
 const toast = m => ui().toast(m)
@@ -30,7 +33,7 @@ const drafts = {}
 onClearDrafts(() => { for (const k in drafts) delete drafts[k] })
 const usePrivate = () => useEffect(() => { privacyScreen(true); return () => privacyScreen(false) }, [])
 
-const ABOUT = { who5: () => t('Wellbeing over the last two weeks · 2 min'), phq9: () => t('Low mood over the last two weeks · 2 min'), gad7: () => t('Anxiety over the last two weeks · 1 min'), asrs: () => t('Adult ADHD signs over the last 6 months · 2 min'), auditc: () => t('Alcohol · 1 min'), ons4: () => t('Life satisfaction, happiness and anxiety · 1 min'), lonely: () => t('Loneliness · 1 min'), cfpb: () => t('Money worries and financial security · 1 min'), bigfive: () => t('Personality: the Big Five traits · 3 min'), idrs: () => t('Type 2 diabetes risk · 1 min · made for people of Indian origin') }
+const ABOUT = { who5: () => t('Wellbeing over the last two weeks · 2 min'), phq9: () => t('Low mood over the last two weeks · 2 min'), gad7: () => t('Anxiety over the last two weeks · 1 min'), asrs: () => t('Adult ADHD signs over the last 6 months · 2 min'), auditc: () => t('Alcohol · 1 min'), ons4: () => t('Life satisfaction, happiness and anxiety · 1 min'), lonely: () => t('Loneliness · 1 min'), cfpb: () => t('Money worries and financial security · 1 min'), bigfive: () => t('Personality: the Big Five traits · 3 min'), idrs: () => t('Type 2 diabetes risk · 1 min · made for people of Indian origin'), epds: () => t('Mood after having a baby, over the last 7 days · 2 min') }
 const REGION_OPTS = () => [['in', t('India')], ['na', t('US or Canada')], ['eu', t('Europe or UK')], ['intl', t('Elsewhere')]]
 function RegionChips({ value, onChange, labelledBy }) {
   return <div className="chips" role="group" aria-labelledby={labelledBy} aria-label={labelledBy ? undefined : t('Where you live')} style={{ flexWrap: 'wrap', overflowX: 'visible' }}>
@@ -60,9 +63,9 @@ const EMERGENCY = { in: '112', eu: '112', na: '911' }
 function Support({ region, footer }) {
   return <Section title={t('Talk to someone')} footer={footer || (EMERGENCY[region] ? t('In an emergency, call {0}.', EMERGENCY[region]) : t('In an emergency, call your local emergency number.'))}>
     {region === 'in'
-      ? <Row icon="phone" iconTint="var(--indigo)" title={t('Tele-MANAS 14416')} subtitle={t('Free mental health helpline from the Government of India, 24 hours, in many Indian languages')} accessory="chevron" onClick={() => { window.location.href = 'tel:14416' }} />
+      ? <Row icon="phone" iconTint="var(--indigo)" title={t('Tele-MANAS 14416')} subtitle={t('Free mental health helpline from the Government of India, 24 hours, in many Indian languages')} onClick={() => { window.location.href = 'tel:14416' }} />
       : region === 'na'
-      ? <Row icon="phone" iconTint="var(--indigo)" title={t('988 Suicide and Crisis Lifeline')} subtitle={t('Call or text 988 · free, 24 hours, in the US and Canada')} accessory="chevron" onClick={() => { window.location.href = 'tel:988' }} />
+      ? <Row icon="phone" iconTint="var(--indigo)" title={t('988 Suicide and Crisis Lifeline')} subtitle={t('Call or text 988 · free, 24 hours, in the US and Canada')} onClick={() => { window.location.href = 'tel:988' }} />
       : <Row icon="globe" iconTint="var(--indigo)" title={t('Find a helpline')} subtitle={t('Free helplines in over 130 countries (findahelpline.com)')} accessory="chevron" onClick={() => openUrl(LINKS.helpline)} />}
   </Section>
 }
@@ -78,10 +81,10 @@ function LonelyCard() {
 
 // PHQ-9 item 9 above "Not at all": shown under the question as soon as it is answered, and first on the result
 // announce: read out by screen readers as it appears (not when an old result is reopened)
-function SafetyCard({ region, announce }) {
+function SafetyCard({ region, announce, inst }) {
   return <div role={announce ? 'alert' : undefined} style={{ marginTop: 10 }}>
     <div className="card" style={{ borderLeft: '3px solid var(--orange)', marginBottom: 8 }}>
-      <div style={{ fontWeight: 600, marginBottom: 4 }}>{t('You said you have had thoughts of being better off dead or of hurting yourself.')}</div>
+      <div style={{ fontWeight: 600, marginBottom: 4 }}>{inst === 'epds' ? t('You said the thought of harming yourself has occurred to you.') : t('You said you have had thoughts of being better off dead or of hurting yourself.')}</div>
       <div className="small">{t('Thank you for answering honestly. You don’t have to handle these thoughts alone. Please talk to someone today: a helpline, a doctor, or someone you trust.')}</div>
     </div>
     <Support region={region} footer={EMERGENCY[region]
@@ -156,7 +159,7 @@ function Tips({ hub, fresh, only, inst }) {
   const [open, setOpen] = useState(false)
   const lang = getLang(), prefs = st.selfcheckPrefs || {}, hidden = prefs.hiddenTips || []
   // hidden health screeners never drive suggestions, except on that check's own result screen
-  const vis = visibleChecks(prefs), taken = st.selfchecks || [], shownHere = e => vis.includes(e.inst) || e.inst === inst
+  const vis = visibleChecks(prefs, undefined, ppOf(st)), taken = st.selfchecks || [], shownHere = e => vis.includes(e.inst) || e.inst === inst
   const res = tipsFor({ selfchecks: taken.filter(shownHere), workouts: st.workouts, today: todayISO() })
   // a flagged hidden result means "your results look fine" would be untrue: drop those tips (re-audit N1)
   const hf = flagsOf(taken.filter(e => !shownHere(e)), todayISO())
@@ -214,7 +217,7 @@ function SelfChecks() {
   usePrivate()
   const st = useStore(s => s.S)
   const list = st.selfchecks || [], prefs = st.selfcheckPrefs, region = regionOf(prefs), today = todayISO()
-  const shownIds = visibleChecks(prefs, region), health = healthShown(prefs, region)
+  const pp = ppOf(st), shownIds = visibleChecks(prefs, region, pp), health = healthShown(prefs, region)
   const setHealth = v => update(s => { s.selfcheckPrefs = { ...s.selfcheckPrefs, showHealth: v } })
   const results = [...list].reverse()
   const removeAll = () => confirmSheet({ title: t('Delete all results?'), message: t('Deletes every self-check result on this device. This cannot be undone.'), confirmText: t('Delete all results'), danger: true, onConfirm: () => {
@@ -239,6 +242,7 @@ function SelfChecks() {
       <Row icon="globe" iconTint="var(--teal)" title={t('WHOeyes (vision)')} subtitle={t('Free WHO app · near and distance vision')} accessory="chevron" onClick={() => openUrl(LINKS.whoeyes)} />
     </Section>}
     <ThoughtTools />
+    {pp ? <PostpartumTools region={region} /> : ppAsk(prefs, st.nutrition?.profile?.sex) && <PostpartumInvite />}
     <Support region={region} />
     <Tips hub only="gentle" />
     <Section title={t('Where you live')} footer={t('Sets which checks show, the helplines and drink sizes. Found from your phone’s time zone until you choose.')}>
@@ -325,12 +329,12 @@ function TakeForm({ inst, restart }) {
           </div>
           {waist != null && !cmOk && <div className="small" style={{ color: 'var(--red)', marginTop: 6 }}>{t('Enter a waist between 40 and 200 cm (16 and 79 in)')}</div>}
         </>
-        : <div className={it.scale ? 'chips scale11' : 'chips'} role="group" aria-labelledby={'sc-q' + i} aria-describedby={it.pre ? 'sc-pre' + I.items.findIndex(x => x.pre === it.pre) : undefined} style={it.scale ? undefined : { flexWrap: 'wrap', overflowX: 'visible' }}>
-          {it.opts.map((o, j) => <button key={j} type="button" className={'chip nocap' + (a[i] === j ? ' on' : '')} aria-pressed={a[i] === j}
-            style={it.scale ? undefined : { flex: '0 1 auto', maxWidth: '100%', whiteSpace: 'normal', textAlign: 'left' }}
+        : <div className={it.scale ? 'chips scale11' : 'chips'} role="radiogroup" aria-labelledby={'sc-q' + i} aria-describedby={it.pre ? 'sc-pre' + I.items.findIndex(x => x.pre === it.pre) : undefined} style={it.scale ? undefined : { flexWrap: 'wrap', overflowX: 'visible' }}>
+          {it.opts.map((o, j) => <button key={j} type="button" className={'chip nocap' + (a[i] === j ? ' on' : '')} role="radio" aria-checked={a[i] === j}
+            style={it.scale ? undefined : { flex: '1 1 100%', maxWidth: '100%', minHeight: 44, whiteSpace: 'normal', textAlign: 'left' }}
             onClick={() => pick(i, a[i] === j ? null : j)}>{label(o.label)}</button>)}
         </div>}
-      {i === 8 && selfHarm(inst, a) && <SafetyCard region={region} announce />}
+      {i === HARM_ITEM[inst] && selfHarm(inst, a) && <SafetyCard region={region} inst={inst} announce />}
     </div>)}
     <div style={{ height: 16 }} />
     <Button variant="primary" aria-disabled={!done} style={done ? undefined : { opacity: 0.5 }} onClick={done ? save : goToMissing}>{t('See my result')}</Button>
@@ -367,6 +371,11 @@ function resultText(e) {
       ? t('Severe (20 to 27). Please see a doctor or counsellor soon. Depression can be treated, and help works. It is not a diagnosis.')
       : t('Severe (15 to 21). Please see a doctor or counsellor soon. Anxiety can be treated, and help works. It is not a diagnosis.')
   }[b]
+  if (e.inst === 'epds') return {
+    below: t('Below 10, under the usual cut-off. Take it again in two weeks if you like, and talk to your doctor or midwife if you are worried.'),
+    possible: t('10 to 12. Possible depression. Please talk it over with your doctor, midwife or health visitor. It is not a diagnosis, and help works.'),
+    likely: t('13 or more. Likely depression. Please see your doctor or midwife soon. Depression after having a baby is common and can be treated. It is not a diagnosis.')
+  }[b]
   return b === 'low' ? t('Low risk (under 30). Staying active keeps it that way.')
     : b === 'moderate' ? t('Moderate risk (30 to 50). More activity and a smaller waist lower it. Ask a doctor whether a blood sugar test makes sense for you.')
       : t('High risk (60 or more). Ask a doctor for a blood sugar test (HbA1c or fasting glucose). Only a blood test can show diabetes.')
@@ -384,7 +393,7 @@ function Result({ e, onDelete, noTitle }) {
   return <>
     {!noTitle && <h3>{nameOf(e.inst)}</h3>}
     <div className="small muted">{fmtDate(e.d, true)}</div>
-    {harm && <SafetyCard region={region} announce={!onDelete} />}
+    {harm && <SafetyCard region={region} inst={e.inst} announce={!onDelete} />}
     {e.inst !== 'ons4' && e.inst !== 'bigfive' && <div style={{ fontSize: 28, fontWeight: 600, margin: '8px 0', color: b.level === 'high' ? 'var(--orange)' : undefined }}>{scoreLine(e)}</div>}
     {I.everyDays > 0 && prev && <div className="small muted" style={{ margin: e.inst === 'ons4' ? '8px 0 6px' : '0 0 6px' }}>{e.inst === 'ons4' ? t('Life satisfaction since last time: {0} (higher is better)', diff) : I.better === 'up' ? t('Change since last time: {0} (higher is better)', diff) : t('Change since last time: {0} (lower is better)', diff)}</div>}
     {since?.n > 0 && <div className="small muted" style={{ marginBottom: 6 }}>{t('Since your last check · Sessions: {0} · Active minutes: {1}', since.n, since.minutes)}</div>}
@@ -393,8 +402,9 @@ function Result({ e, onDelete, noTitle }) {
       className={(i === 3 ? e.a[i] >= 6 : e.a[i] <= 4) ? 'sc-high' : ''} />)}</Section>}
     <div style={{ marginBottom: 10 }}>{resultText(e)}</div>
     {a1c && <div className="card small" style={{ marginBottom: 10 }}>{t('Your latest HbA1c in Labs: {0}% ({1}). A measured value tells you more than a risk score.', a1c.m.v, fmtDate(a1c.report.d))}</div>}
-    {b.level === 'high' && I.mental && !harm && <Support region={region} />}
+    {(b.level === 'high' || (e.inst === 'epds' && b.level === 'mid')) && I.mental && !harm && <Support region={region} />}
     {e.inst === 'lonely' && shown(e) === 9 && <LonelyCard />}
+    {e.inst === 'epds' && <PostpartumLines region={region} />}
     {isLatest && !I.noTips && <Tips fresh={noTitle} inst={e.inst} />}
     <div className="small dim" style={{ margin: '10px 0' }}>{t('Source: {0}', I.source)}</div>
     <Button variant="plain" size="sm" icon="link" onClick={() => openUrl(I.url)}>{t('About this questionnaire')}</Button>
@@ -416,7 +426,7 @@ export const selfChecksSheet = () => ui().openSheet(() => <SelfChecks />)
 // Home card: how many checks are due, never which ones or their scores (Home can be screenshotted
 // and seen over a shoulder; the hub and My Stats name them)
 export function SelfChecksHomeCard({ S }) {
-  const prefs = S.selfcheckPrefs, due = dueChecks(S.selfchecks, todayISO(), visibleChecks(prefs))
+  const prefs = S.selfcheckPrefs, due = dueChecks(S.selfchecks, todayISO(), visibleChecks(prefs, undefined, ppOf(S)))
   // no aria-label: TalkBack reads the title and which checks are due
   return <button type="button" className="card tappable wind-card" onClick={selfChecksSheet}>
     <span className="lrow-i" style={{ '--tint': 'var(--indigo)' }}><Icon name="clipboard" /></span>
@@ -429,9 +439,9 @@ export function SelfChecksHomeCard({ S }) {
 }
 
 // My Stats: the latest result of each questionnaire taken; scores on screen, so the screen goes private
-function StatsResults({ list, prefs }) {
+function StatsResults({ list, prefs, pp }) {
   usePrivate()
-  const today = todayISO(), vis = visibleChecks(prefs)   // a hidden check is listed but never "Due"
+  const today = todayISO(), vis = visibleChecks(prefs, undefined, pp)   // a hidden check is listed but never "Due"
   return <Section>
     {INST_IDS.map(inst => lastOf(list, inst)).filter(Boolean).map(e => {
       // a self-harm answer is flagged whatever the total, as the result sheet's support card is
@@ -450,7 +460,7 @@ export function SelfChecksStatsCard({ S }) {
       <span><b>{t('Self-checks')}</b><br /><span className="muted small">{(healthShown(prefs) ? t('Wellbeing, mood, anxiety, ADHD, alcohol and diabetes risk questionnaires') : t('Wellbeing, loneliness and personality questionnaires'))}</span></span>
       <Icon name="chevronRight" />
     </button>
-    {list.length > 0 && <StatsResults list={list} prefs={prefs} />}
+    {list.length > 0 && <StatsResults list={list} prefs={prefs} pp={ppOf(S)} />}
   </>
 }
 
