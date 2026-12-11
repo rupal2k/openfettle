@@ -4,12 +4,15 @@
 // The JSON is untrusted input: only shapes the screen can render are kept, and the YouTube link
 // is built from a checked id, never taken from the file.
 export const LIB_BASE = import.meta.env?.VITE_LIBRARY_BASE || 'https://openfettle-library.pages.dev/'
+// The built-in sections, used when the list carries none (or a broken set); the list's own
+// sections (managed in the library admin) replace them, so new sections need no app release
 export const SECTIONS = [
   ['form', 'Form and technique'], ['workouts', 'Follow-along workouts'],
   ['mobility', 'Warm-up, mobility and yoga'], ['calm', 'Breathing and calm'], ['food', 'Food basics'],
 ]
 const ID = /^[A-Za-z0-9_-]{11}$/
-const KNOWN = new Set(SECTIONS.map(([id]) => id))
+const SECTION_ID = /^[a-z][a-z0-9-]{1,23}$/
+const MAX_SECTIONS = 20
 const MAX = 200
 const MAX_BYTES = 512 * 1024   // 26 videos are ~10 KB; anything this big is broken or not ours
 const HOUR = 3600e3
@@ -20,17 +23,26 @@ export const watchUrl = id => 'https://www.youtube.com/watch?v=' + id
 export const thumbUrl = id => LIB_BASE + 'thumbs/' + id + '.webp'
 
 const str = (v, max) => typeof v === 'string' && v.length > 0 && v.length <= max
-const video = v => v && typeof v === 'object' && typeof v.id === 'string' && ID.test(v.id) && str(v.title, 140) && str(v.creator, 60)
-  && Number.isInteger(v.seconds) && v.seconds >= 1 && v.seconds <= 14400 && KNOWN.has(v.section)
+const video = known => v => v && typeof v === 'object' && typeof v.id === 'string' && ID.test(v.id) && str(v.title, 140) && str(v.creator, 60)
+  && Number.isInteger(v.seconds) && v.seconds >= 1 && v.seconds <= 14400 && known.has(v.section)
 
-// { updated, videos } or null for anything it can't trust
+// [[id, name]] from the list, or the built-in set when it has none that can be trusted
+function parseSections(raw) {
+  if (!Array.isArray(raw) || !raw.length || raw.length > MAX_SECTIONS) return SECTIONS
+  const out = raw.filter(s => s && typeof s === 'object' && typeof s.id === 'string' && SECTION_ID.test(s.id) && str(s.name, 40))
+    .map(s => [s.id, s.name])
+  return out.length === raw.length && new Set(out.map(([id]) => id)).size === out.length ? out : SECTIONS
+}
+
+// { updated, sections, videos } or null for anything it can't trust
 export function parseLibrary(raw) {
   if (!raw || typeof raw !== 'object' || raw.v !== 1 || !Array.isArray(raw.videos) || raw.videos.length > MAX) return null
-  const videos = raw.videos.filter(video)
+  const sections = parseSections(raw.sections)
+  const videos = raw.videos.filter(video(new Set(sections.map(([id]) => id))))
     .map(v => ({ id: v.id, title: v.title, creator: v.creator, seconds: v.seconds, section: v.section, lang: v.lang === 'hi' ? 'hi' : 'en' }))
   if (!videos.length) return null   // nothing usable: never let it replace a good saved copy
   const day = typeof raw.updated === 'string' ? raw.updated.slice(0, 10) : ''
-  return { updated: /^\d{4}-\d{2}-\d{2}$/.test(day) && !isNaN(Date.parse(day)) ? day : '', videos }
+  return { updated: /^\d{4}-\d{2}-\d{2}$/.test(day) && !isNaN(Date.parse(day)) ? day : '', sections, videos }
 }
 
 async function openCache() {

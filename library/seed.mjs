@@ -8,7 +8,7 @@ const lib = await (await fetch(base + 'library.json', { cache: 'no-store' })).js
 const q = s => "'" + String(s).replaceAll("'", "''") + "'"
 const sql = []
 for (const v of lib.videos) {
-  const errs = validate(v)
+  const errs = validate(v, lib.sections.map(s => s.id))
   if (errs.length) throw new Error(`${v.id}: ${errs.join('; ')}`)
   const r = await fetch(`${base}thumbs/${v.id}.webp`)
   if (!r.ok) throw new Error(`${v.id}: thumbnail HTTP ${r.status}`)

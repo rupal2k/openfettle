@@ -1,12 +1,9 @@
 // Admin page for the video library: talks only to /api on this site (behind Cloudflare Access).
-const SECTIONS = [['form', 'Form and technique'], ['workouts', 'Follow-along workouts'],
-  ['mobility', 'Warm-up, mobility and yoga'], ['calm', 'Breathing and calm'], ['food', 'Food basics']]
 const $ = id => document.getElementById(id)
 const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
-const say = (text, kind = '') => { $('msg').textContent = text; $('msg').className = kind }
-
-$('section').add(new Option('Choose a section', ''))
-for (const [id, name] of SECTIONS) $('section').add(new Option(name, id))
+const say = (text, kind = '', el = 'msg') => { $(el).textContent = text; $(el).className = kind }
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n }
+let sections = [], draft = [], counts = {}
 
 async function api(path, opts = {}) {
   const r = await fetch('/api/' + path, { ...opts, headers: { 'Content-Type': 'application/json' } })
@@ -16,33 +13,79 @@ async function api(path, opts = {}) {
   return body
 }
 
+function fillSectionSelect(select, value) {
+  select.replaceChildren(...(value ? [] : [new Option('Choose a section', '')]), ...sections.map(s => new Option(s.name, s.id)))
+  select.value = value ?? ''
+}
+
 async function refresh() {
-  const { max, videos } = await api('videos')
-  $('count').textContent = `${videos.length} of ${max} videos.`
+  const res = await api('videos'), videos = res.videos
+  sections = res.sections; draft = sections.map(s => ({ ...s }))
+  counts = Object.fromEntries(sections.map(s => [s.id, videos.filter(v => v.section === s.id).length]))
+  $('count').textContent = `${videos.length} of ${res.max} videos.`
+  fillSectionSelect($('section'), $('section').value || '')
+  drawSections()
   const list = $('list'); list.replaceChildren()
-  for (const [id, name] of SECTIONS) {
-    const vids = videos.filter(v => v.section === id)
+  for (const sec of sections) {
+    const vids = videos.filter(v => v.section === sec.id)
     if (!vids.length) continue
-    const h = document.createElement('h2'); h.textContent = `${name} (${vids.length})`
-    const ul = document.createElement('ul')
+    const ul = el('ul')
     for (const v of vids) {
-      const li = document.createElement('li'), img = new Image(), text = document.createElement('span'), del = document.createElement('button')
-      img.src = `/thumbs/${v.id}.webp`; img.alt = ''; img.loading = 'lazy'
-      const a = document.createElement('a'); a.href = 'https://www.youtube.com/watch?v=' + v.id; a.target = '_blank'; a.rel = 'noopener'
-      a.textContent = v.title; a.style.color = 'inherit'
-      const meta = document.createElement('div'); meta.className = 'c'; meta.textContent = `${v.creator} · ${fmt(v.seconds)} · ${v.lang} · added ${v.approved}`
-      text.append(a, meta)
-      del.className = 'del'; del.textContent = 'Delete'; del.setAttribute('aria-label', 'Delete ' + v.title)
+      const img = el('img', { src: `/thumbs/${v.id}.webp`, alt: '', loading: 'lazy' })
+      const a = el('a', { href: 'https://www.youtube.com/watch?v=' + v.id, target: '_blank', rel: 'noopener', textContent: v.title })
+      a.style.color = 'inherit'
+      const meta = el('div', { className: 'c', textContent: `${v.creator} · ${fmt(v.seconds)} · ${v.lang} · added ${v.approved}` })
+      const move = el('select'); move.setAttribute('aria-label', 'Section for ' + v.title); fillSectionSelect(move, v.section)
+      move.onchange = async () => {
+        move.disabled = true
+        try { await api('videos/' + v.id, { method: 'PATCH', body: JSON.stringify({ section: move.value }) }); say(`Moved: ${v.title}`, 'ok'); await refresh() }
+        catch (e) { say(e.message, 'err'); move.value = v.section; move.disabled = false }
+      }
+      const del = el('button', { className: 'del', textContent: 'Delete' }); del.setAttribute('aria-label', 'Delete ' + v.title)
       del.onclick = async () => {
         if (!confirm(`Delete "${v.title}" from the library?`)) return
         del.disabled = true
         try { await api('videos/' + v.id, { method: 'DELETE' }); say('Deleted: ' + v.title, 'ok'); await refresh() }
         catch (e) { say(e.message, 'err'); del.disabled = false }
       }
-      li.append(img, text, del); ul.append(li)
+      ul.append(el('li', {}, img, el('span', {}, a, meta, move), del))
     }
-    list.append(h, ul)
+    list.append(el('h2', { textContent: `${sec.name} (${vids.length})` }), ul)
   }
+}
+
+// --- Sections: edit a draft copy, then save the whole ordered list at once
+const slug = (name, taken) => {
+  let id = name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 20)
+  if (!/^[a-z][a-z0-9-]{1,}$/.test(id)) id = 's-' + Date.now().toString(36)   // e.g. a Hindi name
+  for (let n = 2, base = id; taken.includes(id); n++) id = `${base}-${n}`
+  return id
+}
+function drawSections() {
+  const ul = $('secs'); ul.replaceChildren()
+  draft.forEach((s, i) => {
+    const name = el('input', { value: s.name, maxLength: 40, required: true }); name.setAttribute('aria-label', 'Section name')
+    name.oninput = () => { s.name = name.value }
+    const btn = (text, label, fn, disabled) => { const b = el('button', { type: 'button', className: 'del', textContent: text, disabled }); b.setAttribute('aria-label', label); b.onclick = fn; return b }
+    const swap = j => { [draft[i], draft[j]] = [draft[j], draft[i]]; drawSections() }
+    const n = counts[s.id] || 0
+    ul.append(el('li', {}, name,
+      btn('↑', 'Move up: ' + s.name, () => swap(i - 1), i === 0),
+      btn('↓', 'Move down: ' + s.name, () => swap(i + 1), i === draft.length - 1),
+      btn(n ? `${n} videos` : 'Remove', n ? `${s.name} has ${n} videos; move or delete them to remove it` : 'Remove ' + s.name, () => { draft.splice(i, 1); drawSections() }, n > 0)))
+  })
+}
+$('secadd').onclick = () => {
+  const name = $('secname').value.trim()
+  if (!name) return $('secname').focus()
+  draft.push({ id: slug(name, draft.map(s => s.id)), name }); $('secname').value = ''; drawSections()
+  say('Press Save sections to publish.', '', 'smsg')
+}
+$('secsave').onclick = async () => {
+  $('secsave').disabled = true; say('Saving…', '', 'smsg')
+  try { await api('sections', { method: 'PUT', body: JSON.stringify(draft) }); say('Sections saved.', 'ok', 'smsg'); await refresh() }
+  catch (e) { say(e.message, 'err', 'smsg') }
+  finally { $('secsave').disabled = false }
 }
 
 $('look').onclick = async () => {

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { parseLibrary, loadLibrary, watchUrl, thumbUrl, SECTIONS, LIB_BASE } from './library.js'
 
 // the catalogue the Pages build writes, built from the approved list
-const entries = JSON.parse(readFileSync(new URL('../../../library/videos.json', import.meta.url), 'utf8'))
+const entries = JSON.parse(readFileSync(new URL('./library.fixture.json', import.meta.url), 'utf8'))   // the first approved list (26)
 const catalogue = (videos = entries) => ({ v: 1, updated: '2026-11-30', sections: SECTIONS.map(([id, name]) => ({ id, name })), videos })
 const one = over => ({ ...entries[0], ...over })
 
@@ -36,6 +36,17 @@ describe('parseLibrary', () => {
       one({ id: 'ccccccccccc', section: 'dance' }), one({ id: 'ddddddddddd', title: 'x'.repeat(141) }), one({ id: 'eeeeeeeeeee', creator: '' })]
     const lib = parseLibrary(catalogue([...bad, entries[1]]))
     expect(lib.videos.map(v => v.id)).toEqual([entries[1].id])
+  })
+  it('takes its sections from the list, so new ones need no app release', () => {
+    const sections = [{ id: 'recipes', name: 'Healthy recipes' }, { id: 'form', name: 'Technique' }]
+    const lib = parseLibrary({ ...catalogue([one({ id: 'aaaaaaaaaaa', section: 'recipes' }), one({ id: 'bbbbbbbbbbb', section: 'food' }), entries[0]]), sections })
+    expect(lib.sections).toEqual([['recipes', 'Healthy recipes'], ['form', 'Technique']])
+    expect(lib.videos.map(v => v.section)).toEqual(['recipes', entries[0].section].filter(s => s !== 'food'))
+  })
+  it('falls back to the built-in sections when the list has none it can trust', () => {
+    for (const sections of [undefined, [], 'x', [{ id: 'Bad Id', name: 'x' }], [{ id: 'ok', name: 'x'.repeat(41) }],
+      [{ id: 'dup', name: 'A' }, { id: 'dup', name: 'B' }], Array.from({ length: 21 }, (_, i) => ({ id: 's' + i, name: 'S' + i }))])
+      expect(parseLibrary({ ...catalogue(), sections }).sections, JSON.stringify(sections)?.slice(0, 40)).toBe(SECTIONS)
   })
 })
 

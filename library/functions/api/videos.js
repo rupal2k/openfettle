@@ -1,10 +1,10 @@
-import { listVideos, validate, youtubeId, today, touch, MAX_VIDEOS } from '../../src/lib.js'
+import { listVideos, listSections, validate, youtubeId, today, touch, MAX_VIDEOS } from '../../src/lib.js'
 import { lookup, thumbnail } from '../../src/youtube.js'
 
 const json = (body, status = 200) => Response.json(body, { status })
 
 export async function onRequestGet({ env }) {
-  return json({ max: MAX_VIDEOS, videos: await listVideos(env.DB) })
+  return json({ max: MAX_VIDEOS, sections: await listSections(env.DB), videos: await listVideos(env.DB) })
 }
 
 // Add one video: { link, title, seconds, section, lang }. Creator and channel always come from YouTube.
@@ -20,7 +20,7 @@ export async function onRequestPost({ request, env }) {
   if (!yt) return json({ error: 'YouTube does not know this video, or it cannot be shared' }, 400)
   const v = { id, title: String(body.title || yt.title).trim(), creator: yt.creator.slice(0, 60), channel: yt.channel,
     seconds: Number(body.seconds) || yt.seconds, section: body.section, lang: body.lang, approved: today() }
-  const errs = validate(v)
+  const errs = validate(v, (await listSections(env.DB)).map(s => s.id))
   if (errs.length) return json({ error: errs.join('; ') }, 400)
   const img = await thumbnail(id)
   if (!img) return json({ error: 'Could not fetch the thumbnail from YouTube; try again' }, 502)

@@ -1,13 +1,28 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { validate, youtubeId, page, length, verifyAccess } from './lib.js'
+import { validate, validateSections, youtubeId, page, length, verifyAccess } from './lib.js'
 
 const good = { id: 'vEeUxE4txs8', title: 'A', creator: 'B', channel: 'https://www.youtube.com/@b', seconds: 60, section: 'food', lang: 'en', approved: '2026-12-11' }
 
+const ids = ['form', 'food']
 test('validate', () => {
-  assert.deepEqual(validate(good), [])
-  assert.equal(validate({ ...good, section: 'x', seconds: 0, channel: 'http://evil.example' }).length, 3)
-  assert.equal(validate({ ...good, title: 'x'.repeat(141) }).length, 1)
+  assert.deepEqual(validate(good, ids), [])
+  assert.equal(validate({ ...good, section: 'x', seconds: 0, channel: 'http://evil.example' }, ids).length, 3)
+  assert.equal(validate({ ...good, title: 'x'.repeat(141) }, ids).length, 1)
+  assert.equal(validate(good, ['form']).length, 1, 'section that no longer exists')
+})
+
+test('validateSections', () => {
+  const ok = [{ id: 'food', name: 'Food basics' }, { id: 'recipes', name: 'Healthy recipes' }]
+  assert.deepEqual(validateSections(ok), [])
+  assert.ok(validateSections([]).length, 'empty')
+  assert.ok(validateSections('x').length, 'not a list')
+  assert.ok(validateSections([...ok, { id: 'recipes', name: 'Other' }]).length, 'duplicate id')
+  assert.ok(validateSections([...ok, { id: 'other', name: 'healthy RECIPES' }]).length, 'duplicate name')
+  assert.ok(validateSections([{ id: 'Bad Id', name: 'x' }]).length, 'bad id')
+  assert.ok(validateSections([{ id: 'ok', name: ' ' }]).length, 'blank name')
+  assert.ok(validateSections([{ id: 'ok', name: 'x'.repeat(41) }]).length, 'long name')
+  assert.ok(validateSections(Array.from({ length: 21 }, (_, i) => ({ id: 's' + i, name: 'S' + i }))).length, 'too many')
 })
 
 test('youtubeId', () => {

@@ -1,22 +1,22 @@
 // Shared code for the library's Pages Functions: the D1 table is the list, these turn it into
 // the library.json the app reads (same shape build.py used to write), the public page, and
 // the checks every new video must pass.
-export const SECTIONS = [['form', 'Form and technique'], ['workouts', 'Follow-along workouts'],
-  ['mobility', 'Warm-up, mobility and yoga'], ['calm', 'Breathing and calm'], ['food', 'Food basics']]
 export const ID = /^[A-Za-z0-9_-]{11}$/
 export const MAX_VIDEOS = 200   // the app rejects the whole list above this (frontend/src/lib/library.js MAX)
+export const MAX_SECTIONS = 20   // and SECTION_ID / 40-character names: the same limits as the app's parseLibrary
+export const SECTION_ID = /^[a-z][a-z0-9-]{1,23}$/
 const LANGS = ['en', 'hi']
 const COLS = 'id, title, creator, channel, seconds, section, lang, approved'
 
-// Error messages for one video; empty means it can be saved
-export function validate(v) {
+// Error messages for one video; empty means it can be saved. sectionIds: the sections that exist now.
+export function validate(v, sectionIds) {
   const errs = []
   if (!ID.test(v.id ?? '')) errs.push('bad YouTube id')
   if (!(typeof v.title === 'string' && v.title.length > 0 && v.title.length <= 140)) errs.push('title must be 1-140 characters')
   if (!(typeof v.creator === 'string' && v.creator.length > 0 && v.creator.length <= 60)) errs.push('creator must be 1-60 characters')
   if (!(typeof v.channel === 'string' && v.channel.startsWith('https://www.youtube.com/'))) errs.push('channel must be a https://www.youtube.com/ URL')
   if (!(Number.isInteger(v.seconds) && v.seconds >= 1 && v.seconds <= 14400)) errs.push('length must be 1 second to 4 hours')
-  if (!SECTIONS.some(([s]) => s === v.section)) errs.push('unknown section')
+  if (!sectionIds.includes(v.section)) errs.push('unknown section')
   if (!LANGS.includes(v.lang)) errs.push('language must be en or hi')
   if (!/^\d{4}-\d{2}-\d{2}$/.test(v.approved ?? '')) errs.push('approved date missing')
   return errs
@@ -41,9 +41,29 @@ export async function listVideos(db) {
   return (await db.prepare(`SELECT ${COLS} FROM videos ORDER BY rowid`).all()).results
 }
 
+export async function listSections(db) {
+  return (await db.prepare('SELECT id, name FROM sections ORDER BY pos').all()).results
+}
+
 export async function catalogue(db) {
   const updated = (await db.prepare("SELECT v FROM meta WHERE k = 'updated'").first('v')) ?? today()
-  return { v: 1, updated, sections: SECTIONS.map(([id, name]) => ({ id, name })), videos: await listVideos(db) }
+  return { v: 1, updated, sections: await listSections(db), videos: await listVideos(db) }
+}
+
+// Error messages for a full, ordered section list [{ id, name }]; empty means it can be saved
+export function validateSections(list) {
+  if (!Array.isArray(list) || !list.length) return ['keep at least one section']
+  const errs = []
+  if (list.length > MAX_SECTIONS) errs.push(`at most ${MAX_SECTIONS} sections`)
+  const ids = new Set(), names = new Set()
+  for (const s of list) {
+    const name = typeof s?.name === 'string' ? s.name.trim() : ''
+    if (!SECTION_ID.test(s?.id ?? '')) errs.push(`bad section id ${JSON.stringify(s?.id)}`)
+    if (!name || name.length > 40) errs.push('section names must be 1-40 characters')
+    if (ids.has(s?.id) || names.has(name.toLowerCase())) errs.push(`"${name}" appears twice`)
+    ids.add(s?.id); names.add(name.toLowerCase())
+  }
+  return errs
 }
 
 export const touch = db => db.prepare("INSERT INTO meta (k, v) VALUES ('updated', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(today())

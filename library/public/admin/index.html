@@ -21,6 +21,10 @@ button:disabled{opacity:.5;cursor:default}
 ul{padding:0}li{list-style:none;display:flex;gap:12px;align-items:center;margin:0 0 12px}
 img{width:120px;height:68px;border-radius:6px;object-fit:cover;flex:none;background:#161a20}
 li span{flex:1;min-width:0}
+li select{margin-top:6px;min-height:36px;padding:4px 8px;font-size:14px}
+#secs li input{flex:1}
+details{margin-top:24px;padding:12px 16px;border:1px solid #2c313a;border-radius:12px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px}
+#smsg.err{color:#ffb4ab}#smsg.ok{color:#a8dab5}
 </style>
 </head>
 <body>
@@ -42,6 +46,15 @@ li span{flex:1;min-width:0}
   </fieldset>
   <p id="msg" role="status" aria-live="polite"></p>
 </form>
+
+<details id="sections">
+  <summary><h2 style="display:inline">Sections</h2> <span class="c">(the app's filter chips)</span></summary>
+  <p class="c">Rename, reorder, add or remove, then Save. A section with videos can't be removed. Older app versions show only the original five sections; new ones appear after the next app update.</p>
+  <ul id="secs"></ul>
+  <div class="row"><input id="secname" maxlength="40" placeholder="New section name" aria-label="New section name"><button type="button" id="secadd">Add section</button></div>
+  <p><button type="button" id="secsave">Save sections</button></p>
+  <p id="smsg" role="status" aria-live="polite"></p>
+</details>
 
 <div id="list"></div>
 <script src="admin.js"></script>

@@ -3,7 +3,7 @@
 // closing it returns here. Nothing here loads anything from YouTube before that tap.
 import { useEffect, useState } from 'react'
 import { t } from '../lib/i18n.js'
-import { loadLibrary, SECTIONS, openVideo, thumbUrl } from '../lib/library.js'
+import { loadLibrary, openVideo, thumbUrl } from '../lib/library.js'
 import { fmtSec } from '../lib/history.js'
 import { fmtDate } from '../lib/format.js'
 import Icon from '../components/Icon.jsx'
@@ -30,7 +30,7 @@ export default function Videos() {
     <Button size="sm" variant="tinted" onClick={load}>{t('Try again')}</Button>
   </div>
 
-  const present = SECTIONS.filter(([id]) => lib.videos.some(v => v.section === id))
+  const present = lib.sections.filter(([id]) => lib.videos.some(v => v.section === id))
   const shown = lib.videos.filter(v => !sec || v.section === sec)
   const chip = (id, label) => <button key={id || 'all'} type="button" className={'chip nocap' + (sec === id ? ' on' : '')}
     aria-pressed={sec === id} onClick={() => setSec(id)}>{label}</button>
