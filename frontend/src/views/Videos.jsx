@@ -7,40 +7,43 @@ import { useStore } from '../store/useStore.js'
 import { t } from '../lib/i18n.js'
 import { loadAll, openVideo, thumbUrl, quizKey } from '../lib/library.js'
 import { fmtSec } from '../lib/history.js'
-import { fmtDate } from '../lib/format.js'
+import { fmtDate, tileInk } from '../lib/format.js'
 import { articleSheet, openVideoQuiz } from '../library-sheets.jsx'
 import Icon from '../components/Icon.jsx'
 import { Button } from '../components/ui.jsx'
 
-const THUMB = { width: 89, height: 50, borderRadius: 9, objectFit: 'cover', flex: 'none', background: 'var(--surface-2)' }
-const ROW = { width: '100%', textAlign: 'left', font: 'inherit', color: 'inherit' }
-
-function Thumb({ item }) {
-  const [broken, setBroken] = useState(false)
-  if (item.kind === 'article') return <div className="thumb thumb-x" style={THUMB} aria-hidden="true"><Icon name="list" /></div>
-  if (broken) return <div className="thumb thumb-x" style={THUMB} aria-hidden="true"><Icon name="play" /></div>
-  return <img src={thumbUrl(item.id, item.src.base)} alt="" loading="lazy" style={THUMB} onError={() => setBroken(true)} />
+// Tile text: black or white, whichever reads better on the theme colour (--on-acc falls under
+// 4.5:1 on red, sky, violet and pink, fine for a button label but not for a title)
+function accentInk() {
+  if (typeof document === 'undefined') return undefined
+  const probe = document.createElement('span'); probe.style.color = 'var(--acc)'; document.body.append(probe)
+  const c = getComputedStyle(probe).color; probe.remove()
+  return tileInk(c)
 }
 
-function Row({ item, best }) {
+// Classic Windows Phone tiles in the person's own theme colour:
+// a wide tile per Featured item and per section lead, squares after it. A video is a photo tile.
+function Tile({ item, best, wide }) {
+  const [broken, setBroken] = useState(false)
   const video = item.kind === 'video'
-  const meta = video ? `${item.creator} · ${fmtSec(item.seconds)}` : `${t('{0} min read', item.minutes)} · ${item.summary}`
-  const score = best ? t('Best {0}/{1}', best.best, best.of) : null
-  // minmax(0, 1fr): a grid column otherwise grows to its widest line and pushes the row off a phone screen
-  return <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 6 }}>
-    <button type="button" className="item" style={ROW} onClick={() => video ? openVideo(item.id) : articleSheet(item)}
-      aria-label={[item.title, video ? item.creator : t('Article'), video ? fmtSec(item.seconds) : t('{0} min read', item.minutes), item.src.name].filter(Boolean).join(', ')}>
-      <Thumb item={item} />
-      <div className="grow" style={{ minWidth: 0 }}>
-        <div className="tt">{item.title}</div>
-        <div className="ss" style={video ? { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }
-          : { overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflowWrap: 'anywhere' }}>{meta}</div>
-        {(item.src.name || item.quiz) && <div style={{ marginTop: 4, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-          {item.src.name && <span className="tag nocap">{item.src.name}</span>}
-          {item.quiz && <span className="tag nocap">{score || t('Quiz')}</span>}
-        </div>}
-      </div>
-      <Icon name="chevronRight" className="chev" />
+  const photo = video && !broken
+  const quiz = item.quiz ? (best ? t('Best {0}/{1}', best.best, best.of) : t('Quiz')) : null
+  return <div className={'wtile-cell' + (wide || (video && item.quiz) ? ' wide' : '')}>
+    <button type="button" className={'wtile' + (wide ? ' wide' : '') + (photo ? ' photo' : '')}
+      onClick={() => video ? openVideo(item.id) : articleSheet(item)}
+      aria-label={[item.title, video ? item.creator : t('Article'), video ? fmtSec(item.seconds) : t('{0} min read', item.minutes), item.src.name, quiz].filter(Boolean).join(', ')}>
+      {photo && <img src={thumbUrl(item.id, item.src.base)} alt="" loading="lazy" onError={() => setBroken(true)} />}
+      <span className="wt-top" aria-hidden="true">
+        {!photo && <Icon name={video ? 'play' : 'list'} />}
+        <span className="wt-sp" />
+        {video && <span className="wt-pill">{fmtSec(item.seconds)}</span>}
+        {quiz && <span className="wt-pill">{quiz}</span>}
+      </span>
+      <span className="wt-foot">
+        <span className="wt-title">{item.title}</span>
+        {wide && !video && item.summary && <span className="wt-sum">{item.summary}</span>}
+        <span className="wt-meta">{[video ? item.creator : t('{0} min read', item.minutes), item.src.name].filter(Boolean).join(' · ')}</span>
+      </span>
     </button>
     {/* an article's quiz is at the end of the article; a video's has its own button */}
     {video && item.quiz && <Button size="sm" variant="tinted" icon="checkCircle" onClick={() => openVideoQuiz(item)}
@@ -69,22 +72,23 @@ export default function Videos({ kind = 'video' }) {
   const present = lib.sections.filter(([id]) => items.some(v => v.section === id))
   const shown = items.filter(v => !sec || v.section === sec)
   const featured = sec ? [] : lib.featured.filter(i => i.kind === kind)
-  const row = i => <Row key={i.src.key + i.id} item={i} best={i.quiz ? quizBest?.[quizKey(i)] : null} />
+  const ink = accentInk()
+  const tile = (i, n) => <Tile key={i.src.key + i.id} item={i} wide={n === -1 || n === 0} best={i.quiz ? quizBest?.[quizKey(i)] : null} />
   const chip = (id, label) => <button key={id || 'all'} type="button" className={'chip nocap' + (sec === id ? ' on' : '')}
     aria-pressed={sec === id} onClick={() => setSec(id)}>{label}</button>
   return <>
     {lib.stale && <div className="small dim" style={{ marginBottom: 8 }}>{lib.updated ? t('Offline: showing the list from {0}', fmtDate(lib.updated)) : t('Offline: showing the saved list')}</div>}
-    {present.length > 1 && <div className="chips" role="group" aria-label={kind === 'video' ? t('Video topics') : t('Article topics')} style={{ marginBottom: 6 }}>
+    {present.length > 1 && <div className="chips chips-glass" role="group" aria-label={kind === 'video' ? t('Video topics') : t('Article topics')} style={{ marginBottom: 6 }}>
       {chip('', t('All'))}
       {present.map(([id, name]) => chip(id, t(name)))}
     </div>}
     {featured.length > 0 && <section>
       <h4 className="sec" aria-level={2}>{t('Featured')}</h4>
-      <div className="list">{featured.map(row)}</div>
+      <div className="wtiles" style={{ '--tile-ink': ink }}>{featured.map(i => tile(i, -1))}</div>
     </section>}
     {(sec ? present.filter(([id]) => id === sec) : present).map(([id, name]) => <section key={id}>
       <h4 className="sec" aria-level={2}>{t(name)}</h4>
-      <div className="list">{shown.filter(v => v.section === id).map(row)}</div>
+      <div className="wtiles" style={{ '--tile-ink': ink }}>{shown.filter(v => v.section === id).map((v, n) => tile(v, n))}</div>
     </section>)}
     <div className="small dim" style={{ marginTop: 14 }}>{kind === 'video'
       ? t('Videos by independent creators on YouTube. OpenFettle isn’t affiliated with them and doesn’t check every claim.')

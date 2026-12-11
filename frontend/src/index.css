@@ -371,10 +371,10 @@ h4.sec,.sect-t{
   padding:7px 6px calc(6px + var(--sab));
   /* 94%: at large system font sizes big page text ghosted through an 84% bar behind the labels */
   background:color-mix(in srgb,var(--bg-el) 94%,transparent);
-  backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);
+  backdrop-filter:saturate(180%) blur(24px);
   border-top:1px solid var(--sep-op);
 }
-:root[data-theme="light"] #tabbar{background:rgba(247,251,250,.85)}
+:root[data-theme="light"] #tabbar{background:rgba(247,251,250,.94)}
 #tabbar button{
   flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
   color:var(--label-3);font-size:11px;font-weight:500;letter-spacing:.005em;padding-top:3px;
@@ -660,7 +660,7 @@ body.resting #startfab{bottom:calc(240px + var(--sab))}
   position:absolute;bottom:9px;display:inline-flex;align-items:center;gap:4px;
   background:rgba(0,0,0,.45);color:#fff;border-radius:99px;padding:5px 11px;
   font-size:12px;font-weight:500;
-  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  backdrop-filter:blur(12px);
 }
 .exmedia .gifhint{right:9px}
 .exmedia .giftoggle{left:9px}
@@ -737,7 +737,7 @@ body.resting #startfab{bottom:calc(240px + var(--sab))}
   /* nearly opaque: the set rows underneath were reading through the old 82% and made the
      clock hard to pick out mid-set. The blur stays, so it still sits above the page. */
   background:color-mix(in srgb,var(--surface) 97%,transparent);
-  backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);
+  backdrop-filter:saturate(180%) blur(24px);
   border-radius:var(--r-lg);padding:12px 14px;
   display:flex;align-items:center;gap:12px;
   box-shadow:0 12px 34px -8px rgba(0,0,0,.55);
@@ -770,7 +770,7 @@ body.resting #startfab{bottom:calc(240px + var(--sab))}
 #modal-root.open{display:block}
 .mback{
   position:absolute;inset:0;background:rgba(0,0,0,.4);
-  backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);
+  backdrop-filter:blur(2px);
   touch-action:none;overscroll-behavior:none;
 }
 .sheet{
@@ -947,7 +947,7 @@ body.resting #startfab{bottom:calc(240px + var(--sab))}
   position:fixed;left:50%;transform:translateX(-50%) translateY(6px);
   bottom:calc(96px + var(--sab));z-index:200;
   background:color-mix(in srgb,var(--surface-2) 88%,transparent);
-  backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
+  backdrop-filter:saturate(180%) blur(20px);
   border-radius:99px;padding:11px 20px;font-size:15px;font-weight:500;
   box-shadow:0 10px 30px -6px rgba(0,0,0,.5);
   opacity:0;pointer-events:none;transition:opacity var(--med),transform var(--med) var(--ease);
@@ -1169,3 +1169,53 @@ body.resting #startfab{bottom:calc(240px + var(--sab))}
 
 /* The name OpenFettle, wherever it stands as the brand: always Sora Bold */
 .wordmark { font-family: 'Sora', var(--font, sans-serif); font-weight: 700; letter-spacing: 0; }
+
+/* ===================== LIBRARY TILES (classic Windows Phone) =====================
+   Flat tiles in the person's theme colour: no shadow, square corners, 6px gutters, the
+   title set bottom-left. A video is a photo tile with a dark fade under its title. */
+.wtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:6px}
+.wtile-cell{display:grid;gap:6px;min-width:0}
+.wtile-cell.wide{grid-column:1 / -1}
+.wtile{
+  position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;
+  aspect-ratio:1;width:100%;min-width:0;padding:10px 11px 11px;border-radius:2px;text-align:left;
+  font:inherit;background:var(--acc);color:var(--tile-ink,var(--on-acc));border:0;
+  transition:transform var(--fast) cubic-bezier(.2,.8,.2,1),filter var(--fast);
+}
+.wtile.wide{aspect-ratio:2.06}
+.wtile:active{transform:scale(.97)}
+.wtile:focus-visible{outline:3px solid var(--label);outline-offset:2px}
+.wtile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--surface-2)}
+.wtile.photo{color:#fff}
+.wtile.photo::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.9),rgba(0,0,0,.72) 42%,rgba(0,0,0,.18) 78%,rgba(0,0,0,.28))}
+.wtile.photo .wt-title{-webkit-line-clamp:3;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.wtile.photo.wide .wt-title{-webkit-line-clamp:2}
+.wtile .wt-top,.wtile .wt-foot{position:relative;z-index:1;display:flex;min-width:0}
+.wtile .wt-top{align-items:center;gap:6px}
+.wtile .wt-sp{flex:1}
+.wtile .wt-top .icn{font-size:22px}
+.wtile .wt-foot{flex-direction:column;gap:3px}
+.wtile .wt-title{
+  font-size:16px;font-weight:600;line-height:1.2;letter-spacing:-.012em;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;
+}
+.wtile.wide .wt-title{font-size:19px;-webkit-line-clamp:2}
+.wtile .wt-sum{font-size:13px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.wtile .wt-meta{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wtile .wt-pill{
+  flex:none;font-size:11.5px;font-weight:600;padding:2px 7px;border-radius:2px;
+  border:1px solid color-mix(in srgb,currentColor 45%,transparent);font-variant-numeric:tabular-nums;
+}
+/* glass where it carries the label over a photo */
+.wtile.photo .wt-pill{
+  background:rgba(0,0,0,.34);border-color:rgba(255,255,255,.28);
+  backdrop-filter:blur(10px) saturate(140%);
+}
+@media (prefers-reduced-motion:reduce){.wtile{transition:none}.wtile:active{transform:none}}
+
+/* topic chips stay on frosted glass at the top while the tiles scroll under them */
+.chips.chips-glass{
+  position:sticky;top:var(--sat);z-index:40;
+  background:color-mix(in srgb,var(--bg) 72%,transparent);
+  backdrop-filter:saturate(170%) blur(18px);
+}
