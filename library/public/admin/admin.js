@@ -15,7 +15,7 @@ let editing = null      // article id being edited, or null for a new one
 const EXPIRED = 'Your sign-in has expired. Reload the page to sign in again; unsaved text in an open article is kept until you reload.'
 async function api(path, opts = {}) {
   let r
-  try { r = await fetch('/api/' + path, { ...opts, redirect: 'manual', headers: { 'Content-Type': 'application/json' } }) }
+  try { r = await fetch('/api/' + path, { ...opts, redirect: 'manual', headers: { 'Content-Type': opts.type || 'application/json' } }) }
   catch { throw new Error(navigator.onLine === false ? 'You are offline. Check the connection and try again.' : EXPIRED) }
   if (r.type === 'opaqueredirect' || r.status === 401) throw new Error(EXPIRED)
   if (r.status >= 500 && !r.headers.get('content-type')?.includes('json')) throw new Error(`The server had a problem (${r.status}). Try again in a minute.`)
@@ -117,7 +117,8 @@ function drawArticles() {
       const { buttons, tags } = extras('article', art)
       const edit = button('Edit', 'ghost', () => openArticle(art.id), 'Edit ' + art.title)
       const del = button('Delete', 'del', async () => await ask(`Delete the article "${art.title}" and its quiz?`) && act(() => api('articles/' + art.id, { method: 'DELETE' }), 'Deleted: ' + art.title), 'Delete ' + art.title)
-      ul.append(el('li', {}, el('div', { className: 'grow' }, el('b', { textContent: art.title }), ...tags,
+      ul.append(el('li', {}, ...(art.thumb_v ? [el('img', { className: 'athumb', src: `/athumbs/${art.id}-${art.thumb_v}.webp`, alt: '', loading: 'lazy' })] : []),
+        el('div', { className: 'grow' }, el('b', { textContent: art.title }), ...tags,
         el('div', { className: 'c', textContent: `${art.summary} · ${art.minutes} min read · ${art.lang} · updated ${art.updated}` })),
         el('div', { className: 'acts' }, edit, ...buttons, del)))
     }
@@ -217,10 +218,42 @@ async function openArticle(id) {
   $('ahead').textContent = id ? 'Edit article' : 'New article'
   $('atitle').value = a.title; $('asummary').value = a.summary; $('abody').value = a.body; $('alang').value = a.lang
   fillSectionSelect($('asection'), a.section)
+  pic = { blob: null, remove: false }
+  showPic(a.thumb_v ? `/athumbs/${a.id}-${a.thumb_v}.webp` : '')
   $('aform').hidden = false; $('anew').hidden = true; preview(); $('atitle').focus()
   savedArticle = articleState()
 }
-const closeArticle = () => { $('aform').hidden = true; $('anew').hidden = false; $('aform').reset(); editing = null; savedArticle = '' }
+const closeArticle = () => { $('aform').hidden = true; $('anew').hidden = false; $('aform').reset(); editing = null; savedArticle = ''; showPic('') }
+
+// --- the article's picture: cropped to 3:2 and shrunk here, uploaded after the article is saved
+let pic = { blob: null, remove: false }
+function showPic(src) {
+  const img = $('apic'); if (img.src.startsWith('blob:')) URL.revokeObjectURL(img.src)
+  img.hidden = !src; img.src = src || ''; $('apicdel').hidden = !src
+}
+const shrink = file => new Promise((done, fail) => {
+  const img = new Image(), url = URL.createObjectURL(file)
+  img.onload = () => {
+    const W = 720, H = 480, s = Math.max(W / img.naturalWidth, H / img.naturalHeight)
+    const c = Object.assign(document.createElement('canvas'), { width: W, height: H })
+    const w = W / s, h = H / s
+    c.getContext('2d').drawImage(img, (img.naturalWidth - w) / 2, (img.naturalHeight - h) / 2, w, h, 0, 0, W, H)
+    URL.revokeObjectURL(url)
+    // WebP where the browser can make it, JPEG otherwise (Safari draws WebP but can't encode it)
+    c.toBlob(b => b?.type === 'image/webp' ? done(b) : c.toBlob(j => j ? done(j) : fail(new Error('Could not read that picture')), 'image/jpeg', 0.82), 'image/webp', 0.8)
+  }
+  img.onerror = () => { URL.revokeObjectURL(url); fail(new Error('Could not read that picture')) }
+  img.src = url
+})
+$('afile').onchange = async () => {
+  const f = $('afile').files[0]; if (!f) return
+  try {
+    const b = await shrink(f)
+    if (b.size > 200 * 1024) throw new Error('That picture is still too big after shrinking; try another one')
+    pic = { blob: b, remove: false }; showPic(URL.createObjectURL(b)); say('')
+  } catch (e) { say(e.message, 'err'); $('afile').value = '' }
+}
+$('apicdel').onclick = () => { pic = { blob: null, remove: true }; $('afile').value = ''; showPic('') }
 $('anew').onclick = () => openArticle(null)
 $('acancel').onclick = closeArticle
 $('aform').onsubmit = async e => {
@@ -228,7 +261,10 @@ $('aform').onsubmit = async e => {
   const body = JSON.stringify({ title: $('atitle').value, summary: $('asummary').value, body: $('abody').value, section: $('asection').value, lang: $('alang').value })
   $('asave').disabled = true
   try {
-    if (editing) await api('articles/' + editing, { method: 'PUT', body }); else await api('articles', { method: 'POST', body })
+    const id = editing ?? (await api('articles', { method: 'POST', body })).id
+    if (editing) await api('articles/' + editing, { method: 'PUT', body })
+    if (pic.blob) await api(`articles/${id}/thumb`, { method: 'PUT', body: pic.blob, type: pic.blob.type })
+    else if (pic.remove && editing) await api(`articles/${id}/thumb`, { method: 'DELETE' })
     say((editing ? 'Saved: ' : 'Added: ') + $('atitle').value, 'ok'); closeArticle(); await refresh()
   } catch (err) { say(err.message, 'err') }
   finally { $('asave').disabled = false }

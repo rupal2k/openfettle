@@ -4,7 +4,7 @@ import { json, bad, body } from '../../../src/http.js'
 
 export async function onRequestGet({ env, params }) {
   if (!ARTICLE_ID.test(params.id)) return bad('bad id')
-  const a = await env.DB.prepare('SELECT * FROM articles WHERE id = ?').bind(params.id).first()
+  const a = await env.DB.prepare('SELECT id, title, summary, body, section, lang, minutes, featured, approved, updated, thumb_v FROM articles WHERE id = ?').bind(params.id).first()
   return a ? json(a) : bad('Not in the library', 404)
 }
 

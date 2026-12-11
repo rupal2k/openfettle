@@ -27,6 +27,8 @@ const CACHE = 'openfit-library-v1'
 
 export const watchUrl = id => 'https://www.youtube.com/watch?v=' + id
 export const thumbUrl = (id, base = LIB_BASE) => base + 'thumbs/' + id + '.webp'
+// an article's picture: v (its version in the list) changes with every new picture
+export const articleThumbUrl = (id, v, base = LIB_BASE) => base + 'athumbs/' + id + '-' + v + '.webp'
 
 const str = (v, max) => typeof v === 'string' && v.length > 0 && v.length <= max
 const obj = v => v && typeof v === 'object' && !Array.isArray(v)
@@ -54,7 +56,7 @@ export function parseLibrary(raw) {
       featured: featured(v.featured), quiz: v.quiz === true }))
   const articles = (Array.isArray(raw.articles) && raw.articles.length <= MAX ? raw.articles : []).filter(article(known))
     .map(a => ({ id: a.id, title: a.title, summary: a.summary, minutes: a.minutes, section: a.section, lang: a.lang === 'hi' ? 'hi' : 'en',
-      featured: featured(a.featured), quiz: a.quiz === true }))
+      featured: featured(a.featured), thumb: Number.isSafeInteger(a.thumb) && a.thumb > 0 ? a.thumb : 0, quiz: a.quiz === true }))
   if (!videos.length && !articles.length) return null   // nothing usable: never let it replace a good saved copy
   const day = typeof raw.updated === 'string' ? raw.updated.slice(0, 10) : ''
   return { name: str(raw.name, 40) ? raw.name : '', updated: /^\d{4}-\d{2}-\d{2}$/.test(day) && !isNaN(Date.parse(day)) ? day : '', sections, videos, articles }

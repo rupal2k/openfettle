@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { t } from '../lib/i18n.js'
-import { loadAll, openVideo, thumbUrl, quizKey } from '../lib/library.js'
+import { loadAll, openVideo, thumbUrl, articleThumbUrl, quizKey } from '../lib/library.js'
 import { fmtSec } from '../lib/history.js'
 import { fmtDate, tileInk } from '../lib/format.js'
 import { articleSheet, openVideoQuiz } from '../library-sheets.jsx'
@@ -21,29 +21,66 @@ function accentInk() {
   return tileInk(c)
 }
 
-// Classic Windows Phone tiles in the person's own theme colour:
-// a wide tile per Featured item and per section lead, squares after it. A video is a photo tile.
+// Classic Windows Phone tiles in the person's own theme colour: a wide tile per Featured item and per
+// section lead, squares after it. A tile with a picture (every video, an article that has one) is a live
+// tile: like Metro, now and then a random one on screen flips to a back face with the description.
+// One scheduler for the whole list toggles a class (no re-render); still when motion is reduced.
+function useLiveTiles(dep) {
+  useEffect(() => {
+    if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let next, alive = true
+    const timers = new Set()
+    const later = (fn, ms) => { const id = setTimeout(() => { timers.delete(id); fn() }, ms); timers.add(id) }
+    const tick = () => {
+      if (!alive) return
+      if (!document.hidden) {
+        const H = innerHeight
+        const idle = [...document.querySelectorAll('.wtile.live:not(.flipped)')].filter(e => { const r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < H })
+        const flipped = document.querySelectorAll('.wtile.live.flipped').length
+        if (idle.length && flipped < 2) {
+          const el = idle[Math.floor(Math.random() * idle.length)]
+          el.classList.add('flipped')
+          later(() => el.classList.remove('flipped'), 4000 + Math.random() * 4000)
+        }
+      }
+      next = setTimeout(tick, 1400 + Math.random() * 2600)
+    }
+    next = setTimeout(tick, 1500)
+    return () => { alive = false; clearTimeout(next); timers.forEach(clearTimeout); document.querySelectorAll('.wtile.flipped').forEach(e => e.classList.remove('flipped')) }
+  }, [dep])
+}
+
 function Tile({ item, best, wide }) {
   const [broken, setBroken] = useState(false)
   const video = item.kind === 'video'
-  const photo = video && !broken
+  const src = video ? thumbUrl(item.id, item.src.base) : item.thumb ? articleThumbUrl(item.id, item.thumb, item.src.base) : ''
+  const photo = !!src && !broken
   const quiz = item.quiz ? (best ? t('Best {0}/{1}', best.best, best.of) : t('Quiz')) : null
+  const meta = [video ? item.creator : t('{0} min read', item.minutes), item.src.name].filter(Boolean).join(' · ')
+  const face = <>
+    <span className="wt-top" aria-hidden="true">
+      {!photo && <Icon name={video ? 'play' : 'list'} />}
+      <span className="wt-sp" />
+      {video && <span className="wt-pill">{fmtSec(item.seconds)}</span>}
+      {quiz && <span className="wt-pill">{quiz}</span>}
+    </span>
+    <span className="wt-foot">
+      <span className="wt-title">{item.title}</span>
+      {wide && !video && !photo && item.summary && <span className="wt-sum">{item.summary}</span>}
+      <span className="wt-meta">{meta}</span>
+    </span>
+  </>
   return <div className={'wtile-cell' + (wide || (video && item.quiz) ? ' wide' : '')}>
-    <button type="button" className={'wtile' + (wide ? ' wide' : '') + (photo ? ' photo' : '')}
+    <button type="button" className={'wtile' + (wide ? ' wide' : '') + (photo ? ' photo live' : '')}
       onClick={() => video ? openVideo(item.id) : articleSheet(item)}
       aria-label={[item.title, video ? item.creator : t('Article'), video ? fmtSec(item.seconds) : t('{0} min read', item.minutes), item.src.name, quiz].filter(Boolean).join(', ')}>
-      {photo && <img src={thumbUrl(item.id, item.src.base)} alt="" loading="lazy" onError={() => setBroken(true)} />}
-      <span className="wt-top" aria-hidden="true">
-        {!photo && <Icon name={video ? 'play' : 'list'} />}
-        <span className="wt-sp" />
-        {video && <span className="wt-pill">{fmtSec(item.seconds)}</span>}
-        {quiz && <span className="wt-pill">{quiz}</span>}
-      </span>
-      <span className="wt-foot">
-        <span className="wt-title">{item.title}</span>
-        {wide && !video && item.summary && <span className="wt-sum">{item.summary}</span>}
-        <span className="wt-meta">{[video ? item.creator : t('{0} min read', item.minutes), item.src.name].filter(Boolean).join(' · ')}</span>
-      </span>
+      {photo ? <span className="wt-flip" aria-hidden="true">
+        <span className="wt-face wt-front"><img src={src} alt="" loading="lazy" onError={() => setBroken(true)} />{face}</span>
+        <span className="wt-face wt-back">
+          <span className="wt-back-t">{video ? item.title : item.summary}</span>
+          <span className="wt-meta">{video ? [item.creator, fmtSec(item.seconds)].join(' · ') : meta}</span>
+        </span>
+      </span> : face}
     </button>
     {/* an article's quiz is at the end of the article; a video's has its own button */}
     {video && item.quiz && <Button size="sm" variant="tinted" icon="checkCircle" onClick={() => openVideoQuiz(item)}
@@ -55,6 +92,7 @@ export default function Videos({ kind = 'video' }) {
   const [lib, setLib] = useState(undefined)   // undefined: loading · null: nothing to show
   const [sec, setSec] = useState('')
   const quizBest = useStore(s => s.S.quizBest)
+  useLiveTiles(kind)
   const load = () => { setLib(undefined); loadAll().then(setLib, () => setLib(null)) }
   useEffect(load, [])
   useEffect(() => setSec(''), [kind])

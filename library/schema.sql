@@ -15,7 +15,8 @@ INSERT OR IGNORE INTO sections (id, name, pos) VALUES ('form', 'Form and techniq
 CREATE TABLE IF NOT EXISTS articles (
   id TEXT PRIMARY KEY, title TEXT NOT NULL, summary TEXT NOT NULL, body TEXT NOT NULL,
   section TEXT NOT NULL, lang TEXT NOT NULL, minutes INTEGER NOT NULL, featured INTEGER,
-  approved TEXT NOT NULL, updated TEXT NOT NULL
+  approved TEXT NOT NULL, updated TEXT NOT NULL,
+  thumb BLOB, thumb_type TEXT, thumb_v INTEGER   -- optional picture (migrations/0003)
 );
 CREATE TABLE IF NOT EXISTS quizzes (
   kind TEXT NOT NULL CHECK (kind IN ('video', 'article')), item_id TEXT NOT NULL,

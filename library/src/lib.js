@@ -7,7 +7,8 @@ export const MAX_SECTIONS = 20   // and SECTION_ID / 40-character names: the sam
 export const SECTION_ID = /^[a-z][a-z0-9-]{1,23}$/
 const LANGS = ['en', 'hi']
 const COLS = 'id, title, creator, channel, seconds, section, lang, approved, featured'
-const ARTICLE_COLS = 'id, title, summary, section, lang, minutes, featured, approved, updated'
+const ARTICLE_COLS = 'id, title, summary, section, lang, minutes, featured, approved, updated, thumb_v'
+export const MAX_THUMB = 200 * 1024   // an article picture, after the admin shrinks it (about 30-80 KB)
 export const MAX_ARTICLES = 200, MAX_FEATURED = 10
 export const ARTICLE_ID = /^[a-z0-9][a-z0-9-]{2,63}$/
 export const LIMITS = { title: 120, summary: 200, body: 20000, question: 200, choice: 120, explain: 200, name: 40 }
@@ -64,7 +65,7 @@ export async function catalogue(db) {
   const quizzes = new Set((await db.prepare('SELECT kind, item_id FROM quizzes').all()).results.map(r => r.kind + ':' + r.item_id))
   return { v: 1, name: meta.name ?? '', updated: meta.updated ?? today(), sections: await listSections(db),
     videos: (await listVideos(db)).map(v => ({ ...v, quiz: quizzes.has('video:' + v.id) })),
-    articles: (await listArticles(db)).map(a => ({ ...a, quiz: quizzes.has('article:' + a.id) })) }
+    articles: (await listArticles(db)).map(({ thumb_v, ...a }) => ({ ...a, quiz: quizzes.has('article:' + a.id), ...(thumb_v ? { thumb: thumb_v } : {}) })) }
 }
 
 const text = (v, max) => typeof v === 'string' && v.trim().length > 0 && v.length <= max
@@ -206,4 +207,13 @@ export async function verifyAccess(token, env, fetchFn = fetch, now = Date.now()
     const email = String(claims.email ?? '').toLowerCase()
     return allowed.includes(email) ? email : null
   } catch { return null }
+}
+
+// An uploaded article picture: WebP or JPEG by its first bytes (the Content-Type header is the sender's claim)
+export function imageType(bytes) {
+  const b = new Uint8Array(bytes.slice(0, 12))
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg'
+  const ascii = (i, n) => String.fromCharCode(...b.slice(i, i + n))
+  if (ascii(0, 4) === 'RIFF' && ascii(8, 4) === 'WEBP') return 'image/webp'
+  return null
 }

@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { parseLibrary, loadLibrary, watchUrl, thumbUrl, SECTIONS, LIB_BASE, parseQuiz, parseArticleFile, mergeLibraries, sources, quizKey, loadAll, openLink } from './library.js'
+import { parseLibrary, loadLibrary, watchUrl, thumbUrl, SECTIONS, LIB_BASE, parseQuiz, parseArticleFile, mergeLibraries, sources, quizKey, loadAll, openLink, articleThumbUrl } from './library.js'
 
 // the catalogue the Pages build writes, built from the approved list
 const entries = JSON.parse(readFileSync(new URL('./library.fixture.json', import.meta.url), 'utf8'))   // the first approved list (26)
@@ -238,5 +238,15 @@ describe('host libraries', () => {
     const opened = []; const open = u => opened.push(u)
     for (const u of ['javascript:alert(1)', 'http://x.y', 'data:text/html,x', 'https://www.nhs.uk/']) await openLink(u, { native: false, open })
     expect(opened).toEqual(['https://www.nhs.uk/'])
+  })
+})
+
+describe('article pictures', () => {
+  it('keeps a positive whole version and drops anything else', () => {
+    const base = { v: 1, sections: [{ id: 'food', name: 'Food' }], videos: [] }
+    const art = thumb => ({ id: 'abc-1234', title: 'T', summary: 'S', minutes: 2, section: 'food', lang: 'en', thumb })
+    const lib = parseLibrary({ ...base, articles: [art(1765500000000), art(-1), art('x'), art(1.5)].map((a, i) => ({ ...a, id: 'abc-123' + i })) })
+    expect(lib.articles.map(a => a.thumb)).toEqual([1765500000000, 0, 0, 0])
+    expect(articleThumbUrl('abc-1230', 5, 'https://l/')).toBe('https://l/athumbs/abc-1230-5.webp')
   })
 })

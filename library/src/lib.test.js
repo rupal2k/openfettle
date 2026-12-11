@@ -144,3 +144,12 @@ test('import-articles: stable ids, sources, checks, SQL quoting', async () => {
   assert.throws(() => toSql([{ title: 't', summary: 's', body: 'b', section: 'food', from: 0 }], { sources: [{ title: 'a', url: 'javascript:x', source: 'e' }] }), /no usable source/)
   assert.match(toSql([{ title: 't', summary: 's', body: 'b', section: 'food', from: 0 }], { sources: [{ title: 'a', url: 'https://ex.org/p/?adt_ei={{ subscriber.email_address }}', source: 'e' }] }), /\(https:\/\/ex.org\/p\/\) \(e\)/)
 })
+
+test('imageType knows WebP and JPEG by their bytes, nothing else', async () => {
+  const { imageType } = await import('./lib.js')
+  const webp = new TextEncoder().encode('RIFF\0\0\0\0WEBPVP8 ').buffer
+  assert.equal(imageType(webp), 'image/webp')
+  assert.equal(imageType(new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0]).buffer), 'image/jpeg')
+  assert.equal(imageType(new TextEncoder().encode('<svg onload=x>').buffer), null)
+  assert.equal(imageType(new Uint8Array([0x89, 0x50, 0x4e, 0x47]).buffer), null)
+})

@@ -44,6 +44,8 @@ fieldset.q{border:1px solid #2c313a;border-radius:12px;padding:12px;display:grid
 fieldset.q legend{padding:0 6px;color:#c4c7cc}
 .choice{display:flex;gap:8px;align-items:center}.choice input[type=text]{flex:1;min-width:0}
 .choice input[type=radio]{width:22px;height:22px;min-height:0;flex:none;accent-color:#3fb950}
+.pic{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}.pic img{width:180px;height:120px;object-fit:cover;border-radius:8px;flex:none;background:#1b2028}
+.athumb{width:72px;height:48px;object-fit:cover;border-radius:6px;flex:none}
 </style>
 </head>
 <body>
@@ -85,6 +87,14 @@ fieldset.q legend{padding:0 6px;color:#c4c7cc}
     <h2 id="ahead" style="margin:0">New article</h2>
     <label>Title<input id="atitle" maxlength="120" required></label>
     <label>Summary (shown in the list)<input id="asummary" maxlength="200" required></label>
+    <div class="pic">
+      <img id="apic" alt="" width="180" height="120" hidden>
+      <div class="grow">
+        <label>Picture (optional)<input id="afile" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="apichelp"></label>
+        <p class="c" id="apichelp">Shown on the article's tile in the app. Use a photo you may share: your own, or a free licence such as CC0. It is cropped to 3:2 and shrunk before upload.</p>
+        <button type="button" class="ghost" id="apicdel" hidden>Remove picture</button>
+      </div>
+    </div>
     <div class="row">
       <label>Section<select id="asection" required></select></label>
       <label>Language<select id="alang"><option value="en">English</option><option value="hi">Hindi</option></select></label>
