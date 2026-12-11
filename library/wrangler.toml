@@ -6,4 +6,4 @@ compatibility_date = "2026-12-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "openfettle-library"
-database_id = "00000000-0000-0000-0000-000000000000"  # replaced with the real id when the D1 database is created
+database_id = "69154ca6-fe53-4318-a53f-42a0d912868d"
