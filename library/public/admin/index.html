@@ -5,17 +5,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Library admin</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
+:root{color-scheme:dark}
 body{font:16px/1.45 system-ui,sans-serif;max-width:760px;margin:0 auto;padding:16px;background:#0c0e12;color:#e8eaed}
 h1{font-size:1.5rem;margin-bottom:4px}h2{margin-top:28px;font-size:1.15rem}h3{font-size:1.05rem;margin:18px 0 6px}
 .c{color:#9aa0a6;font-size:14px}
 form,.panel{display:grid;gap:10px;padding:16px;border:1px solid #2c313a;border-radius:12px}
 label{display:grid;gap:4px;font-size:14px;color:#c4c7cc}
-input,select,button,textarea{font:inherit;min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid #3c424d;background:#161a20;color:inherit}
+input,select,button,textarea{font:inherit;min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid #6e7681;background:#161a20;color:inherit}
 textarea{min-height:240px;line-height:1.5;resize:vertical}
 .row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 160px}
 button{cursor:pointer;background:#1f6feb;border-color:#1f6feb;color:#fff}
-button.ghost{background:transparent;border-color:#3c424d;color:#e8eaed;min-width:44px}
+button.ghost{background:transparent;border-color:#6e7681;color:#e8eaed;min-width:44px}
 button.del{background:transparent;border-color:#5c2b2b;color:#ffb4ab;flex:none}
 button.on{border-color:#d4a72c;color:#f2cc60}
 button:disabled{opacity:.5;cursor:default}
@@ -24,7 +26,8 @@ input:disabled,select:disabled,textarea:disabled{opacity:.5}
 :focus-visible{outline:2px solid #8ab4f8;outline-offset:2px}
 .msg{min-height:1.4em;margin:0}.msg.err{color:#ffb4ab}.msg.ok{color:#a8dab5}
 nav{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
-nav button{background:transparent;border-color:#3c424d;color:#e8eaed}nav button[aria-pressed=true]{background:#1f6feb;border-color:#1f6feb;color:#fff}
+nav button{background:transparent;border-color:#6e7681;color:#e8eaed}nav button[aria-selected=true]{background:#1f6feb;border-color:#1f6feb;color:#fff}
+.search{width:100%;box-sizing:border-box;margin:16px 0 4px}
 ul{padding:0}li{list-style:none;display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
 li img{width:120px;height:68px;border-radius:6px;object-fit:cover;flex:none;background:#161a20}
 li .grow{flex:1 1 200px;min-width:0}
@@ -47,16 +50,16 @@ fieldset.q legend{padding:0 6px;color:#c4c7cc}
 <h1>Library admin</h1>
 <p class="c">Changes go live straight away. Phones see them within about an hour. <span id="count"></span></p>
 
-<nav aria-label="Admin sections">
-  <button type="button" data-tab="videos" aria-pressed="true">Videos</button>
-  <button type="button" data-tab="articles" aria-pressed="false">Articles</button>
-  <button type="button" data-tab="featured" aria-pressed="false">Featured</button>
-  <button type="button" data-tab="sections" aria-pressed="false">Sections</button>
-  <button type="button" data-tab="settings" aria-pressed="false">Settings</button>
+<nav role="tablist" aria-label="Admin sections">
+  <button type="button" role="tab" id="t-videos" aria-controls="tab-videos" data-tab="videos" aria-selected="true">Videos</button>
+  <button type="button" role="tab" id="t-articles" aria-controls="tab-articles" data-tab="articles" aria-selected="false" tabindex="-1">Articles</button>
+  <button type="button" role="tab" id="t-featured" aria-controls="tab-featured" data-tab="featured" aria-selected="false" tabindex="-1">Featured</button>
+  <button type="button" role="tab" id="t-sections" aria-controls="tab-sections" data-tab="sections" aria-selected="false" tabindex="-1">Sections</button>
+  <button type="button" role="tab" id="t-settings" aria-controls="tab-settings" data-tab="settings" aria-selected="false" tabindex="-1">Settings</button>
 </nav>
 <p id="msg" class="msg" role="status" aria-live="polite"></p>
 
-<section id="tab-videos" aria-label="Videos">
+<section id="tab-videos" role="tabpanel" aria-labelledby="t-videos">
   <form id="add">
     <label>YouTube link<input id="link" name="link" type="url" required placeholder="https://www.youtube.com/watch?v=…" autocomplete="off"></label>
     <button type="button" id="look">Look up</button>
@@ -71,10 +74,11 @@ fieldset.q legend{padding:0 6px;color:#c4c7cc}
       <button id="save">Add to the library</button>
     </fieldset>
   </form>
+  <input id="vsearch" class="search" type="search" placeholder="Search videos by title or creator" aria-label="Search videos" autocomplete="off">
   <div id="list"></div>
 </section>
 
-<section id="tab-articles" aria-label="Articles" hidden>
+<section id="tab-articles" role="tabpanel" aria-labelledby="t-articles" hidden>
   <p><button type="button" id="anew">New article</button></p>
   <form id="aform" hidden>
     <h2 id="ahead" style="margin:0">New article</h2>
@@ -90,15 +94,16 @@ fieldset.q legend{padding:0 6px;color:#c4c7cc}
     <div class="preview" id="aprev"></div>
     <div class="row"><button id="asave">Save article</button><button type="button" class="ghost" id="acancel">Cancel</button></div>
   </form>
+  <input id="asearch" class="search" type="search" placeholder="Search articles" aria-label="Search articles" autocomplete="off">
   <div id="alist"></div>
 </section>
 
-<section id="tab-featured" aria-label="Featured" hidden>
+<section id="tab-featured" role="tabpanel" aria-labelledby="t-featured" hidden>
   <p class="c">Shown in a row at the top of the app's Videos and Articles, in this order (at most 10). Use Feature on any video or article to add it.</p>
   <ul id="flist"></ul>
 </section>
 
-<section id="tab-sections" aria-label="Sections" hidden>
+<section id="tab-sections" role="tabpanel" aria-labelledby="t-sections" hidden>
   <div class="panel">
     <p class="c" style="margin:0">The app's filter chips. Rename, reorder, add or remove, then Save. A section that has videos or articles can't be removed. Older app versions show only the original five sections; new ones appear after the next app update.</p>
     <ul id="secs"></ul>
@@ -107,7 +112,7 @@ fieldset.q legend{padding:0 6px;color:#c4c7cc}
   </div>
 </section>
 
-<section id="tab-settings" aria-label="Settings" hidden>
+<section id="tab-settings" role="tabpanel" aria-labelledby="t-settings" hidden>
   <form id="sform">
     <label>Library name<input id="lname" maxlength="40" placeholder="e.g. Acme Wellness" aria-describedby="lhelp"></label>
     <p class="c" id="lhelp" style="margin:0">Only for a host's own library: shown in their app next to their items. Leave empty for OpenFettle's public library.</p>
@@ -129,6 +134,10 @@ fieldset.q legend{padding:0 6px;color:#c4c7cc}
     <button type="button" class="del" id="qdel">Remove quiz</button>
     <button type="button" class="ghost" id="qclose">Close</button>
   </div>
+</dialog>
+<dialog id="ask" aria-labelledby="askq">
+  <p id="askq" style="margin-top:0"></p>
+  <div class="row"><button type="button" class="del" id="askyes">Delete</button><button type="button" class="ghost" id="askno">Cancel</button></div>
 </dialog>
 <script type="module" src="admin.js"></script>
 </body>

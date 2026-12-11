@@ -12,8 +12,13 @@ let data = { name: '', sections: [], videos: [], articles: [], quizzes: new Set(
 let draft = []          // sections being edited
 let editing = null      // article id being edited, or null for a new one
 
+const EXPIRED = 'Your sign-in has expired. Reload the page to sign in again; unsaved text in an open article is kept until you reload.'
 async function api(path, opts = {}) {
-  const r = await fetch('/api/' + path, { ...opts, headers: { 'Content-Type': 'application/json' } })
+  let r
+  try { r = await fetch('/api/' + path, { ...opts, redirect: 'manual', headers: { 'Content-Type': 'application/json' } }) }
+  catch { throw new Error(navigator.onLine === false ? 'You are offline. Check the connection and try again.' : EXPIRED) }
+  if (r.type === 'opaqueredirect' || r.status === 401) throw new Error(EXPIRED)
+  if (r.status >= 500 && !r.headers.get('content-type')?.includes('json')) throw new Error(`The server had a problem (${r.status}). Try again in a minute.`)
   if (r.status === 204) return null
   const body = r.headers.get('content-type')?.includes('json') ? await r.json() : { error: await r.text() }
   if (!r.ok) throw new Error(body.error || 'HTTP ' + r.status)
@@ -25,9 +30,15 @@ async function act(fn, done) {
 }
 
 // --- tabs
-for (const b of document.querySelectorAll('nav button')) b.onclick = () => showTab(b.dataset.tab)
+const tabs = [...document.querySelectorAll('[role=tab]')]
+for (const b of tabs) b.onclick = () => showTab(b.dataset.tab)
+document.querySelector('[role=tablist]').onkeydown = e => {
+  const i = tabs.indexOf(document.activeElement), n = { ArrowRight: 1, ArrowLeft: -1 }[e.key]
+  if (i < 0 || !n) return
+  e.preventDefault(); const next = tabs[(i + n + tabs.length) % tabs.length]; showTab(next.dataset.tab); next.focus()
+}
 function showTab(tab) {
-  for (const b of document.querySelectorAll('nav button')) b.setAttribute('aria-pressed', String(b.dataset.tab === tab))
+  for (const b of tabs) { const on = b.dataset.tab === tab; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1 }
   for (const s of document.querySelectorAll('main > section')) s.hidden = s.id !== 'tab-' + tab
   say('')
 }
@@ -68,10 +79,16 @@ function extras(kind, item) {
   return { buttons: [star, quiz], tags }
 }
 
+// search: words in any order, against title and creator (or title and summary)
+const matches = (q, ...fields) => { const words = q.toLowerCase().split(/\s+/).filter(Boolean); const hay = fields.join(' ').toLowerCase(); return words.every(w => hay.includes(w)) }
+$('vsearch').oninput = () => drawVideos()
+$('asearch').oninput = () => drawArticles()
+
 function drawVideos() {
   const list = $('list'); list.replaceChildren()
+  const q = $('vsearch').value
   for (const sec of data.sections) {
-    const vids = data.videos.filter(v => v.section === sec.id)
+    const vids = data.videos.filter(v => v.section === sec.id && matches(q, v.title, v.creator))
     if (!vids.length) continue
     const ul = el('ul')
     for (const v of vids) {
@@ -79,7 +96,7 @@ function drawVideos() {
       const a = el('a', { href: 'https://www.youtube.com/watch?v=' + v.id, target: '_blank', rel: 'noopener', textContent: v.title }); a.style.color = 'inherit'
       const move = el('select'); move.setAttribute('aria-label', 'Section for ' + v.title); fillSectionSelect(move, v.section)
       move.onchange = () => { move.disabled = true; act(() => api('videos/' + v.id, { method: 'PATCH', body: JSON.stringify({ section: move.value }) }), 'Moved: ' + v.title) }
-      const del = button('Delete', 'del', () => confirm(`Delete "${v.title}" from the library?`) && act(() => api('videos/' + v.id, { method: 'DELETE' }), 'Deleted: ' + v.title), 'Delete ' + v.title)
+      const del = button('Delete', 'del', async () => await ask(`Delete "${v.title}" from the library?`) && act(() => api('videos/' + v.id, { method: 'DELETE' }), 'Deleted: ' + v.title), 'Delete ' + v.title)
       ul.append(el('li', {}, el('img', { src: `/thumbs/${v.id}.webp`, alt: '', loading: 'lazy' }),
         el('div', { className: 'grow' }, a, ...tags, el('div', { className: 'c', textContent: `${v.creator} · ${fmt(v.seconds)} · ${v.lang} · added ${v.approved}` }), move),
         el('div', { className: 'acts' }, ...buttons, del)))
@@ -91,14 +108,15 @@ function drawVideos() {
 function drawArticles() {
   const list = $('alist'); list.replaceChildren()
   if (!data.articles.length) return list.append(el('p', { className: 'c', textContent: 'No articles yet.' }))
+  const q = $('asearch').value
   for (const sec of data.sections) {
-    const arts = data.articles.filter(a => a.section === sec.id)
+    const arts = data.articles.filter(a => a.section === sec.id && matches(q, a.title, a.summary))
     if (!arts.length) continue
     const ul = el('ul')
     for (const art of arts) {
       const { buttons, tags } = extras('article', art)
       const edit = button('Edit', 'ghost', () => openArticle(art.id), 'Edit ' + art.title)
-      const del = button('Delete', 'del', () => confirm(`Delete the article "${art.title}" and its quiz?`) && act(() => api('articles/' + art.id, { method: 'DELETE' }), 'Deleted: ' + art.title), 'Delete ' + art.title)
+      const del = button('Delete', 'del', async () => await ask(`Delete the article "${art.title}" and its quiz?`) && act(() => api('articles/' + art.id, { method: 'DELETE' }), 'Deleted: ' + art.title), 'Delete ' + art.title)
       ul.append(el('li', {}, el('div', { className: 'grow' }, el('b', { textContent: art.title }), ...tags,
         el('div', { className: 'c', textContent: `${art.summary} · ${art.minutes} min read · ${art.lang} · updated ${art.updated}` })),
         el('div', { className: 'acts' }, edit, ...buttons, del)))
@@ -185,7 +203,7 @@ $('add').onsubmit = async e => {
 function renderArticle(text) {
   const parts = ps => ps.map(p => p.t === 'b' ? el('strong', { textContent: p.v }) : p.t === 'i' ? el('em', { textContent: p.v })
     : p.t === 'a' ? el('a', { href: p.href, target: '_blank', rel: 'noopener noreferrer', textContent: p.v }) : document.createTextNode(p.v))
-  return parseArticle(text).map(b => b.t === 'h' ? el('h3', {}, ...parts(b.parts)) : b.t === 'ul' ? el('ul', {}, ...b.items.map(i => el('li', { style: 'display:list-item;list-style:disc;margin:0 0 4px 20px' }, ...parts(i)))) : el('p', {}, ...parts(b.parts)))
+  return parseArticle(text).map(b => b.t === 'h' ? el('h3', {}, ...parts(b.parts)) : b.t === 'ul' || b.t === 'ol' ? el(b.t, {}, ...b.items.map(i => el('li', { style: `display:list-item;list-style:${b.t === 'ol' ? 'decimal' : 'disc'};margin:0 0 4px 20px` }, ...parts(i)))) : el('p', {}, ...parts(b.parts)))
 }
 const preview = () => {
   $('aprev').replaceChildren(...renderArticle($('abody').value))
@@ -200,8 +218,9 @@ async function openArticle(id) {
   $('atitle').value = a.title; $('asummary').value = a.summary; $('abody').value = a.body; $('alang').value = a.lang
   fillSectionSelect($('asection'), a.section)
   $('aform').hidden = false; $('anew').hidden = true; preview(); $('atitle').focus()
+  savedArticle = articleState()
 }
-const closeArticle = () => { $('aform').hidden = true; $('anew').hidden = false; $('aform').reset(); editing = null }
+const closeArticle = () => { $('aform').hidden = true; $('anew').hidden = false; $('aform').reset(); editing = null; savedArticle = '' }
 $('anew').onclick = () => openArticle(null)
 $('acancel').onclick = closeArticle
 $('aform').onsubmit = async e => {
@@ -258,12 +277,28 @@ $('qsave').onclick = async () => {
 }
 $('qdel').onclick = async () => {
   const { kind, item } = quizFor
-  if (!confirm(`Remove the quiz from "${item.title}"?`)) return
+  if (!await ask(`Remove the quiz from "${item.title}"?`, 'Remove quiz')) return
   try { await api(`quizzes/${kind}/${item.id}`, { method: 'DELETE' }); $('quiz').close(); say('Quiz removed: ' + item.title, 'ok'); await refresh() }
   catch (e) { say(e.message, 'err', 'qmsg') }
 }
 
 // --- settings
 $('sform').onsubmit = e => { e.preventDefault(); act(() => api('settings', { method: 'PUT', body: JSON.stringify({ name: $('lname').value }) }), 'Name saved.') }
+
+// in-page confirm instead of the browser's confirm(): styled, and the page is not blocked
+function ask(text, yes = 'Delete') {
+  $('askq').textContent = text; $('askyes').textContent = yes
+  return new Promise(done => {
+    const end = v => { $('ask').close(); done(v) }
+    $('askyes').onclick = () => end(true); $('askno').onclick = () => end(false)
+    $('ask').oncancel = e => { e.preventDefault(); end(false) }
+    $('ask').showModal(); $('askno').focus()   // the safe choice has focus
+  })
+}
+
+// an open article with changes: the browser asks before the page is closed or reloaded
+let savedArticle = ''
+const articleState = () => $('aform').hidden ? '' : JSON.stringify([...$('aform').elements].map(e => e.value))
+addEventListener('beforeunload', e => { if (articleState() && articleState() !== savedArticle) e.preventDefault() })
 
 refresh().catch(e => say(e.message, 'err'))

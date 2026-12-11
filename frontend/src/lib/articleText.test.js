@@ -29,4 +29,11 @@ describe('parseArticle', () => {
   it('works out reading time', () => {
     expect(readingMinutes('')).toBe(1); expect(readingMinutes('word '.repeat(1000))).toBe(5)
   })
+  it('reads numbered steps as an ordered list, separate from bullets', () => {
+    expect(parseArticle('1. Soak\n2. Cook\n\n- salt\n- oil\n\n3) Serve')).toEqual([
+      { t: 'ol', items: [[{ t: 'text', v: 'Soak' }], [{ t: 'text', v: 'Cook' }]] },
+      { t: 'ul', items: [[{ t: 'text', v: 'salt' }], [{ t: 'text', v: 'oil' }]] },
+      { t: 'ol', items: [[{ t: 'text', v: 'Serve' }]] }])
+    expect(parseArticle('2026 was a year')).toEqual([{ t: 'p', parts: [{ t: 'text', v: '2026 was a year' }] }])
+  })
 })

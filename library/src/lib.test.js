@@ -123,3 +123,24 @@ test('a host library page shows the host name, escaped', () => {
   assert.match(html, /<title>Acme &lt;Wellness&gt; library<\/title>/)
   assert.match(page({ name: '', sections: [], videos: [], articles: [] }), /<title>OpenFettle video library<\/title>/)
 })
+
+test('an article page escapes everything and keeps only safe links', async () => {
+  const { parseArticle } = await import('../public/admin/articletext.js')
+  const { articlePage } = await import('./lib.js')
+  const html = articlePage({ title: 'A <b>title</b>', minutes: 2, updated: '2026-12-11',
+    body: '## Head <i>\n\nSee [NHS](https://www.nhs.uk/) and [bad](javascript:alert(1)) <script>alert(1)</script>\n\n- **one**\n- two' }, parseArticle)
+  assert.ok(!/<script>/i.test(html)); assert.ok(!/href="javascript/i.test(html)); assert.ok(!/<b>title/.test(html))
+  assert.match(html, /<h2>Head &lt;i&gt;<\/h2>/); assert.match(html, /<a href="https:\/\/www.nhs.uk\/" rel="noopener noreferrer">NHS<\/a>/)
+  assert.match(html, /<li><strong>one<\/strong><\/li>/)
+})
+
+test('import-articles: stable ids, sources, checks, SQL quoting', async () => {
+  const { toSql, stableId } = await import('../import-articles.mjs')
+  assert.equal(stableId("Mindful eating vs mindless"), stableId("Mindful eating vs mindless"))
+  const sql = toSql([{ title: "Dal's best friend", summary: 's', body: 'b', section: 'recipes', from: 0 }],
+    { sources: [{ title: 'Orig [x]', url: 'https://ex.org/a', source: 'Ex' }], sections: [{ id: 'recipes', name: 'Healthy recipes' }], today: '2026-12-11' })
+  assert.match(sql, /'Dal''s best friend'/); assert.match(sql, /\[Orig x\]\(https:\/\/ex.org\/a\) \(Ex\)/); assert.match(sql, /INSERT OR IGNORE INTO sections/)
+  assert.throws(() => toSql([{ title: 'x', summary: 's', body: 'b', section: 'nope' }]), /unknown section/)
+  assert.throws(() => toSql([{ title: 't', summary: 's', body: 'b', section: 'food', from: 0 }], { sources: [{ title: 'a', url: 'javascript:x', source: 'e' }] }), /no usable source/)
+  assert.match(toSql([{ title: 't', summary: 's', body: 'b', section: 'food', from: 0 }], { sources: [{ title: 'a', url: 'https://ex.org/p/?adt_ei={{ subscriber.email_address }}', source: 'e' }] }), /\(https:\/\/ex.org\/p\/\) \(e\)/)
+})

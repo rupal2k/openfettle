@@ -1,8 +1,8 @@
 // Article text -> blocks, for the app's reader and the library admin's preview (library/public/admin/articletext.js
 // is a byte-for-byte copy; library/src/lib.test.js checks they match). It only knows this small format:
-//   ## Heading · a blank line between paragraphs · "- " list items · **bold** · *italic* · [text](https://link)
+//   ## Heading · a blank line between paragraphs · "- " list items · "1. " numbered steps · **bold** · *italic* · [text](https://link)
 // Everything else stays plain text, so an article can never run code or load anything by itself.
-// Blocks: { t: 'h', parts } · { t: 'p', parts } · { t: 'ul', items: [parts] }
+// Blocks: { t: 'h', parts } · { t: 'p', parts } · { t: 'ul' | 'ol', items: [parts] }
 // Parts:  { t: 'text' | 'b' | 'i', v } · { t: 'a', v, href } (https only)
 const INLINE = /\*\*([^*\n]+)\*\*|\*([^*\n]+)\*|\[([^\]\n]{1,200})\]\((https:\/\/[^\s()<>"']{1,500})\)/g
 
@@ -27,12 +27,13 @@ export function parseArticle(text) {
     const flush = () => { if (para.length) blocks.push({ t: 'p', parts: inline(para.join(' ')) }); para = [] }
     for (const line of lines) {
       if (line.startsWith('## ')) { flush(); blocks.push({ t: 'h', parts: inline(line.slice(3).trim()) }) }
-      else if (/^[-*] /.test(line)) {
+      else if (/^([-*]|\d{1,2}[.)]) /.test(line)) {
         flush()
+        const t = /^\d/.test(line) ? 'ol' : 'ul'
         const prev = blocks[blocks.length - 1]
-        const item = inline(line.slice(2).trim())
-        if (prev?.t === 'ul' && prev.open) prev.items.push(item)
-        else blocks.push({ t: 'ul', items: [item], open: true })
+        const item = inline(line.replace(/^([-*]|\d{1,2}[.)]) /, '').trim())
+        if (prev?.t === t && prev.open) prev.items.push(item)
+        else blocks.push({ t, items: [item], open: true })
       } else {
         if (blocks[blocks.length - 1]?.open) blocks[blocks.length - 1].open = false
         para.push(line)

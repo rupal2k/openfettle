@@ -20,7 +20,7 @@ function Parts({ parts }) {
 
 export function ArticleBody({ text }) {
   return parseArticle(text).map((b, i) => b.t === 'h' ? <h4 key={i} style={{ fontSize: 17, fontWeight: 700, margin: '18px 0 8px' }}><Parts parts={b.parts} /></h4>
-    : b.t === 'ul' ? <ul key={i} style={{ paddingLeft: 22, margin: '0 0 12px' }}>{b.items.map((it, j) => <li key={j} style={{ marginBottom: 4 }}><Parts parts={it} /></li>)}</ul>
+    : b.t === 'ul' || b.t === 'ol' ? (() => { const L = b.t; return <L key={i} style={{ paddingLeft: 22, margin: '0 0 12px' }}>{b.items.map((it, j) => <li key={j} style={{ marginBottom: 6 }}><Parts parts={it} /></li>)}</L> })()
     : <p key={i} style={{ margin: '0 0 12px', lineHeight: 1.55 }}><Parts parts={b.parts} /></p>)
 }
 

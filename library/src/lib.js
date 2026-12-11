@@ -139,17 +139,30 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 export const length = s => s >= 3600 ? `${Math.floor(s / 3600)}:${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
   : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 
+const STYLE = '<style>:root{color-scheme:dark}body{font:16px/1.5 system-ui,sans-serif;max-width:760px;margin:0 auto;padding:16px;background:#0c0e12;color:#e8eaed}' +
+  'a{color:inherit;text-decoration:none}li{list-style:none;margin:0 0 12px}ul{padding:0}' +
+  '.v{display:flex;gap:12px;align-items:center}img{width:160px;height:90px;border-radius:8px;object-fit:cover;flex:none}' +
+  '.c{color:#9aa0a6;font-size:14px}h2{margin-top:28px}' +
+  'article a{color:#8ab4f8;text-decoration:underline}article ul,article ol{padding-left:24px}article ul li{list-style:disc;margin:0 0 6px}article ol li{list-style:decimal;margin:0 0 8px}</style>'
+const head = title => '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
+  '<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.svg" type="image/svg+xml">' +
+  `<title>${title}</title>${STYLE}</head><body>`
+
+// One article as a web page: the same blocks the app shows (articletext.js), every piece escaped
+export function articlePage(a, parseArticle, libName = '') {
+  const parts = ps => ps.map(p => p.t === 'b' ? `<strong>${esc(p.v)}</strong>` : p.t === 'i' ? `<em>${esc(p.v)}</em>`
+    : p.t === 'a' ? `<a href="${esc(p.href)}" rel="noopener noreferrer">${esc(p.v)}</a>` : esc(p.v)).join('')
+  const body = parseArticle(a.body).map(b => b.t === 'h' ? `<h2>${parts(b.parts)}</h2>`
+    : b.t === 'ul' || b.t === 'ol' ? `<${b.t}>${b.items.map(i => `<li>${parts(i)}</li>`).join('')}</${b.t}>` : `<p>${parts(b.parts)}</p>`).join('\n')
+  return head(esc(a.title)) + `<main><p class="c"><a href="/">&larr; ${esc(libName ? libName + ' library' : 'OpenFettle library')}</a></p>` +
+    `<article><h1>${esc(a.title)}</h1><p class="c">${a.minutes} min read · updated ${esc(a.updated)}</p>\n${body}</article>` +
+    '<p class="c">General information, not medical advice. Ask a doctor about your own health.</p></main></body></html>'
+}
+
 export function page(cat) {
   // a host's library shows its own name; OpenFettle's public one keeps its title
   const title = esc(cat.name ? cat.name + ' library' : 'OpenFettle video library')
-  const parts = ['<!doctype html><html lang="en"><head><meta charset="utf-8">',
-    '<meta name="viewport" content="width=device-width,initial-scale=1">',
-    '<title>' + title + '</title>',
-    '<style>body{font:16px/1.45 system-ui,sans-serif;max-width:760px;margin:0 auto;padding:16px;background:#0c0e12;color:#e8eaed}' +
-    'a{color:inherit;text-decoration:none}li{list-style:none;margin:0 0 12px}ul{padding:0}' +
-    '.v{display:flex;gap:12px;align-items:center}img{width:160px;height:90px;border-radius:8px;object-fit:cover;flex:none}' +
-    '.c{color:#9aa0a6;font-size:14px}h2{margin-top:28px}</style></head><body>',
-    '<main><h1>' + title + '</h1>',
+  const parts = [head(title), '<main><h1>' + title + '</h1>',
     "<p class=\"c\">Videos by independent creators on YouTube. This library isn't affiliated with them and doesn't check every claim.</p>"]
   for (const s of cat.sections) {
     const vids = cat.videos.filter(v => v.section === s.id)
@@ -158,6 +171,12 @@ export function page(cat) {
     for (const v of vids) parts.push(`<li><a class="v" href="https://www.youtube.com/watch?v=${v.id}">` +
       `<img src="thumbs/${v.id}.webp" alt="" loading="lazy" width="160" height="90">` +
       `<span><b>${esc(v.title)}</b><br><span class="c">${esc(v.creator)} · ${length(v.seconds)}</span></span></a></li>`)
+    parts.push('</ul>')
+  }
+  const arts = cat.articles || []
+  if (arts.length) {
+    parts.push('<h2>Articles</h2><ul>')
+    for (const a of arts) parts.push(`<li><a href="articles/${a.id}"><b>${esc(a.title)}</b><br><span class="c">${esc(a.summary)} · ${a.minutes} min read</span></a></li>`)
     parts.push('</ul>')
   }
   parts.push(`<p class="c">Updated ${esc(cat.updated)}</p></main></body></html>`)
