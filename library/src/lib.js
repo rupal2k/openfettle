@@ -1,0 +1,100 @@
+// Shared code for the library's Pages Functions: the D1 table is the list, these turn it into
+// the library.json the app reads (same shape build.py used to write), the public page, and
+// the checks every new video must pass.
+export const SECTIONS = [['form', 'Form and technique'], ['workouts', 'Follow-along workouts'],
+  ['mobility', 'Warm-up, mobility and yoga'], ['calm', 'Breathing and calm'], ['food', 'Food basics']]
+export const ID = /^[A-Za-z0-9_-]{11}$/
+export const MAX_VIDEOS = 200   // the app rejects the whole list above this (frontend/src/lib/library.js MAX)
+const LANGS = ['en', 'hi']
+const COLS = 'id, title, creator, channel, seconds, section, lang, approved'
+
+// Error messages for one video; empty means it can be saved
+export function validate(v) {
+  const errs = []
+  if (!ID.test(v.id ?? '')) errs.push('bad YouTube id')
+  if (!(typeof v.title === 'string' && v.title.length > 0 && v.title.length <= 140)) errs.push('title must be 1-140 characters')
+  if (!(typeof v.creator === 'string' && v.creator.length > 0 && v.creator.length <= 60)) errs.push('creator must be 1-60 characters')
+  if (!(typeof v.channel === 'string' && v.channel.startsWith('https://www.youtube.com/'))) errs.push('channel must be a https://www.youtube.com/ URL')
+  if (!(Number.isInteger(v.seconds) && v.seconds >= 1 && v.seconds <= 14400)) errs.push('length must be 1 second to 4 hours')
+  if (!SECTIONS.some(([s]) => s === v.section)) errs.push('unknown section')
+  if (!LANGS.includes(v.lang)) errs.push('language must be en or hi')
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v.approved ?? '')) errs.push('approved date missing')
+  return errs
+}
+
+// YouTube id from a watch, youtu.be, shorts or embed link, or a bare id
+export function youtubeId(s) {
+  s = String(s ?? '').trim()
+  if (ID.test(s)) return s
+  try {
+    const u = new URL(s), host = u.hostname.replace(/^(www|m|music)\./, '')
+    if (host === 'youtu.be') return ID.test(u.pathname.slice(1)) ? u.pathname.slice(1) : null
+    if (host !== 'youtube.com') return null
+    const id = u.searchParams.get('v') ?? u.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)/)?.[1]
+    return ID.test(id ?? '') ? id : null
+  } catch { return null }
+}
+
+export const today = () => new Date().toISOString().slice(0, 10)
+
+export async function listVideos(db) {
+  return (await db.prepare(`SELECT ${COLS} FROM videos ORDER BY rowid`).all()).results
+}
+
+export async function catalogue(db) {
+  const updated = (await db.prepare("SELECT v FROM meta WHERE k = 'updated'").first('v')) ?? today()
+  return { v: 1, updated, sections: SECTIONS.map(([id, name]) => ({ id, name })), videos: await listVideos(db) }
+}
+
+export const touch = db => db.prepare("INSERT INTO meta (k, v) VALUES ('updated', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(today())
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#x27;' })[c])
+export const length = s => s >= 3600 ? `${Math.floor(s / 3600)}:${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
+  : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+
+export function page(cat) {
+  const parts = ['<!doctype html><html lang="en"><head><meta charset="utf-8">',
+    '<meta name="viewport" content="width=device-width,initial-scale=1">',
+    '<title>OpenFettle video library</title>',
+    '<style>body{font:16px/1.45 system-ui,sans-serif;max-width:760px;margin:0 auto;padding:16px;background:#0c0e12;color:#e8eaed}' +
+    'a{color:inherit;text-decoration:none}li{list-style:none;margin:0 0 12px}ul{padding:0}' +
+    '.v{display:flex;gap:12px;align-items:center}img{width:160px;height:90px;border-radius:8px;object-fit:cover;flex:none}' +
+    '.c{color:#9aa0a6;font-size:14px}h2{margin-top:28px}</style></head><body>',
+    '<h1>OpenFettle video library</h1>',
+    "<p class=\"c\">Videos by independent creators on YouTube. OpenFettle isn't affiliated with them and doesn't check every claim.</p>"]
+  for (const s of cat.sections) {
+    const vids = cat.videos.filter(v => v.section === s.id)
+    if (!vids.length) continue
+    parts.push(`<h2>${esc(s.name)}</h2><ul>`)
+    for (const v of vids) parts.push(`<li><a class="v" href="https://www.youtube.com/watch?v=${v.id}">` +
+      `<img src="thumbs/${v.id}.webp" alt="" loading="lazy" width="160" height="90">` +
+      `<span><b>${esc(v.title)}</b><br><span class="c">${esc(v.creator)} · ${length(v.seconds)}</span></span></a></li>`)
+    parts.push('</ul>')
+  }
+  parts.push(`<p class="c">Updated ${esc(cat.updated)}</p></body></html>`)
+  return parts.join('\n')
+}
+
+// --- Admin sign-in: Cloudflare Access puts a signed JWT on every request it lets through.
+// Checking it here as well means the API stays shut if Access is ever misconfigured or bypassed.
+const b64url = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(s.length / 4) * 4, '=')), c => c.charCodeAt(0))
+const jsonPart = s => JSON.parse(new TextDecoder().decode(b64url(s)))
+
+// The signed-in admin's email, or null
+export async function verifyAccess(token, env, fetchFn = fetch, now = Date.now() / 1000) {
+  try {
+    const [h, p, sig] = String(token ?? '').split('.')
+    if (!sig) return null
+    const head = jsonPart(h), claims = jsonPart(p), issuer = `https://${env.ACCESS_TEAM}.cloudflareaccess.com`
+    if (head.alg !== 'RS256') return null
+    const { keys } = await (await fetchFn(issuer + '/cdn-cgi/access/certs')).json()
+    const jwk = keys.find(k => k.kid === head.kid)
+    if (!jwk) return null
+    const key = await crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify'])
+    if (!await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64url(sig), new TextEncoder().encode(h + '.' + p))) return null
+    if (claims.iss !== issuer || ![].concat(claims.aud).includes(env.ACCESS_AUD) || !(claims.exp > now)) return null
+    const allowed = String(env.ADMIN_EMAILS).split(',').map(e => e.trim().toLowerCase()).filter(Boolean)
+    const email = String(claims.email ?? '').toLowerCase()
+    return allowed.includes(email) ? email : null
+  } catch { return null }
+}

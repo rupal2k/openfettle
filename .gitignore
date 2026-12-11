@@ -32,10 +32,9 @@ INDEX.md
 
 # on-device smoke test failure screenshot (frontend/e2e/smoke.sh)
 smoke-fail.png
-# video library build output (rebuilt by library/build.py; thumbnails are the creators' images)
-library/public/library.json
-library/public/index.html
-library/public/thumbs/
+# video library: local secrets and the D1 import file (thumbnails are the creators' images)
+library/.dev.vars
+library/seed.sql
 __pycache__/
 
 # Cloudflare wrangler local state

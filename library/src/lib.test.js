@@ -1,0 +1,58 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { validate, youtubeId, page, length, verifyAccess } from './lib.js'
+
+const good = { id: 'vEeUxE4txs8', title: 'A', creator: 'B', channel: 'https://www.youtube.com/@b', seconds: 60, section: 'food', lang: 'en', approved: '2026-12-11' }
+
+test('validate', () => {
+  assert.deepEqual(validate(good), [])
+  assert.equal(validate({ ...good, section: 'x', seconds: 0, channel: 'http://evil.example' }).length, 3)
+  assert.equal(validate({ ...good, title: 'x'.repeat(141) }).length, 1)
+})
+
+test('youtubeId', () => {
+  for (const s of ['vEeUxE4txs8', 'https://www.youtube.com/watch?v=vEeUxE4txs8&t=3', 'https://youtu.be/vEeUxE4txs8',
+    'https://m.youtube.com/shorts/vEeUxE4txs8', 'https://www.youtube.com/embed/vEeUxE4txs8'])
+    assert.equal(youtubeId(s), 'vEeUxE4txs8', s)
+  for (const s of ['', 'https://evil.com/watch?v=vEeUxE4txs8', 'https://www.youtube.com/watch?v=short', 'javascript:alert(1)'])
+    assert.equal(youtubeId(s), null, s)
+})
+
+test('page escapes titles and lengths format', () => {
+  const html = page({ updated: '2026-12-11', sections: [{ id: 'food', name: 'Food basics' }], videos: [{ ...good, title: '<script>x</script>' }] })
+  assert.ok(!html.includes('<script>x'))
+  assert.ok(html.includes('&lt;script&gt;'))
+  assert.equal(length(573), '9:33'); assert.equal(length(3725), '1:02:05')
+})
+
+// Signs tokens with a fresh key, the way Cloudflare Access does
+const enc = o => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url')
+const { publicKey, privateKey } = await crypto.subtle.generateKey(
+  { name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign', 'verify'])
+const jwk = { ...await crypto.subtle.exportKey('jwk', publicKey), kid: 'k1' }
+const env = { ACCESS_TEAM: 'team', ACCESS_AUD: 'aud1', ADMIN_EMAILS: 'Owner@example.com, other@example.com' }
+const certs = async url => { assert.equal(url, 'https://team.cloudflareaccess.com/cdn-cgi/access/certs'); return { json: async () => ({ keys: [jwk] }) } }
+async function token(claims, head = { alg: 'RS256', kid: 'k1' }) {
+  const data = enc(head) + '.' + enc({ iss: 'https://team.cloudflareaccess.com', aud: ['aud1'], exp: 2e9, email: 'owner@example.com', ...claims })
+  return data + '.' + Buffer.from(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', privateKey, new TextEncoder().encode(data))).toString('base64url')
+}
+
+test('verifyAccess accepts a valid admin token', async () => {
+  assert.equal(await verifyAccess(await token({}), env, certs, 1e9), 'owner@example.com')
+})
+
+test('verifyAccess refuses everything else', async () => {
+  const cases = {
+    'no token': null, 'garbage': 'a.b.c',
+    'other email': await token({ email: 'stranger@example.com' }),
+    'wrong audience': await token({ aud: ['other'] }),
+    'wrong issuer': await token({ iss: 'https://evil.cloudflareaccess.com' }),
+    'expired': await token({ exp: 1e9 - 1 }),
+    'unknown key': await token({}, { alg: 'RS256', kid: 'k2' }),
+    'alg none': await token({}, { alg: 'none', kid: 'k1' }),
+  }
+  const t = await token({}); const [h, p, s] = t.split('.')
+  cases['tampered claims'] = h + '.' + enc({ ...JSON.parse(Buffer.from(p, 'base64url')), email: 'other@example.com', aud: ['aud1'] }).replace(/^/, '') + '.' + s
+  for (const [name, tok] of Object.entries(cases)) assert.equal(await verifyAccess(tok, env, certs, 1e9), null, name)
+  assert.equal(await verifyAccess(t, { ...env, ADMIN_EMAILS: '' }, certs, 1e9), null, 'no admins configured')
+})
