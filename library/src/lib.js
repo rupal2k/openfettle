@@ -6,7 +6,11 @@ export const MAX_VIDEOS = 200   // the app rejects the whole list above this (fr
 export const MAX_SECTIONS = 20   // and SECTION_ID / 40-character names: the same limits as the app's parseLibrary
 export const SECTION_ID = /^[a-z][a-z0-9-]{1,23}$/
 const LANGS = ['en', 'hi']
-const COLS = 'id, title, creator, channel, seconds, section, lang, approved'
+const COLS = 'id, title, creator, channel, seconds, section, lang, approved, featured'
+const ARTICLE_COLS = 'id, title, summary, section, lang, minutes, featured, approved, updated'
+export const MAX_ARTICLES = 200, MAX_FEATURED = 10
+export const ARTICLE_ID = /^[a-z0-9][a-z0-9-]{2,63}$/
+export const LIMITS = { title: 120, summary: 200, body: 20000, question: 200, choice: 120, explain: 200, name: 40 }
 
 // Error messages for one video; empty means it can be saved. sectionIds: the sections that exist now.
 export function validate(v, sectionIds) {
@@ -45,9 +49,72 @@ export async function listSections(db) {
   return (await db.prepare('SELECT id, name FROM sections ORDER BY pos').all()).results
 }
 
+export async function listArticles(db) {
+  return (await db.prepare(`SELECT ${ARTICLE_COLS} FROM articles ORDER BY rowid`).all()).results
+}
+
+export async function getMeta(db) {
+  return Object.fromEntries((await db.prepare('SELECT k, v FROM meta').all()).results.map(r => [r.k, r.v]))
+}
+
+// library.json: what the app downloads. Article text and quizzes are separate files (/articles/<id>.json,
+// /quizzes/<videoId>.json); the list only says which items have a quiz.
 export async function catalogue(db) {
-  const updated = (await db.prepare("SELECT v FROM meta WHERE k = 'updated'").first('v')) ?? today()
-  return { v: 1, updated, sections: await listSections(db), videos: await listVideos(db) }
+  const meta = await getMeta(db)
+  const quizzes = new Set((await db.prepare('SELECT kind, item_id FROM quizzes').all()).results.map(r => r.kind + ':' + r.item_id))
+  return { v: 1, name: meta.name ?? '', updated: meta.updated ?? today(), sections: await listSections(db),
+    videos: (await listVideos(db)).map(v => ({ ...v, quiz: quizzes.has('video:' + v.id) })),
+    articles: (await listArticles(db)).map(a => ({ ...a, quiz: quizzes.has('article:' + a.id) })) }
+}
+
+const text = (v, max) => typeof v === 'string' && v.trim().length > 0 && v.length <= max
+
+// Error messages for an article { title, summary, body, section, lang }; empty means it can be saved
+export function validateArticle(a, sectionIds) {
+  const errs = []
+  if (!text(a.title, LIMITS.title)) errs.push(`title must be 1-${LIMITS.title} characters`)
+  if (!text(a.summary, LIMITS.summary)) errs.push(`summary must be 1-${LIMITS.summary} characters`)
+  if (!text(a.body, LIMITS.body)) errs.push(`text must be 1-${LIMITS.body} characters`)
+  if (!sectionIds.includes(a.section)) errs.push('unknown section')
+  if (!LANGS.includes(a.lang)) errs.push('language must be en or hi')
+  return errs
+}
+
+// A new article's id from its title, plus a few random letters so two titles never collide
+export function articleId(title) {
+  const base = String(title).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50)
+  const tail = Array.from(crypto.getRandomValues(new Uint8Array(4)), b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('')
+  return (base.length >= 2 ? base + '-' : 'article-') + tail
+}
+
+// Error messages for a quiz: 4-5 questions, each { q, choices: [4 strings], answer: 0-3, explain? }
+export function validateQuiz(questions) {
+  if (!Array.isArray(questions) || questions.length < 4 || questions.length > 5) return ['a quiz has 4 or 5 questions']
+  const errs = []
+  questions.forEach((x, i) => {
+    const n = `question ${i + 1}`
+    if (!x || typeof x !== 'object') return errs.push(`${n} is empty`)
+    if (!text(x.q, LIMITS.question)) errs.push(`${n}: the question must be 1-${LIMITS.question} characters`)
+    if (!Array.isArray(x.choices) || x.choices.length !== 4 || !x.choices.every(c => text(c, LIMITS.choice)))
+      errs.push(`${n}: needs 4 answer choices, each 1-${LIMITS.choice} characters`)
+    else if (new Set(x.choices.map(c => c.trim().toLowerCase())).size !== 4) errs.push(`${n}: two choices are the same`)
+    if (!(Number.isInteger(x.answer) && x.answer >= 0 && x.answer <= 3)) errs.push(`${n}: mark the right answer`)
+    if (x.explain != null && x.explain !== '' && !text(x.explain, LIMITS.explain)) errs.push(`${n}: explanation must be at most ${LIMITS.explain} characters`)
+    const extra = Object.keys(x).filter(k => !['q', 'choices', 'answer', 'explain'].includes(k))
+    if (extra.length) errs.push(`${n}: unexpected ${extra.join(', ')}`)
+  })
+  return errs
+}
+
+// Trimmed copy of a valid quiz, as stored and served
+export const cleanQuiz = questions => questions.map(x => ({ q: x.q.trim(), choices: x.choices.map(c => c.trim()), answer: x.answer,
+  ...(x.explain?.trim() ? { explain: x.explain.trim() } : {}) }))
+
+// Item ids exist? kind is 'video' or 'article'
+export async function itemExists(db, kind, id) {
+  if (kind === 'video') return ID.test(id) && !!await db.prepare('SELECT 1 FROM videos WHERE id = ?').bind(id).first()
+  if (kind === 'article') return ARTICLE_ID.test(id) && !!await db.prepare('SELECT 1 FROM articles WHERE id = ?').bind(id).first()
+  return false
 }
 
 // Error messages for a full, ordered section list [{ id, name }]; empty means it can be saved

@@ -1,10 +1,11 @@
-import { listVideos, listSections, validate, youtubeId, today, touch, MAX_VIDEOS } from '../../src/lib.js'
+import { listVideos, listSections, listArticles, getMeta, validate, youtubeId, today, touch, MAX_VIDEOS } from '../../src/lib.js'
 import { lookup, thumbnail } from '../../src/youtube.js'
 
 const json = (body, status = 200) => Response.json(body, { status })
 
 export async function onRequestGet({ env }) {
-  return json({ max: MAX_VIDEOS, sections: await listSections(env.DB), videos: await listVideos(env.DB) })
+  const quizzes = (await env.DB.prepare('SELECT kind, item_id FROM quizzes').all()).results.map(r => r.kind + ':' + r.item_id)
+  return json({ max: MAX_VIDEOS, name: (await getMeta(env.DB)).name ?? '', sections: await listSections(env.DB), videos: await listVideos(env.DB), articles: await listArticles(env.DB), quizzes })
 }
 
 // Add one video: { link, title, seconds, section, lang }. Creator and channel always come from YouTube.

@@ -4,64 +4,132 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Video library admin · OpenFettle</title>
+<title>Library admin · OpenFettle</title>
 <style>
 body{font:16px/1.45 system-ui,sans-serif;max-width:760px;margin:0 auto;padding:16px;background:#0c0e12;color:#e8eaed}
-h1{font-size:1.5rem}h2{margin-top:28px;font-size:1.15rem}
+h1{font-size:1.5rem;margin-bottom:4px}h2{margin-top:28px;font-size:1.15rem}h3{font-size:1.05rem;margin:18px 0 6px}
 .c{color:#9aa0a6;font-size:14px}
-form{display:grid;gap:10px;padding:16px;border:1px solid #2c313a;border-radius:12px}
+form,.panel{display:grid;gap:10px;padding:16px;border:1px solid #2c313a;border-radius:12px}
 label{display:grid;gap:4px;font-size:14px;color:#c4c7cc}
-input,select,button{font:inherit;min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid #3c424d;background:#161a20;color:inherit}
+input,select,button,textarea{font:inherit;min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid #3c424d;background:#161a20;color:inherit}
+textarea{min-height:240px;line-height:1.5;resize:vertical}
 .row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 160px}
 button{cursor:pointer;background:#1f6feb;border-color:#1f6feb;color:#fff}
 button.ghost{background:transparent;border-color:#3c424d;color:#e8eaed;min-width:44px}
-::placeholder{color:#9aa0a6;opacity:1}
-input:disabled,select:disabled{opacity:.5}
 button.del{background:transparent;border-color:#5c2b2b;color:#ffb4ab;flex:none}
+button.on{border-color:#d4a72c;color:#f2cc60}
 button:disabled{opacity:.5;cursor:default}
+::placeholder{color:#9aa0a6;opacity:1}
+input:disabled,select:disabled,textarea:disabled{opacity:.5}
 :focus-visible{outline:2px solid #8ab4f8;outline-offset:2px}
-#msg{min-height:1.4em}#msg.err{color:#ffb4ab}#msg.ok{color:#a8dab5}
-ul{padding:0}li{list-style:none;display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 0 12px}
-img{width:120px;height:68px;border-radius:6px;object-fit:cover;flex:none;background:#161a20}
-li span{flex:1 1 160px;min-width:0}
+.msg{min-height:1.4em;margin:0}.msg.err{color:#ffb4ab}.msg.ok{color:#a8dab5}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+nav button{background:transparent;border-color:#3c424d;color:#e8eaed}nav button[aria-pressed=true]{background:#1f6feb;border-color:#1f6feb;color:#fff}
+ul{padding:0}li{list-style:none;display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+li img{width:120px;height:68px;border-radius:6px;object-fit:cover;flex:none;background:#161a20}
+li .grow{flex:1 1 200px;min-width:0}
+li .acts{display:flex;gap:8px;flex-wrap:wrap}
 li select{display:block;margin-top:6px;max-width:100%;font-size:14px}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid #3c424d;color:#c4c7cc;margin-left:6px}
 #secs li input{flex:1 1 140px;min-width:0}
-details{margin-top:24px;padding:12px 16px;border:1px solid #2c313a;border-radius:12px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px}
-#smsg.err{color:#ffb4ab}#smsg.ok{color:#a8dab5}
+.preview{border:1px dashed #3c424d;border-radius:12px;padding:4px 16px;max-height:420px;overflow:auto}
+.preview a{color:#8ab4f8}
+dialog{max-width:680px;width:calc(100% - 24px);background:#0c0e12;color:#e8eaed;border:1px solid #3c424d;border-radius:14px;padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+fieldset.q{border:1px solid #2c313a;border-radius:12px;padding:12px;display:grid;gap:8px;margin:0 0 12px}
+fieldset.q legend{padding:0 6px;color:#c4c7cc}
+.choice{display:flex;gap:8px;align-items:center}.choice input[type=text]{flex:1;min-width:0}
+.choice input[type=radio]{width:22px;height:22px;min-height:0;flex:none;accent-color:#3fb950}
 </style>
 </head>
 <body>
 <main>
-<h1>Video library admin</h1>
+<h1>Library admin</h1>
 <p class="c">Changes go live straight away. Phones see them within about an hour. <span id="count"></span></p>
 
-<form id="add">
-  <label>YouTube link<input id="link" name="link" type="url" required placeholder="https://www.youtube.com/watch?v=…" autocomplete="off"></label>
-  <button type="button" id="look">Look up</button>
-  <fieldset id="details" disabled style="border:0;padding:0;margin:0;display:grid;gap:10px">
-    <label>Title<input id="title" maxlength="140" required></label>
-    <p class="c" id="by"></p>
+<nav aria-label="Admin sections">
+  <button type="button" data-tab="videos" aria-pressed="true">Videos</button>
+  <button type="button" data-tab="articles" aria-pressed="false">Articles</button>
+  <button type="button" data-tab="featured" aria-pressed="false">Featured</button>
+  <button type="button" data-tab="sections" aria-pressed="false">Sections</button>
+  <button type="button" data-tab="settings" aria-pressed="false">Settings</button>
+</nav>
+<p id="msg" class="msg" role="status" aria-live="polite"></p>
+
+<section id="tab-videos" aria-label="Videos">
+  <form id="add">
+    <label>YouTube link<input id="link" name="link" type="url" required placeholder="https://www.youtube.com/watch?v=…" autocomplete="off"></label>
+    <button type="button" id="look">Look up</button>
+    <fieldset id="details" disabled style="border:0;padding:0;margin:0;display:grid;gap:10px">
+      <label>Title<input id="title" maxlength="140" required></label>
+      <p class="c" id="by"></p>
+      <div class="row">
+        <label>Length (m:ss)<input id="len" required pattern="\d{1,3}:[0-5]\d" placeholder="9:33"></label>
+        <label>Section<select id="section" required></select></label>
+        <label>Language<select id="lang"><option value="en">English</option><option value="hi">Hindi</option></select></label>
+      </div>
+      <button id="save">Add to the library</button>
+    </fieldset>
+  </form>
+  <div id="list"></div>
+</section>
+
+<section id="tab-articles" aria-label="Articles" hidden>
+  <p><button type="button" id="anew">New article</button></p>
+  <form id="aform" hidden>
+    <h2 id="ahead" style="margin:0">New article</h2>
+    <label>Title<input id="atitle" maxlength="120" required></label>
+    <label>Summary (shown in the list)<input id="asummary" maxlength="200" required></label>
     <div class="row">
-      <label>Length (m:ss)<input id="len" required pattern="\d{1,3}:[0-5]\d" placeholder="9:33"></label>
-      <label>Section<select id="section" required></select></label>
-      <label>Language<select id="lang"><option value="en">English</option><option value="hi">Hindi</option></select></label>
+      <label>Section<select id="asection" required></select></label>
+      <label>Language<select id="alang"><option value="en">English</option><option value="hi">Hindi</option></select></label>
     </div>
-    <button id="save">Add to the library</button>
-  </fieldset>
-  <p id="msg" role="status" aria-live="polite"></p>
-</form>
+    <label>Text<textarea id="abody" maxlength="20000" required aria-describedby="ahelp"></textarea></label>
+    <p class="c" id="ahelp">## Heading · blank line between paragraphs · - list item · **bold** · *italic* · [link text](https://…). <span id="acount"></span></p>
+    <h3>Preview</h3>
+    <div class="preview" id="aprev"></div>
+    <div class="row"><button id="asave">Save article</button><button type="button" class="ghost" id="acancel">Cancel</button></div>
+  </form>
+  <div id="alist"></div>
+</section>
 
-<details id="sections">
-  <summary><h2 style="display:inline">Sections</h2> <span class="c">(the app's filter chips)</span></summary>
-  <p class="c">Rename, reorder, add or remove, then Save. A section with videos can't be removed. Older app versions show only the original five sections; new ones appear after the next app update.</p>
-  <ul id="secs"></ul>
-  <div class="row"><input id="secname" maxlength="40" placeholder="New section name" aria-label="New section name"><button type="button" id="secadd" class="ghost">Add section</button></div>
-  <p><button type="button" id="secsave">Save sections</button></p>
-  <p id="smsg" role="status" aria-live="polite"></p>
-</details>
+<section id="tab-featured" aria-label="Featured" hidden>
+  <p class="c">Shown in a row at the top of the app's Videos and Articles, in this order (at most 10). Use Feature on any video or article to add it.</p>
+  <ul id="flist"></ul>
+</section>
 
-<div id="list"></div>
+<section id="tab-sections" aria-label="Sections" hidden>
+  <div class="panel">
+    <p class="c" style="margin:0">The app's filter chips. Rename, reorder, add or remove, then Save. A section that has videos or articles can't be removed. Older app versions show only the original five sections; new ones appear after the next app update.</p>
+    <ul id="secs"></ul>
+    <div class="row"><input id="secname" maxlength="40" placeholder="New section name" aria-label="New section name"><button type="button" id="secadd" class="ghost">Add section</button></div>
+    <p><button type="button" id="secsave">Save sections</button></p>
+  </div>
+</section>
+
+<section id="tab-settings" aria-label="Settings" hidden>
+  <form id="sform">
+    <label>Library name<input id="lname" maxlength="40" placeholder="e.g. Acme Wellness" aria-describedby="lhelp"></label>
+    <p class="c" id="lhelp" style="margin:0">Only for a host's own library: shown in their app next to their items. Leave empty for OpenFettle's public library.</p>
+    <button>Save name</button>
+  </form>
+</section>
 </main>
-<script src="admin.js"></script>
+
+<dialog id="quiz" aria-labelledby="qhead">
+  <h2 id="qhead" style="margin-top:0">Quiz</h2>
+  <p class="c" id="qitem"></p>
+  <div id="qbody"></div>
+  <p class="msg" id="qmsg" role="status" aria-live="polite"></p>
+  <div class="row">
+    <button type="button" class="ghost" id="qadd">Add a question</button>
+    <button type="button" id="qsave">Save quiz</button>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <button type="button" class="del" id="qdel">Remove quiz</button>
+    <button type="button" class="ghost" id="qclose">Close</button>
+  </div>
+</dialog>
+<script type="module" src="admin.js"></script>
 </body>
 </html>

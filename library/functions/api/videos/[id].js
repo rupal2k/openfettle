@@ -14,6 +14,7 @@ export async function onRequestPatch({ request, env, params }) {
 
 export async function onRequestDelete({ env, params }) {
   if (!ID.test(params.id)) return bad('bad id')
-  const [del] = await env.DB.batch([env.DB.prepare('DELETE FROM videos WHERE id = ?').bind(params.id), touch(env.DB)])
+  const [del] = await env.DB.batch([env.DB.prepare('DELETE FROM videos WHERE id = ?').bind(params.id),
+    env.DB.prepare("DELETE FROM quizzes WHERE kind = 'video' AND item_id = ?").bind(params.id), touch(env.DB)])
   return del.meta.changes ? new Response(null, { status: 204 }) : bad('Not in the library', 404)
 }

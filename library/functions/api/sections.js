@@ -10,9 +10,10 @@ export async function onRequestPut({ request, env }) {
   const errs = validateSections(list)
   if (errs.length) return bad(errs.join('; '))
   const keep = list.map(s => s.id)
-  const used = (await env.DB.prepare(`SELECT section, count(*) AS n FROM videos WHERE section NOT IN (${keep.map(() => '?').join(', ')}) GROUP BY section`)
+  const marks = keep.map(() => '?').join(', ')
+  const used = (await env.DB.prepare(`SELECT section, count(*) AS n FROM (SELECT section FROM videos UNION ALL SELECT section FROM articles) WHERE section NOT IN (${marks}) GROUP BY section`)
     .bind(...keep).all()).results
-  if (used.length) return bad(`Move or delete the videos in ${used.map(u => `"${u.section}" (${u.n})`).join(', ')} first`, 409)
+  if (used.length) return bad(`Move or delete the videos and articles in ${used.map(u => `"${u.section}" (${u.n})`).join(', ')} first`, 409)
   await env.DB.batch([env.DB.prepare('DELETE FROM sections'),
     ...list.map((s, i) => env.DB.prepare('INSERT INTO sections (id, name, pos) VALUES (?, ?, ?)').bind(s.id, s.name.trim(), i + 1)),
     touch(env.DB)])

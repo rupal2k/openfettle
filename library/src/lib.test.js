@@ -71,3 +71,38 @@ test('verifyAccess refuses everything else', async () => {
   for (const [name, tok] of Object.entries(cases)) assert.equal(await verifyAccess(tok, env, certs, 1e9), null, name)
   assert.equal(await verifyAccess(t, { ...env, ADMIN_EMAILS: '' }, certs, 1e9), null, 'no admins configured')
 })
+
+import { validateArticle, validateQuiz, cleanQuiz, articleId, ARTICLE_ID } from './lib.js'
+import { readFileSync } from 'node:fs'
+
+test('the admin preview uses exactly the app formatter', () => {
+  const read = p => readFileSync(new URL(p, import.meta.url), 'utf8')
+  assert.equal(read('../public/admin/articletext.js'), read('../../frontend/src/lib/articleText.js'), 'copy frontend/src/lib/articleText.js to library/public/admin/articletext.js')
+})
+
+test('validateArticle', () => {
+  const a = { title: 'Protein basics', summary: 'How much and where from', body: 'Text', section: 'food', lang: 'en' }
+  assert.deepEqual(validateArticle(a, ['food']), [])
+  assert.equal(validateArticle({ ...a, title: ' ', body: 'x'.repeat(20001), section: 'nope', lang: 'fr' }, ['food']).length, 4)
+})
+
+test('articleId', () => {
+  const id = articleId('Protein: how much do you need?')
+  assert.match(id, /^protein-how-much-do-you-need-[a-z0-9]{4}$/); assert.ok(ARTICLE_ID.test(id))
+  assert.ok(ARTICLE_ID.test(articleId('प्रोटीन')), 'non-latin title still gets a valid id')
+  assert.notEqual(articleId('Same'), articleId('Same'))
+})
+
+const q = n => ({ q: 'Question ' + n, choices: ['a', 'b', 'c', 'd'], answer: n % 4, explain: '' })
+test('validateQuiz', () => {
+  assert.deepEqual(validateQuiz([q(1), q(2), q(3), q(4)]), [])
+  assert.deepEqual(validateQuiz([q(1), q(2), q(3), q(4), q(5)]), [])
+  for (const [name, quiz] of Object.entries({
+    'three questions': [q(1), q(2), q(3)], 'six questions': [1, 2, 3, 4, 5, 6].map(q), 'not a list': 'x',
+    'three choices': [{ ...q(1), choices: ['a', 'b', 'c'] }, q(2), q(3), q(4)],
+    'same choice twice': [{ ...q(1), choices: ['a', 'A', 'c', 'd'] }, q(2), q(3), q(4)],
+    'no answer': [{ ...q(1), answer: 4 }, q(2), q(3), q(4)], 'blank question': [{ ...q(1), q: ' ' }, q(2), q(3), q(4)],
+    'extra field': [{ ...q(1), html: '<b>' }, q(2), q(3), q(4)], 'long explanation': [{ ...q(1), explain: 'x'.repeat(201) }, q(2), q(3), q(4)],
+  })) assert.ok(validateQuiz(quiz).length, name)
+  assert.deepEqual(cleanQuiz([{ q: ' Q ', choices: [' a', 'b ', 'c', 'd'], answer: 1, explain: ' ' }]), [{ q: 'Q', choices: ['a', 'b', 'c', 'd'], answer: 1 }])
+})
