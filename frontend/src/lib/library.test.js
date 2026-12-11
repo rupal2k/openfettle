@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { parseLibrary, loadLibrary, watchUrl, thumbUrl, SECTIONS, LIB_BASE } from './library.js'
+import { parseLibrary, loadLibrary, watchUrl, thumbUrl, SECTIONS, LIB_BASE, parseQuiz, parseArticleFile, mergeLibraries, sources, quizKey, loadAll, openLink } from './library.js'
 
 // the catalogue the Pages build writes, built from the approved list
 const entries = JSON.parse(readFileSync(new URL('./library.fixture.json', import.meta.url), 'utf8'))   // the first approved list (26)
@@ -22,7 +22,8 @@ describe('parseLibrary', () => {
     const lib = parseLibrary(catalogue())
     expect(lib.updated).toBe('2026-11-30')
     expect(lib.videos).toHaveLength(26)
-    expect(Object.keys(lib.videos[0]).sort()).toEqual(['creator', 'id', 'lang', 'seconds', 'section', 'title'])   // no channel link
+    expect(Object.keys(lib.videos[0]).sort()).toEqual(['creator', 'featured', 'id', 'lang', 'quiz', 'seconds', 'section', 'title'])   // no channel link
+    expect(lib.articles).toEqual([]); expect(lib.name).toBe('')
   })
   it('refuses shapes it cannot trust', () => {
     expect(parseLibrary({ ...catalogue(), v: 2 })).toBe(null)
@@ -167,5 +168,73 @@ describe('openVideo', async () => {
     const calls = []
     await openVideo('j_5du-KhOu4', { native: true, browser: { open: async () => { throw new Error('no plugin') } }, open: u => calls.push(u) })
     expect(calls).toEqual(['https://www.youtube.com/watch?v=j_5du-KhOu4'])
+  })
+})
+
+const art = over => ({ id: 'protein-basics-ab12', title: 'Protein basics', summary: 'How much', minutes: 3, section: 'food', lang: 'en', featured: null, quiz: true, ...over })
+const quiz = () => [0, 1, 2, 3].map(i => ({ q: 'Q' + i, choices: ['a', 'b', 'c', 'd'], answer: i, explain: i ? '' : 'because' }))
+
+describe('articles, quizzes, featured', () => {
+  it('reads articles, featured order and quiz flags, and drops bad ones', () => {
+    const lib = parseLibrary({ ...catalogue([one({ featured: 2, quiz: true })]), name: 'Acme Wellness',
+      articles: [art({ featured: 1 }), art({ id: 'Bad Id' }), art({ id: 'xyz-1', section: 'dance' }), art({ id: 'xyz-2', minutes: 0 }), art({ id: 'xyz-3', title: '' })] })
+    expect(lib.name).toBe('Acme Wellness')
+    expect(lib.articles.map(a => a.id)).toEqual(['protein-basics-ab12'])
+    expect(lib.articles[0]).toMatchObject({ featured: 1, quiz: true })
+    expect(lib.videos[0]).toMatchObject({ featured: 2, quiz: true })
+    expect(parseLibrary({ ...catalogue([one({ featured: 11, quiz: 'yes' })]) }).videos[0]).toMatchObject({ featured: null, quiz: false })
+  })
+  it('keeps a library that has only articles', () => {
+    expect(parseLibrary({ ...catalogue([]), articles: [art()] }).articles).toHaveLength(1)
+    expect(parseLibrary({ ...catalogue([]), articles: [] })).toBe(null)
+  })
+  it('checks quizzes question by question', () => {
+    expect(parseQuiz(quiz())).toHaveLength(4)
+    expect(parseQuiz([...quiz(), quiz()[0]])).toHaveLength(5)
+    for (const bad of [quiz().slice(0, 3), [...quiz(), ...quiz()], 'x', null,
+      [{ ...quiz()[0], choices: ['a', 'b', 'c'] }, ...quiz().slice(1)], [{ ...quiz()[0], answer: 4 }, ...quiz().slice(1)],
+      [{ ...quiz()[0], q: '' }, ...quiz().slice(1)], [{ ...quiz()[0], choices: ['a', 'b', 'c', 1] }, ...quiz().slice(1)]])
+      expect(parseQuiz(bad)).toBe(null)
+  })
+  it('reads an article file', () => {
+    const a = parseArticleFile({ id: 'protein-basics-ab12', title: 'Protein basics', summary: 'How much', body: '## Hi', minutes: 2, quiz: quiz() })
+    expect(a).toMatchObject({ minutes: 2, body: '## Hi' }); expect(a.quiz).toHaveLength(4)
+    expect(parseArticleFile({ id: 'protein-basics-ab12', title: 'x', body: 'y', quiz: null }).quiz).toBe(null)
+    expect(parseArticleFile({ id: '../etc', title: 'x', body: 'y' })).toBe(null)
+    expect(parseArticleFile({ id: 'abc', title: 'x', body: 'y'.repeat(20001) })).toBe(null)
+  })
+})
+
+describe('host libraries', () => {
+  const host = 'https://lib.acme.example/', main = 'https://openfettle-library.pages.dev/'
+  it('lists the host first, and the public library unless turned off', () => {
+    expect(sources(host, main).map(s => s.key)).toEqual(['host', 'main'])
+    expect(sources('', main).map(s => s.key)).toEqual(['main'])
+    expect(sources(host, '').map(s => s.key)).toEqual(['host'])
+    expect(sources(main, main).map(s => s.key)).toEqual(['host'])
+  })
+  it('merges: host items and sections first, featured per library, sources kept', () => {
+    const h = { ...parseLibrary({ ...catalogue([one({ id: 'hhhhhhhhhhh', section: 'team', featured: 1 })]), name: 'Acme',
+      sections: [{ id: 'team', name: 'Team picks' }, { id: 'food', name: 'Food' }], articles: [art({ section: 'team' })] }), stale: false }
+    const m = { ...parseLibrary(catalogue([one({ id: 'mmmmmmmmmmm', featured: 1 }), one({ id: 'nnnnnnnnnnn' })])), stale: true }
+    const all = mergeLibraries([{ key: 'host', base: host, lib: h }, { key: 'main', base: main, lib: m }])
+    expect(all.sections.map(s => s[0])).toEqual(['team', 'food', 'form', 'workouts', 'mobility', 'calm'])
+    expect(all.videos.map(v => v.id)).toEqual(['hhhhhhhhhhh', 'mmmmmmmmmmm', 'nnnnnnnnnnn'])
+    expect(all.videos[0].src).toEqual({ key: 'host', base: host, name: 'Acme' })
+    expect(all.videos[1].src).toEqual({ key: 'main', base: main, name: '' })
+    expect(all.featured.map(i => i.id)).toEqual(['hhhhhhhhhhh', 'mmmmmmmmmmm'])
+    expect(all.stale).toBe(true)
+    expect(quizKey(all.articles[0])).toBe('host:article:protein-basics-ab12')
+  })
+  it('a library that fails to load never hides the other', async () => {
+    const fetchFn = async url => url.startsWith(host) ? new Response('nope', { status: 500 }) : new Response(JSON.stringify(catalogue()))
+    const all = await loadAll({ host, main, fetchFn })
+    expect(all.videos).toHaveLength(26); expect(all.videos.every(v => v.src.key === 'main')).toBe(true)
+    expect(await loadAll({ host: 'https://a.example/', main: 'https://b.example/', fetchFn: fail })).toBe(null)   // nothing saved for these
+  })
+  it('opens only https links', async () => {
+    const opened = []; const open = u => opened.push(u)
+    for (const u of ['javascript:alert(1)', 'http://x.y', 'data:text/html,x', 'https://www.nhs.uk/']) await openLink(u, { native: false, open })
+    expect(opened).toEqual(['https://www.nhs.uk/'])
   })
 })

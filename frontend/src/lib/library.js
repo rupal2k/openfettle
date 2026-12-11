@@ -1,9 +1,14 @@
-// Video library: a hand-picked list of teaching videos, published on Cloudflare Pages
-// (library/ in this repo) so it changes without an app release. The app shows it with its own
+// Library: hand-picked videos and articles (with optional quizzes), published by the library site
+// (library/ in this repo) so they change without an app release. The app shows them with its own
 // screens and opens a video on YouTube only when tapped: nothing here contacts YouTube or Google.
-// The JSON is untrusted input: only shapes the screen can render are kept, and the YouTube link
-// is built from a checked id, never taken from the file.
-export const LIB_BASE = import.meta.env?.VITE_LIBRARY_BASE || 'https://openfettle-library.pages.dev/'
+// Everything fetched is untrusted input: only shapes the screens can render are kept, and a YouTube
+// link is built from a checked id, never taken from the file.
+//
+// Up to two libraries: an organisation hosting OpenFettle can build the app with its own library
+// (VITE_HOST_LIBRARY_BASE); its items come first and OpenFettle's public library follows. A host that
+// wants only its own content builds with VITE_LIBRARY_BASE= (empty), which turns the public one off.
+export const LIB_BASE = import.meta.env?.VITE_LIBRARY_BASE ?? 'https://openfettle-library.pages.dev/'
+export const HOST_BASE = import.meta.env?.VITE_HOST_LIBRARY_BASE || ''
 // The built-in sections, used when the list carries none (or a broken set); the list's own
 // sections (managed in the library admin) replace them, so new sections need no app release
 export const SECTIONS = [
@@ -11,86 +16,153 @@ export const SECTIONS = [
   ['mobility', 'Warm-up, mobility and yoga'], ['calm', 'Breathing and calm'], ['food', 'Food basics'],
 ]
 const ID = /^[A-Za-z0-9_-]{11}$/
+const ARTICLE_ID = /^[a-z0-9][a-z0-9-]{2,63}$/
 const SECTION_ID = /^[a-z][a-z0-9-]{1,23}$/
 const MAX_SECTIONS = 20
 const MAX = 200
-const MAX_BYTES = 512 * 1024   // 26 videos are ~10 KB; anything this big is broken or not ours
+const MAX_BYTES = 512 * 1024   // 70 videos are ~20 KB; anything this big is broken or not ours
 const HOUR = 3600e3
 const CACHE = 'openfit-library-v1'
-const KEY = () => LIB_BASE + 'library.json'
 
 export const watchUrl = id => 'https://www.youtube.com/watch?v=' + id
-export const thumbUrl = id => LIB_BASE + 'thumbs/' + id + '.webp'
+export const thumbUrl = (id, base = LIB_BASE) => base + 'thumbs/' + id + '.webp'
 
 const str = (v, max) => typeof v === 'string' && v.length > 0 && v.length <= max
-const video = known => v => v && typeof v === 'object' && typeof v.id === 'string' && ID.test(v.id) && str(v.title, 140) && str(v.creator, 60)
+const obj = v => v && typeof v === 'object' && !Array.isArray(v)
+const featured = v => (Number.isInteger(v) && v >= 1 && v <= 10 ? v : null)
+const video = known => v => obj(v) && typeof v.id === 'string' && ID.test(v.id) && str(v.title, 140) && str(v.creator, 60)
   && Number.isInteger(v.seconds) && v.seconds >= 1 && v.seconds <= 14400 && known.has(v.section)
+const article = known => a => obj(a) && typeof a.id === 'string' && ARTICLE_ID.test(a.id) && str(a.title, 120) && str(a.summary, 200)
+  && Number.isInteger(a.minutes) && a.minutes >= 1 && a.minutes <= 600 && known.has(a.section)
 
 // [[id, name]] from the list, or the built-in set when it has none that can be trusted
 function parseSections(raw) {
   if (!Array.isArray(raw) || !raw.length || raw.length > MAX_SECTIONS) return SECTIONS
-  const out = raw.filter(s => s && typeof s === 'object' && typeof s.id === 'string' && SECTION_ID.test(s.id) && str(s.name, 40))
+  const out = raw.filter(s => obj(s) && typeof s.id === 'string' && SECTION_ID.test(s.id) && str(s.name, 40))
     .map(s => [s.id, s.name])
   return out.length === raw.length && new Set(out.map(([id]) => id)).size === out.length ? out : SECTIONS
 }
 
-// { updated, sections, videos } or null for anything it can't trust
+// { name, updated, sections, videos, articles } or null for anything it can't trust
 export function parseLibrary(raw) {
-  if (!raw || typeof raw !== 'object' || raw.v !== 1 || !Array.isArray(raw.videos) || raw.videos.length > MAX) return null
+  if (!obj(raw) || raw.v !== 1 || !Array.isArray(raw.videos) || raw.videos.length > MAX) return null
   const sections = parseSections(raw.sections)
-  const videos = raw.videos.filter(video(new Set(sections.map(([id]) => id))))
-    .map(v => ({ id: v.id, title: v.title, creator: v.creator, seconds: v.seconds, section: v.section, lang: v.lang === 'hi' ? 'hi' : 'en' }))
-  if (!videos.length) return null   // nothing usable: never let it replace a good saved copy
+  const known = new Set(sections.map(([id]) => id))
+  const videos = raw.videos.filter(video(known))
+    .map(v => ({ id: v.id, title: v.title, creator: v.creator, seconds: v.seconds, section: v.section, lang: v.lang === 'hi' ? 'hi' : 'en',
+      featured: featured(v.featured), quiz: v.quiz === true }))
+  const articles = (Array.isArray(raw.articles) && raw.articles.length <= MAX ? raw.articles : []).filter(article(known))
+    .map(a => ({ id: a.id, title: a.title, summary: a.summary, minutes: a.minutes, section: a.section, lang: a.lang === 'hi' ? 'hi' : 'en',
+      featured: featured(a.featured), quiz: a.quiz === true }))
+  if (!videos.length && !articles.length) return null   // nothing usable: never let it replace a good saved copy
   const day = typeof raw.updated === 'string' ? raw.updated.slice(0, 10) : ''
-  return { updated: /^\d{4}-\d{2}-\d{2}$/.test(day) && !isNaN(Date.parse(day)) ? day : '', sections, videos }
+  return { name: str(raw.name, 40) ? raw.name : '', updated: /^\d{4}-\d{2}-\d{2}$/.test(day) && !isNaN(Date.parse(day)) ? day : '', sections, videos, articles }
+}
+
+// A quiz's questions, or null: 4-5 questions, each with 4 choices and the index of the right one
+export function parseQuiz(raw) {
+  if (!Array.isArray(raw) || raw.length < 4 || raw.length > 5) return null
+  const qs = raw.filter(q => obj(q) && str(q.q, 200) && Array.isArray(q.choices) && q.choices.length === 4 && q.choices.every(c => str(c, 120))
+    && Number.isInteger(q.answer) && q.answer >= 0 && q.answer <= 3 && (q.explain == null || q.explain === '' || str(q.explain, 200)))
+    .map(q => ({ q: q.q, choices: [...q.choices], answer: q.answer, explain: q.explain || '' }))
+  return qs.length === raw.length ? qs : null
+}
+
+// { id, title, summary, body, minutes, quiz } or null
+export function parseArticleFile(raw) {
+  if (!obj(raw) || typeof raw.id !== 'string' || !ARTICLE_ID.test(raw.id) || !str(raw.title, 120) || !str(raw.body, 20000)) return null
+  return { id: raw.id, title: raw.title, summary: str(raw.summary, 200) ? raw.summary : '', body: raw.body,
+    minutes: Number.isInteger(raw.minutes) && raw.minutes > 0 ? raw.minutes : 1, quiz: raw.quiz == null ? null : parseQuiz(raw.quiz) }
 }
 
 async function openCache() {
   try { return typeof caches !== 'undefined' ? await caches.open(CACHE) : null } catch { return null }
 }
-async function readCache(c) {
-  try { const r = c && await c.match(KEY()); return r ? JSON.parse(await r.text()) : null } catch { return null }
+async function readCache(c, url) {
+  try { const r = c && await c.match(url); return r ? JSON.parse(await r.text()) : null } catch { return null }
 }
 
-// The list, from the network at most once an hour, else the last good copy (stale: true).
-// null only when there is neither. A failed or broken fetch never replaces a good copy.
+// A JSON file from a library: from the network at most once an hour, else the last good copy
+// (stale: true). null only when there is neither. A failed or broken fetch never replaces a good copy.
 // timeoutMs: a stalled connection (captive portal, dead mobile data) gives up and shows the saved copy
-export async function loadLibrary({ fetchFn = fetch, now = Date.now(), timeoutMs = 8000 } = {}) {
-  const c = await openCache(), hit = await readCache(c)
-  const cached = hit && parseLibrary(hit.data)
+async function cachedJson(url, parse, { fetchFn = fetch, now = Date.now(), timeoutMs = 8000 } = {}) {
+  const c = await openCache(), hit = await readCache(c, url)
+  const cached = hit && parse(hit.data)
   if (cached && now - hit.fetchedAt < HOUR && now >= hit.fetchedAt) return { ...cached, stale: false }
   const ac = new AbortController(), timer = setTimeout(() => ac.abort(), timeoutMs)
   try {
-    const res = await fetchFn(KEY(), { signal: ac.signal })
+    const res = await fetchFn(url, { signal: ac.signal })
     if (!res.ok) throw new Error('HTTP ' + res.status)
-    if (+res.headers?.get?.('content-length') > MAX_BYTES) throw new Error('library too large')
+    if (+res.headers?.get?.('content-length') > MAX_BYTES) throw new Error('too large')
     // the body counts against the same time limit: a stall mid-download aborts too
     const text = await Promise.race([res.text(), new Promise((_, no) => ac.signal.addEventListener('abort', () => no(new Error('timeout'))))])
     clearTimeout(timer)
-    if (text.length > MAX_BYTES) throw new Error('library too large')
+    if (text.length > MAX_BYTES) throw new Error('too large')
     const data = JSON.parse(text)
-    const lib = parseLibrary(data)
-    if (!lib) throw new Error('bad library')
-    if (c) await c.put(KEY(), new Response(JSON.stringify({ fetchedAt: now, data }))).catch(() => {})
-    return { ...lib, stale: false }
+    const out = parse(data)
+    if (!out) throw new Error('bad file')
+    if (c) await c.put(url, new Response(JSON.stringify({ fetchedAt: now, data }))).catch(() => {})
+    return { ...out, stale: false }
   } catch {
     clearTimeout(timer)
     return cached ? { ...cached, stale: true } : null
   }
 }
 
-// Plays a video in an in-app browser window over OpenFettle (Chrome Custom Tabs on Android, an
-// in-app Safari view on iOS) with a close button that returns to the same place in Videos; a
-// plain new tab on the web. Only a checked id becomes a link. deps are for tests.
-export async function openVideo(id, { native, browser, open } = {}) {
-  if (typeof id !== 'string' || !ID.test(id)) return
-  const url = watchUrl(id)
-  // QA hook: a device test sets globalThis.__videoOpened = [] to record the link instead of opening
-  // YouTube on the owner's phone (it would land in their YouTube history)
-  if (Array.isArray(globalThis.__videoOpened)) { globalThis.__videoOpened.push(url); return }
+export const loadLibrary = ({ base = LIB_BASE, ...opts } = {}) => cachedJson(base + 'library.json', parseLibrary, opts)
+// An article's text and quiz; kept for offline reading once opened
+export const loadArticle = (base, id, opts) => ARTICLE_ID.test(id) ? cachedJson(`${base}articles/${id}.json`, parseArticleFile, opts) : Promise.resolve(null)
+export const loadVideoQuiz = (base, id, opts) => ID.test(id)
+  ? cachedJson(`${base}quizzes/${id}.json`, raw => { const qs = parseQuiz(raw?.questions); return qs && { questions: qs } }, opts) : Promise.resolve(null)
+
+// The libraries this build reads: the host's first, then OpenFettle's public one
+export const sources = (host = HOST_BASE, main = LIB_BASE) =>
+  [host && { key: 'host', base: host }, main && main !== host && { key: 'main', base: main }].filter(Boolean)
+
+// One view over the loaded libraries ([{ key, base, lib }], host first). Every item carries its
+// source (src: { key, base, name }) so thumbnails, articles and quizzes come from the library that
+// listed it. Sections: the first library's, then any extra ones from the next. Featured: each
+// library's featured items in its own order, the host's first.
+export function mergeLibraries(loaded) {
+  const libs = loaded.filter(x => x.lib)
+  if (!libs.length) return null
+  const sections = [], seen = new Set()
+  for (const { lib } of libs) for (const s of lib.sections) if (!seen.has(s[0])) { seen.add(s[0]); sections.push(s) }
+  const tag = ({ key, base, lib }, kind) => item => ({ ...item, kind, src: { key, base, name: key === 'host' ? lib.name : '' } })
+  const videos = libs.flatMap(x => x.lib.videos.map(tag(x, 'video')))
+  const articles = libs.flatMap(x => x.lib.articles.map(tag(x, 'article')))
+  const featuredItems = libs.flatMap(x => [...x.lib.videos.map(tag(x, 'video')), ...x.lib.articles.map(tag(x, 'article'))]
+    .filter(i => i.featured).sort((a, b) => a.featured - b.featured))
+  const dates = libs.map(x => x.lib.updated).filter(Boolean).sort()
+  return { sections, videos, articles, featured: featuredItems, stale: libs.some(x => x.lib.stale), updated: dates[0] || '' }
+}
+
+export async function loadAll(opts = {}) {
+  const list = sources(opts.host, opts.main)
+  return mergeLibraries(await Promise.all(list.map(async s => ({ ...s, lib: await loadLibrary({ ...opts, base: s.base }) }))))
+}
+
+// The key a quiz's best score is kept under (S.quizBest)
+export const quizKey = item => `${item.src?.key || 'main'}:${item.kind}:${item.id}`
+
+// Opens a link in an in-app browser window over OpenFettle (Chrome Custom Tabs on Android, an
+// in-app Safari view on iOS) with a close button that returns to the same place; a plain new tab
+// on the web. https only. deps are for tests.
+export async function openLink(url, { native, browser, open } = {}) {
+  if (typeof url !== 'string' || !/^https:\/\/[^\s]+$/.test(url)) return
   const tab = open || ((...a) => window.open(...a))
   if (native ?? (await import('@capacitor/core')).Capacitor.isNativePlatform()) {
     try { await (browser || (await import('@capacitor/browser')).Browser).open({ url }); return } catch { /* no plugin: a new tab still works */ }
   }
   tab(url, '_blank', 'noopener')
+}
+
+// Plays a video in the in-app browser window. Only a checked id becomes a link.
+export async function openVideo(id, deps) {
+  if (typeof id !== 'string' || !ID.test(id)) return
+  const url = watchUrl(id)
+  // QA hook: a device test sets globalThis.__videoOpened = [] to record the link instead of opening
+  // YouTube on the owner's phone (it would land in their YouTube history)
+  if (Array.isArray(globalThis.__videoOpened)) { globalThis.__videoOpened.push(url); return }
+  return openLink(url, deps)
 }
