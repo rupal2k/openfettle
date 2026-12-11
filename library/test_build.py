@@ -43,7 +43,7 @@ def test_build_writes_catalogue(tmp_path):
     data = json.loads((tmp_path / 'library.json').read_text(encoding='utf8'))
     assert data == cat and data['v'] == 1
     assert [s['id'] for s in data['sections']] == ['form', 'workouts', 'mobility', 'calm', 'food']
-    assert len(data['videos']) == 26
+    assert len(data['videos']) == 70
     assert all('views' not in v for v in data['videos'])
     assert sorted(p.stem for p in (tmp_path / 'thumbs').glob('*.webp')) == sorted(v['id'] for v in VIDEOS)
-    assert (tmp_path / 'index.html').read_text(encoding='utf8').count('https://www.youtube.com/watch?v=') == 26
+    assert (tmp_path / 'index.html').read_text(encoding='utf8').count('https://www.youtube.com/watch?v=') == 70
