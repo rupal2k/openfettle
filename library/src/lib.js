@@ -80,7 +80,7 @@ export function page(cat) {
     'a{color:inherit;text-decoration:none}li{list-style:none;margin:0 0 12px}ul{padding:0}' +
     '.v{display:flex;gap:12px;align-items:center}img{width:160px;height:90px;border-radius:8px;object-fit:cover;flex:none}' +
     '.c{color:#9aa0a6;font-size:14px}h2{margin-top:28px}</style></head><body>',
-    '<h1>OpenFettle video library</h1>',
+    '<main><h1>OpenFettle video library</h1>',
     "<p class=\"c\">Videos by independent creators on YouTube. OpenFettle isn't affiliated with them and doesn't check every claim.</p>"]
   for (const s of cat.sections) {
     const vids = cat.videos.filter(v => v.section === s.id)
@@ -91,7 +91,7 @@ export function page(cat) {
       `<span><b>${esc(v.title)}</b><br><span class="c">${esc(v.creator)} · ${length(v.seconds)}</span></span></a></li>`)
     parts.push('</ul>')
   }
-  parts.push(`<p class="c">Updated ${esc(cat.updated)}</p></body></html>`)
+  parts.push(`<p class="c">Updated ${esc(cat.updated)}</p></main></body></html>`)
   return parts.join('\n')
 }
 

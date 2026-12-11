@@ -36,7 +36,7 @@ export default function Videos() {
     aria-pressed={sec === id} onClick={() => setSec(id)}>{label}</button>
   return <>
     {lib.stale && <div className="small dim" style={{ marginBottom: 8 }}>{lib.updated ? t('Offline: showing the list from {0}', fmtDate(lib.updated)) : t('Offline: showing the saved list')}</div>}
-    <div className="lib-plans-row" role="group" aria-label={t('Video topics')} style={{ marginBottom: 12 }}>
+    <div className="chips" role="group" aria-label={t('Video topics')} style={{ marginBottom: 6 }}>
       {chip('', t('All'))}
       {present.map(([id, name]) => chip(id, t(name)))}
     </div>

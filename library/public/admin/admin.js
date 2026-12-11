@@ -66,13 +66,13 @@ function drawSections() {
   draft.forEach((s, i) => {
     const name = el('input', { value: s.name, maxLength: 40, required: true }); name.setAttribute('aria-label', 'Section name')
     name.oninput = () => { s.name = name.value }
-    const btn = (text, label, fn, disabled) => { const b = el('button', { type: 'button', className: 'del', textContent: text, disabled }); b.setAttribute('aria-label', label); b.onclick = fn; return b }
+    const btn = (text, label, fn, disabled, cls = 'ghost') => { const b = el('button', { type: 'button', className: cls, textContent: text, disabled }); b.setAttribute('aria-label', label); b.onclick = fn; return b }
     const swap = j => { [draft[i], draft[j]] = [draft[j], draft[i]]; drawSections() }
     const n = counts[s.id] || 0
     ul.append(el('li', {}, name,
       btn('↑', 'Move up: ' + s.name, () => swap(i - 1), i === 0),
       btn('↓', 'Move down: ' + s.name, () => swap(i + 1), i === draft.length - 1),
-      btn(n ? `${n} videos` : 'Remove', n ? `${s.name} has ${n} videos; move or delete them to remove it` : 'Remove ' + s.name, () => { draft.splice(i, 1); drawSections() }, n > 0)))
+      btn(n ? `${n} videos` : 'Remove', n ? `${s.name} has ${n} videos; move or delete them to remove it` : 'Remove ' + s.name, () => { draft.splice(i, 1); drawSections() }, n > 0, n ? 'ghost' : 'del')))
   })
 }
 $('secadd').onclick = () => {
@@ -101,11 +101,12 @@ $('look').onclick = async () => {
   } catch (e) { say(e.message, 'err'); $('details').disabled = true }
   finally { $('look').disabled = false }
 }
-$('link').oninput = () => { $('details').disabled = true; $('by').textContent = '' }
+$('link').oninput = () => { $('details').disabled = true; $('by').textContent = ''; say('') }
+// Enter in the link box looks it up (the form's own submit button is disabled until then, so the browser won't submit)
+$('link').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('look').click() } }
 
 $('add').onsubmit = async e => {
   e.preventDefault()
-  if ($('details').disabled) return $('look').click()   // Enter in the link box looks it up
   const [m, s] = $('len').value.split(':').map(Number)
   $('save').disabled = true; say('Adding…')
   try {
