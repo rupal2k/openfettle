@@ -1,4 +1,4 @@
-# Library: articles and quizzes (design, for the owner's approval)
+# Library: articles, quizzes, featured items and host libraries (design, for the owner's approval)
 
 Owner's choices (2026-12-11): articles are **written in the admin**; quiz answers **stay on the phone**; a quiz can go on **an article or a video**. Each quiz has **4–5 multiple-choice questions**.
 
@@ -31,6 +31,26 @@ Owner's choices (2026-12-11): articles are **written in the admin**; quiz answer
 - **App:** a release (next vc ≥ 31) with the S21 full-regression gate before the build. Until then, articles and quizzes exist only on the server.
 - **Tests:** formatter (tests for every format and for hostile input), quiz checks, list parsing with and without the new fields, admin API validation, a device test for article → quiz → best score.
 
+## Featured items and host libraries
+
+Owner's choices (2026-12-11): an organisation hosting OpenFettle (say, a company running it for its staff) runs **its own copy of the library** and its items show **on top, with OpenFettle's public library underneath**; **Featured** also exists in OpenFettle's own library.
+
+**Featured**
+- In the admin, a **Feature** toggle on any video or article, plus up/down to order the featured ones (at most 10).
+- In the app, a **Featured** row of larger cards at the top of Library → Videos and → Articles (videos and articles together, in the admin's order), above the section chips. It scrolls sideways. Hidden when nothing is featured.
+- `library.json` items gain `featured: 1…10` (their order). Older apps ignore it.
+
+**Host libraries**
+- **What a host does:** deploys their own copy of `library/` to their own Cloudflare account (own database, own Access sign-in, same admin), sets a **library name** in the admin (e.g. "Acme Wellness"), and builds the app with one extra setting, `VITE_HOST_LIBRARY_BASE=https://<their library>/`. A step-by-step guide goes in `library/HOSTING.md`.
+- **What their users see:**
+  - The Featured row shows the host's featured items first, then OpenFettle's.
+  - In each section, the host's items come first, marked with the host's name, then OpenFettle's.
+  - Section chips are the host's sections followed by any extra sections from OpenFettle's library.
+  - Quizzes, best scores and offline copies work the same for both libraries.
+- **Opting out:** a host who wants only their own content also sets `VITE_LIBRARY_BASE=` (empty), and OpenFettle's public library is not loaded at all.
+- **How it works:** the app loads up to two lists, each checked and cached separately. Thumbnails, articles and quizzes always come from the library that listed them, and a broken or unreachable host library never hides OpenFettle's (and the reverse). The host's address is added to the app's allowed connections only in their build. `library.json` gains `name` (the library name).
+- **Our responsibility:** we never store or serve a host's content; it lives entirely in their account.
+
 ## Not in v1
 
-Images in articles; quizzes with other than 4 choices; timed quizzes; any score sent to the admin; translations of article text (each article is in one language).
+Images in articles; more than one host library per app; quizzes with other than 4 choices; timed quizzes; any score sent to the admin; translations of article text (each article is in one language).
