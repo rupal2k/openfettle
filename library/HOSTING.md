@@ -80,7 +80,8 @@ VITE_HOST_LIBRARY_BASE=https://library.example.org/ npm run build
 ```
 
 The build adds your library's address to the app's content security policy. To show only your
-own content and not OpenFettle's public library, also set `VITE_LIBRARY_BASE=` (empty).
+own content and not OpenFettle's public library, also set `VITE_LIBRARY_BASE=` (empty). Without
+your own library the app always shows OpenFettle's, even if that is set.
 
 Then build the Android or iOS app as usual. Phones fetch the list at most once an hour and keep the
 last good copy for offline use; if your library is down, the public one still shows, and the other

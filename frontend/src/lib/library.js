@@ -7,7 +7,8 @@
 // Up to two libraries: an organisation hosting OpenFettle can build the app with its own library
 // (VITE_HOST_LIBRARY_BASE); its items come first and OpenFettle's public library follows. A host that
 // wants only its own content builds with VITE_LIBRARY_BASE= (empty), which turns the public one off.
-export const LIB_BASE = import.meta.env?.VITE_LIBRARY_BASE ?? 'https://openfettle-library.pages.dev/'
+const PUBLIC_BASE = 'https://openfettle-library.pages.dev/'
+export const LIB_BASE = import.meta.env?.VITE_LIBRARY_BASE ?? PUBLIC_BASE
 export const HOST_BASE = import.meta.env?.VITE_HOST_LIBRARY_BASE || ''
 // The built-in sections, used when the list carries none (or a broken set); the list's own
 // sections (managed in the library admin) replace them, so new sections need no app release
@@ -115,9 +116,13 @@ export const loadArticle = (base, id, opts) => ARTICLE_ID.test(id) ? cachedJson(
 export const loadVideoQuiz = (base, id, opts) => ID.test(id)
   ? cachedJson(`${base}quizzes/${id}.json`, raw => { const qs = parseQuiz(raw?.questions); return qs && { questions: qs } }, opts) : Promise.resolve(null)
 
-// The libraries this build reads: the host's first, then OpenFettle's public one
-export const sources = (host = HOST_BASE, main = LIB_BASE) =>
-  [host && { key: 'host', base: host }, main && main !== host && { key: 'main', base: main }].filter(Boolean)
+// The libraries this build reads: the host's first, then OpenFettle's public one. Turning the
+// public one off (VITE_LIBRARY_BASE empty) only counts when there is a host library: a build
+// without its own library always mirrors the public one, never shows none.
+export const sources = (host = HOST_BASE, main = LIB_BASE) => {
+  if (!host && !main) main = PUBLIC_BASE
+  return [host && { key: 'host', base: host }, main && main !== host && { key: 'main', base: main }].filter(Boolean)
+}
 
 // One view over the loaded libraries ([{ key, base, lib }], host first). Every item carries its
 // source (src: { key, base, name }) so thumbnails, articles and quizzes come from the library that

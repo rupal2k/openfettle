@@ -212,6 +212,8 @@ describe('host libraries', () => {
     expect(sources('', main).map(s => s.key)).toEqual(['main'])
     expect(sources(host, '').map(s => s.key)).toEqual(['host'])
     expect(sources(main, main).map(s => s.key)).toEqual(['host'])
+    // no own library and the public one turned off: still the public one, never nothing
+    expect(sources('', '')).toEqual([{ key: 'main', base: main }])
   })
   it('merges: host items and sections first, featured per library, sources kept', () => {
     const h = { ...parseLibrary({ ...catalogue([one({ id: 'hhhhhhhhhhh', section: 'team', featured: 1 })]), name: 'Acme',
