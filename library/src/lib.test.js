@@ -121,7 +121,7 @@ test('setup helpers: names, emails, database id, config', async () => {
 test('a host library page shows the host name, escaped', () => {
   const html = page({ name: 'Acme <Wellness>', sections: [], videos: [], articles: [] })
   assert.match(html, /<title>Acme &lt;Wellness&gt; library<\/title>/)
-  assert.match(page({ name: '', sections: [], videos: [], articles: [] }), /<title>OpenFettle video library<\/title>/)
+  assert.match(page({ name: '', sections: [], videos: [], articles: [] }), /<title>OpenFettle Librarybox<\/title>/)
 })
 
 test('an article page escapes everything and keeps only safe links', async () => {

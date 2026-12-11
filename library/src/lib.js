@@ -143,9 +143,10 @@ const STYLE = '<style>:root{color-scheme:dark}body{font:16px/1.5 system-ui,sans-
   'a{color:inherit;text-decoration:none}li{list-style:none;margin:0 0 12px}ul{padding:0}' +
   '.v{display:flex;gap:12px;align-items:center}img{width:160px;height:90px;border-radius:8px;object-fit:cover;flex:none}' +
   '.c{color:#9aa0a6;font-size:14px}h2{margin-top:28px}' +
+  '.brand{display:flex;gap:12px;align-items:center}.brand img{width:56px;height:56px;border-radius:14px}.brand h1{margin:0}' +
   'article a{color:#8ab4f8;text-decoration:underline}article ul,article ol{padding-left:24px}article ul li{list-style:disc;margin:0 0 6px}article ol li{list-style:decimal;margin:0 0 8px}</style>'
 const head = title => '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
-  '<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.svg" type="image/svg+xml">' +
+  '<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.png" type="image/png">' +
   `<title>${title}</title>${STYLE}</head><body>`
 
 // One article as a web page: the same blocks the app shows (articletext.js), every piece escaped
@@ -154,15 +155,15 @@ export function articlePage(a, parseArticle, libName = '') {
     : p.t === 'a' ? `<a href="${esc(p.href)}" rel="noopener noreferrer">${esc(p.v)}</a>` : esc(p.v)).join('')
   const body = parseArticle(a.body).map(b => b.t === 'h' ? `<h2>${parts(b.parts)}</h2>`
     : b.t === 'ul' || b.t === 'ol' ? `<${b.t}>${b.items.map(i => `<li>${parts(i)}</li>`).join('')}</${b.t}>` : `<p>${parts(b.parts)}</p>`).join('\n')
-  return head(esc(a.title)) + `<main><p class="c"><a href="/">&larr; ${esc(libName ? libName + ' library' : 'OpenFettle library')}</a></p>` +
+  return head(esc(a.title)) + `<main><p class="c"><a href="/">&larr; ${esc(libName ? libName + ' library' : 'OpenFettle Librarybox')}</a></p>` +
     `<article><h1>${esc(a.title)}</h1><p class="c">${a.minutes} min read · updated ${esc(a.updated)}</p>\n${body}</article>` +
     '<p class="c">General information, not medical advice. Ask a doctor about your own health.</p></main></body></html>'
 }
 
 export function page(cat) {
   // a host's library shows its own name; OpenFettle's public one keeps its title
-  const title = esc(cat.name ? cat.name + ' library' : 'OpenFettle video library')
-  const parts = [head(title), '<main><h1>' + title + '</h1>',
+  const title = esc(cat.name ? cat.name + ' library' : 'OpenFettle Librarybox')
+  const parts = [head(title), '<main><div class="brand"><img src="/logo.png" alt="" width="56" height="56"><h1>' + title + '</h1></div>',
     "<p class=\"c\">Videos by independent creators on YouTube. This library isn't affiliated with them and doesn't check every claim.</p>"]
   for (const s of cat.sections) {
     const vids = cat.videos.filter(v => v.section === s.id)

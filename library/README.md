@@ -1,4 +1,4 @@
-# OpenFettle video library (Cloudflare Pages + D1)
+# OpenFettle Librarybox (Cloudflare Pages + D1)
 
 This folder's `wrangler.toml` is **OpenFettle's own** library and admin (owner only). To run your
 own library and admin for your organisation, see [HOSTING.md](HOSTING.md): `node setup.mjs` makes a
