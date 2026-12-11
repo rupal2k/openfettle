@@ -1,5 +1,9 @@
 # OpenFettle video library (Cloudflare Pages + D1)
 
+This folder's `wrangler.toml` is **OpenFettle's own** library and admin (owner only). To run your
+own library and admin for your organisation, see [HOSTING.md](HOSTING.md): `node setup.mjs` makes a
+separate copy in your Cloudflare account.
+
 The list behind the app's **Exercises → Videos** section (spec: `docs/specs/2026-11-30-video-library.md`).
 The app fetches `library.json` from `https://openfettle-library.pages.dev/` and opens each video on YouTube.
 Thumbnails are served from the same site, so the app never contacts YouTube or Google just to show the list.

@@ -140,15 +140,17 @@ export const length = s => s >= 3600 ? `${Math.floor(s / 3600)}:${String(Math.fl
   : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 
 export function page(cat) {
+  // a host's library shows its own name; OpenFettle's public one keeps its title
+  const title = esc(cat.name ? cat.name + ' library' : 'OpenFettle video library')
   const parts = ['<!doctype html><html lang="en"><head><meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width,initial-scale=1">',
-    '<title>OpenFettle video library</title>',
+    '<title>' + title + '</title>',
     '<style>body{font:16px/1.45 system-ui,sans-serif;max-width:760px;margin:0 auto;padding:16px;background:#0c0e12;color:#e8eaed}' +
     'a{color:inherit;text-decoration:none}li{list-style:none;margin:0 0 12px}ul{padding:0}' +
     '.v{display:flex;gap:12px;align-items:center}img{width:160px;height:90px;border-radius:8px;object-fit:cover;flex:none}' +
     '.c{color:#9aa0a6;font-size:14px}h2{margin-top:28px}</style></head><body>',
-    '<main><h1>OpenFettle video library</h1>',
-    "<p class=\"c\">Videos by independent creators on YouTube. OpenFettle isn't affiliated with them and doesn't check every claim.</p>"]
+    '<main><h1>' + title + '</h1>',
+    "<p class=\"c\">Videos by independent creators on YouTube. This library isn't affiliated with them and doesn't check every claim.</p>"]
   for (const s of cat.sections) {
     const vids = cat.videos.filter(v => v.section === s.id)
     if (!vids.length) continue

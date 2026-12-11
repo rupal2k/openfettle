@@ -11,15 +11,32 @@ your content.
 - Node.js 20+ and this repository
 - Your own build of the app (the library address is set when the app is built)
 
-## 1. Create the library
+## 1. Create the library (guided)
 
-From `library/` in this repository:
+Sign in to Cloudflare once with `npx wrangler login`, then from `library/` in this repository:
+
+```sh
+node setup.mjs
+```
+
+It asks for a project name, a folder and the admin email address(es), then:
+
+- copies the library code to **your own folder** with its own `wrangler.toml` (this repository's
+  `library/wrangler.toml` belongs to OpenFettle's own library: leave it alone);
+- creates your D1 database and loads `schema.sql` (the five standard sections, no items);
+- creates your Pages project, stores the admin emails as a secret and deploys;
+- walks you through step 2 below and stores the sign-in settings for you.
+
+`node setup.mjs --dry-run` shows every command without running any. If a step fails, fix the
+problem it shows and finish the rest by hand with the commands below.
+
+<details><summary>The same by hand</summary>
 
 ```sh
 npx wrangler d1 create my-library            # note the database_id it prints
 ```
 
-In `wrangler.toml`, set `name` to your Pages project name and `database_id` to the new id. Then:
+In your copy's `wrangler.toml`, set `name` and `database_id`. Then:
 
 ```sh
 npx wrangler d1 execute my-library --remote --file schema.sql
@@ -27,7 +44,7 @@ npx wrangler pages project create my-library --production-branch main
 npx wrangler pages deploy --branch main
 ```
 
-`schema.sql` starts you with the five standard sections and no items.
+</details>
 
 ## 2. Put the admin behind sign-in
 
@@ -68,6 +85,18 @@ own content and not OpenFettle's public library, also set `VITE_LIBRARY_BASE=` (
 Then build the Android or iOS app as usual. Phones fetch the list at most once an hour and keep the
 last good copy for offline use; if your library is down, the public one still shows, and the other
 way round.
+
+## Updating to a newer version
+
+Copy the new `functions/`, `public/`, `src/` and `migrations/` from this repository over your folder
+(keep your own `wrangler.toml`). Run any migration you have not run yet, in number order, then deploy:
+
+```sh
+npx wrangler d1 execute my-library --remote --file migrations/0002-articles-quizzes-featured.sql
+npx wrangler pages deploy --branch main
+```
+
+A library created with `setup.mjs` already has everything up to the version it was made from.
 
 ## Licence
 

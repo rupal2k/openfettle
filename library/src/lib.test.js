@@ -106,3 +106,20 @@ test('validateQuiz', () => {
   })) assert.ok(validateQuiz(quiz).length, name)
   assert.deepEqual(cleanQuiz([{ q: ' Q ', choices: [' a', 'b ', 'c', 'd'], answer: 1, explain: ' ' }]), [{ q: 'Q', choices: ['a', 'b', 'c', 'd'], answer: 1 }])
 })
+
+test('setup helpers: names, emails, database id, config', async () => {
+  const { validName, validEmails, parseDbId, tomlFor } = await import('../setup.mjs')
+  assert.ok(validName('acme-library')); assert.ok(!validName('Acme')); assert.ok(!validName('a')); assert.ok(!validName('x"; echo hi'))
+  assert.ok(validEmails('a@b.org, c@d.co')); assert.ok(!validEmails('a@b.org; echo')); assert.ok(!validEmails(''))
+  const id = '12345678-1234-1234-1234-123456789abc'
+  assert.equal(parseDbId(`[[d1_databases]]\nbinding = "DB"\ndatabase_id = "${id}"`), id)
+  assert.equal(parseDbId(`{ "database_id": "${id}" }`), id)
+  assert.equal(parseDbId('error'), null)
+  assert.match(tomlFor('acme-library', id), /name = "acme-library"[\s\S]*database_id = "12345678/)
+})
+
+test('a host library page shows the host name, escaped', () => {
+  const html = page({ name: 'Acme <Wellness>', sections: [], videos: [], articles: [] })
+  assert.match(html, /<title>Acme &lt;Wellness&gt; library<\/title>/)
+  assert.match(page({ name: '', sections: [], videos: [], articles: [] }), /<title>OpenFettle video library<\/title>/)
+})
