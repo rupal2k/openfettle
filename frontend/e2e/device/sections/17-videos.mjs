@@ -9,6 +9,10 @@ export default {
   id: '17-videos', title: 'Video library', fixture: 'trained',
   async run({ app, check, manual }) {
     const p = app.page
+    // Expected counts come from the live list itself, so the section keeps working as videos are added in the admin
+    const lib = await (await fetch('https://openfettle-library.pages.dev/library.json')).json()
+    const used = lib.sections.filter(s => lib.videos.some(v => v.section === s.id))
+    const calm = lib.videos.filter(v => v.section === 'calm').length
     await p.evaluate(() => {
       window.__videoOpened = []   // openVideo records the link instead of opening the in-app browser
       window.__res = () => performance.getEntriesByType('resource').map(e => e.name)
@@ -18,11 +22,11 @@ export default {
     const loaded = await waitFor(async () => await p.locator('.list button.item').count() > 0, { timeout: 20000, label: 'the video list' }).then(() => true).catch(() => false)
     check('the video list loads from the library site', loaded)
     const cards = await p.locator('.list button.item').count()
-    check('it shows the 26 approved videos', cards === 26, `${cards} cards`)
+    check('it shows every video in the library', cards === lib.videos.length, `${cards} of ${lib.videos.length}`)
     const chips = await p.locator('[aria-label="Video topics"] button').allInnerTexts()
-    check('the five topics are offered', chips.length === 6, chips.join(' | '))
+    check("the library's topics are offered", chips.length === used.length + 1, chips.join(' | '))
     await app.tap(p.getByRole('button', { name: 'Breathing and calm', exact: true }), { after: 400 })
-    check('a topic chip filters the list', await p.locator('.list button.item').count() === 5)
+    check('a topic chip filters the list', await p.locator('.list button.item').count() === calm)
     await app.tap(p.getByRole('button', { name: 'All', exact: true }), { after: 400 })
     const thumbs = await waitFor(() => p.evaluate(() => [...document.querySelectorAll('.list img')].slice(0, 4).every(i => i.complete && i.naturalWidth > 0)), { timeout: 15000, label: 'thumbnails' }).then(() => true).catch(() => false)
     check('thumbnails load', thumbs)

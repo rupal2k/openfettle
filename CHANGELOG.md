@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.14.0
+
+Articles and quizzes in the Library, featured picks, and healthy recipes.
+
+- 📰 **Articles:** Library now has Exercises, Videos and Articles. 34 short reads to start (13 food basics, 21 healthy recipes), each with a link to its source. An article you've opened stays readable offline.
+- ❓ **Quizzes:** some videos and articles have a 4 to 5 question quiz. You see the right answer after each question, and your best score stays on your phone.
+- ⭐ **Featured:** a row of picks at the top of Videos and Articles.
+- 🥗 **Healthy recipes:** 44 recipe and meal-prep videos, in their own section.
+- 🏢 **Your own library:** an organisation can run its own library and build the app with it; its items show first, OpenFettle's below. See library/HOSTING.md.
+
 ## 1.13.0
 
 Faster meal logging, notes from your blood results, and opt-in postpartum support and fasting timer.
