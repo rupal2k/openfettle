@@ -16,6 +16,8 @@ export default {
     check('the article list loads from the library site', loaded)
     const rows = await p.locator('.list button.item').count()
     check('it shows every article in the library', rows === articles.length, `${rows} of ${articles.length}`)
+    const wide = await p.evaluate(() => { const W = document.documentElement.clientWidth; return [...document.querySelectorAll('.list button.item')].filter(e => e.getBoundingClientRect().right > W + 1).length })
+    check('every article row fits the screen', wide === 0, `${wide} rows wider than the screen`)
     const chips = await p.locator('[aria-label="Article topics"] button').allInnerTexts()
     check("the articles' topics are offered", chips.length === used.length + 1, chips.join(' | '))
     const first = used[used.length - 1]

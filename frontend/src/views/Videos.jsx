@@ -26,13 +26,15 @@ function Row({ item, best }) {
   const video = item.kind === 'video'
   const meta = video ? `${item.creator} · ${fmtSec(item.seconds)}` : `${t('{0} min read', item.minutes)} · ${item.summary}`
   const score = best ? t('Best {0}/{1}', best.best, best.of) : null
-  return <div style={{ display: 'grid', gap: 6 }}>
+  // minmax(0, 1fr): a grid column otherwise grows to its widest line and pushes the row off a phone screen
+  return <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 6 }}>
     <button type="button" className="item" style={ROW} onClick={() => video ? openVideo(item.id) : articleSheet(item)}
       aria-label={[item.title, video ? item.creator : t('Article'), video ? fmtSec(item.seconds) : t('{0} min read', item.minutes), item.src.name].filter(Boolean).join(', ')}>
       <Thumb item={item} />
       <div className="grow" style={{ minWidth: 0 }}>
         <div className="tt">{item.title}</div>
-        <div className="ss" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{meta}</div>
+        <div className="ss" style={video ? { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }
+          : { overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflowWrap: 'anywhere' }}>{meta}</div>
         {(item.src.name || item.quiz) && <div style={{ marginTop: 4, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           {item.src.name && <span className="tag nocap">{item.src.name}</span>}
           {item.quiz && <span className="tag nocap">{score || t('Quiz')}</span>}
