@@ -29,4 +29,4 @@ body:
     id: setup
     attributes:
       label: App version, phone and language
-      placeholder: "1.13.0, Samsung Galaxy S21, English"
+      placeholder: "1.14.0, Samsung Galaxy S21, English"

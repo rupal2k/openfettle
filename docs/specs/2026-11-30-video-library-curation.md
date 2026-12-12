@@ -86,3 +86,59 @@ Picked from YouTube searches for each gap, favouring channels run by physical th
 | 40 | Warm-up, mobility and yoga | [Beginners ke liye Yoga, 10 Basic Asanas, Hindi](https://www.youtube.com/watch?v=oDP-89wRXUk) | Satvic Yoga | 16 min | Same concern as #18 (Satvic Movement) | ? |
 
 **v1 list: the 26 approved videos** (14 + 12; no maybes): form and technique 10, follow-along 4, warm-up/mobility/yoga 6, breathing and calm 5, food basics 1. Food basics stays thin; the earlier "maybe" food videos (#18–#21) are the only candidates so far.
+
+
+## Healthy recipes (44): approved by the owner 2026-12-11
+
+From `openfit-video/l/nutrition_videos_200.json` / `.csv` (the same 180 videos, 20 each from 9 creators), against the same rules. All 44 are in **Food basics**, English, and were checked live on YouTube (oEmbed) on 2026-12-11. The 21 maybes were not chosen.
+
+| # | Video | Creator | Length | OK? |
+|---|---|---|---|---|
+| 1 | [5 SIMPLE meals we eat ALL the time](https://www.youtube.com/watch?v=WMblgMbNLhM) | Pick Up Limes | 14:22 | yes |
+| 2 | [MEAL PREP / 10 healthy meals in 1 HOUR (+ PDF guide)](https://www.youtube.com/watch?v=ERysyFbJH7w) | Pick Up Limes | 10:07 | yes |
+| 3 | [High protein vegan breakfasts » FREE printable guide](https://www.youtube.com/watch?v=6y6YeD2m9RY) | Pick Up Limes | 10:44 | yes |
+| 4 | [An easy guide to EPIC salads » + 3 recipes](https://www.youtube.com/watch?v=PMjreZH1bzU) | Pick Up Limes | 12:31 | yes |
+| 5 | [Budget meals under €2 / $2 » vegan + delicious](https://www.youtube.com/watch?v=oIvCALCtQls) | Pick Up Limes | 14:18 | yes |
+| 6 | [GREEK LEMON CHICKEN is a must-make, super easy dinner recipe!](https://www.youtube.com/watch?v=Y3YEtkKbmuI) | Downshiftology | 6:15 | yes |
+| 7 | [The one and only VEGETABLE SOUP recipe you need for winter!](https://www.youtube.com/watch?v=MDZPGGaTnVM) | Downshiftology | 8:05 | yes |
+| 8 | [3 Easy MEAL PREP Ideas for Summer Salad Recipes](https://www.youtube.com/watch?v=h2oJXzK9B9A) | Downshiftology | 12:13 | yes |
+| 9 | [EASY GREEK SALAD RECIPE / plus meal prep ideas & tips!](https://www.youtube.com/watch?v=dDhOpHcAJGo) | Downshiftology | 8:16 | yes |
+| 10 | [BLACK BEAN SOUP is a vegetarian soup that's SO DARN good!](https://www.youtube.com/watch?v=0tGObhyOZwE) | Downshiftology | 7:26 | yes |
+| 11 | [The best CHICKEN SOUP recipe for winter!](https://www.youtube.com/watch?v=l_l1Yr-OcGY) | Downshiftology | 8:04 | yes |
+| 12 | [LEMON PEPPER CHICKEN / The Easiest 15-Minute Dinner Recipe!](https://www.youtube.com/watch?v=tJlBrLNCLj0) | Downshiftology | 6:40 | yes |
+| 13 | [The Cheap and Easy Soup I Make (Almost) Every Week](https://www.youtube.com/watch?v=F7tiFWYNIEI) | Rainbow Plant Life | 7:16 | yes |
+| 14 | [Chickpea Curry, an (almost) perfect one-pot meal](https://www.youtube.com/watch?v=5bsvxIDkm4g) | Rainbow Plant Life | 8:34 | yes |
+| 15 | [The 1-Hour Meal Prep That's Changing My Life](https://www.youtube.com/watch?v=kwpltZGCGd8) | Rainbow Plant Life | 15:59 | yes |
+| 16 | [High-Protein Vegan Meals EVERYONE Should Know](https://www.youtube.com/watch?v=dfI7nJFXaFA) | Rainbow Plant Life | 16:08 | yes |
+| 17 | [4 LENTIL Recipes EVERYONE Should Know](https://www.youtube.com/watch?v=AFAHFPuHkCE) | Rainbow Plant Life | 14:43 | yes |
+| 18 | [How To Make CHICKPEAS Taste AMAZING (6 ways)](https://www.youtube.com/watch?v=cx_gg1Eq7C0) | Rainbow Plant Life | 16:08 | yes |
+| 19 | [Better Than Takeout Chicken Fried Rice / High Protein Meal Prep](https://www.youtube.com/watch?v=O_kWE3vB7xQ) | Chef Jack Ovens | 6:51 | yes |
+| 20 | [High Protein Chicken Shawarma Meal Prep / Fresh All Week](https://www.youtube.com/watch?v=V9y8iNOBVnk) | Chef Jack Ovens | 7:25 | yes |
+| 21 | [55g Protein Meal Prep That Doesn't Get Dry / Garlic Herb Chicken](https://www.youtube.com/watch?v=vAsaq06wVDY) | Chef Jack Ovens | 7:33 | yes |
+| 22 | [45g Protein Lemon Garlic Chicken / No More Boring Dinners](https://www.youtube.com/watch?v=lwOhjPSIKNU) | Chef Jack Ovens | 4:34 | yes |
+| 23 | [Mix and Match Meal Prep - 5 Recipes and over 10 Meals](https://www.youtube.com/watch?v=qb4JbUjr5tM) | Fit Men Cook | 8:29 | yes |
+| 24 | [Balling on a Budget - 4 Canned Chicken Recipes](https://www.youtube.com/watch?v=ets28otuTD0) | Fit Men Cook | 3:47 | yes |
+| 25 | [Mix & Match Meal Prep Summer 2023 - 5 ingredients, 10 recipes](https://www.youtube.com/watch?v=rAryln3DJz4) | Fit Men Cook | 7:02 | yes |
+| 26 | [5 Air-fried Chicken Recipes for Meal Prep](https://www.youtube.com/watch?v=28YAXcIz0s8) | Fit Men Cook | 8:44 | yes |
+| 27 | [30g Protein Abundance Bowl Meal Prep](https://www.youtube.com/watch?v=tXORNBaf1yw) | Fit Men Cook | 6:25 | yes |
+| 28 | [5 Microwave Recipes - College Dorm Friendly](https://www.youtube.com/watch?v=KO5UqyIqTRw) | Fit Men Cook | 7:30 | yes |
+| 29 | [WHAT I MEAL PREP AS A NUTRITIONIST / 3 Ideas To Make Healthy Eating Easier](https://www.youtube.com/watch?v=hpNGQ--6MaI) | Emily English | 17:54 | yes |
+| 30 | [A NUTRITIONIST'S POWER HOUR OF MEAL PREP](https://www.youtube.com/watch?v=KdADkbgzaYU) | Emily English | 17:30 | yes |
+| 31 | [WHY YOUR JANUARY DIET FAILS – And What To Do Instead](https://www.youtube.com/watch?v=cdCFXHaoiig) | Emily English | 5:24 | yes |
+| 32 | [High-Protein Vegan Nourish Bowl - 40g Protein, No Tofu, No Tempeh!](https://www.youtube.com/watch?v=egSLdW6dfaU) | The Happy Pear | 7:10 | yes |
+| 33 | [EASY LONGEVITY BEAN SOUP / 10 Minute Soup / IT'S AUTUMN!!!](https://www.youtube.com/watch?v=BqpDMKZDf5I) | The Happy Pear | 6:06 | yes |
+| 34 | [SIMPLE LONGEVITY BEAN SALAD / BLUE ZONE RECIPE](https://www.youtube.com/watch?v=GkzD1fKb1vY) | The Happy Pear | 7:16 | yes |
+| 35 | [EASY LENTIL CHICKPEA CURRY in 10 MINUTES](https://www.youtube.com/watch?v=sGFiQUm50mI) | The Happy Pear | 6:45 | yes |
+| 36 | [SPEEDY BEAN BOWL in 10 MINUTES / BEAN BOWL in PEANUT SAUCE](https://www.youtube.com/watch?v=8xkCP9aRKOU) | The Happy Pear | 7:59 | yes |
+| 37 | [The Ultimate High-Protein Falafel Mezze Bowl - 30g Protein, Plant-Based, No Tofu](https://www.youtube.com/watch?v=9GjH7IaHCEs) | The Happy Pear | 8:22 | yes |
+| 38 | [Easy plant based frittata using CHICKPEA FLOUR](https://www.youtube.com/watch?v=FISfXORFNrw) | The Happy Pear | 8:26 | yes |
+| 39 | [Air Fryer Turkey Burgers // EASY & HEALTHY RECIPE](https://www.youtube.com/watch?v=Cb5BySpZJhs) | Clean Eating Kitchen | 7:37 | yes |
+| 40 | [10 Minute Breakfast Meal Prep: High protein Overnight Oats in 4 Flavors](https://www.youtube.com/watch?v=Y1gVTTDeWOM) | Fit Foodie Selma | 10:19 | yes |
+| 41 | [Healthy Pancake Bowls in 3 Ways / High-protein Breakfast Meal Prep](https://www.youtube.com/watch?v=WWxtQi8auAg) | Fit Foodie Selma | 7:49 | yes |
+| 42 | [10-Minute Breakfast Meal Prep: High protein Blended Overnight Oats](https://www.youtube.com/watch?v=DlobmWY3u7c) | Fit Foodie Selma | 9:22 | yes |
+| 43 | [Viral Super THICK Chia Pudding in 3 Flavors / 12 g fiber](https://www.youtube.com/watch?v=KAf3Bz2Op_s) | Fit Foodie Selma | 10:33 | yes |
+| 44 | [1 Hour Healthy & High-protein Meal Prep / 100G+ protein](https://www.youtube.com/watch?v=xB5drfxnqgM) | Fit Foodie Selma | 8:08 | yes |
+
+**Dropped (115), by reason:** vlogs and "what I eat in a day" (Emily English ×14, Fit Foodie Selma ×4, wedding, travel, festival); Fit Men Cook podcast episodes and product reviews (×8); a 17-second ad (The Happy Pear); detox, juice, PCOS and hormone claims (Clean Eating Kitchen ×15); desserts and off-topic videos. **Maybe (21), not chosen:** health claims in the title (#1, 2, 5, 14, 117), "fat/weight loss" titles (#71, 170), treats (#67, 116, 136, 139), extra recipes (#24, 29, 38, 45, 46, 56, 62, 98, 158, 164); numbers refer to the source file.
+
+**List now 70 videos** (food basics 45). The app refuses a list of more than 200, so leave headroom. Gap: no Indian home cooking beyond Food Pharmer.

@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -59,8 +59,24 @@ const poseAssets = bundled('pose', {
   'pose_landmarker_full.task': 'pose/pose_landmarker_full.task',
 }, { emit: false })
 
-export default defineConfig({
-  plugins: [react(), dropUnusedOrtWasm, ocrAssets, poseAssets],
+// A host's own library (VITE_HOST_LIBRARY_BASE, see library/HOSTING.md), or another public library
+// (VITE_LIBRARY_BASE), must be reachable under the page's content security policy: its origin joins the
+// public library's in img-src and connect-src. Read with loadEnv, so a line in .env.mobile counts too
+// (process.env alone misses .env files and the `VAR=x cmd` form fails on Windows).
+const hostLibrary = env => ({
+  name: 'host-library-csp',
+  transformIndexHtml(html) {
+    const extra = [env.VITE_HOST_LIBRARY_BASE, env.VITE_LIBRARY_BASE].filter(Boolean).map(base => {
+      const origin = new URL(base).origin   // throws on a malformed setting: fail the build, not the app
+      if (!origin.startsWith('https://') && !/^http:\/\/(127\.0\.0\.1|localhost)(:|$)/.test(origin)) throw new Error('library addresses must be https')
+      return origin
+    }).filter(o => o !== 'https://openfettle-library.pages.dev')
+    return extra.length ? html.replaceAll('https://openfettle-library.pages.dev', ['https://openfettle-library.pages.dev', ...new Set(extra)].join(' ')) : html
+  },
+})
+
+export default defineConfig(({ mode }) => ({
+  plugins: [react(), dropUnusedOrtWasm, ocrAssets, poseAssets, hostLibrary({ ...loadEnv(mode, process.cwd(), 'VITE_'), ...process.env })],
   // shown in Settings, so a phone can tell which build it runs
   define: { __ORT_RUNTIME__: JSON.stringify(ORT_RUNTIME), __APP_VERSION__: JSON.stringify(JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version) },
   base: './',
@@ -72,4 +88,4 @@ export default defineConfig({
     }
   },
   build: { chunkSizeWarningLimit: 1500 }
-})
+}))

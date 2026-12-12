@@ -1,22 +1,46 @@
-# OpenFettle video library (Cloudflare Pages)
+# OpenFettle Librarybox (Cloudflare Pages + D1)
 
-The list behind the app's **Exercises → Videos** section (spec: `docs/specs/2026-11-30-video-library.md`).
-The app fetches `library.json` from `https://openfettle-library.pages.dev/` and opens each video on YouTube.
+This folder's `wrangler.toml` is **OpenFettle's own** library and admin (owner only). To run your
+own library and admin for your organisation, see [HOSTING.md](HOSTING.md): `node setup.mjs` makes a
+separate copy in your Cloudflare account.
 
-## Adding or removing a video
+The videos and articles behind the app's **Library → Videos** and **Articles** tabs (specs:
+`docs/specs/2026-11-30-video-library.md`, `docs/specs/2026-12-11-library-articles-quizzes.md`). The app fetches
+`library.json` from `https://openfettle-library.pages.dev/`; pictures come from the same site, so the app never
+contacts YouTube or Google just to show the list.
 
-1. The owner approves it first (record it in `docs/specs/2026-11-30-video-library-curation.md`).
-2. Add it to `videos.json`: `id` (11-character YouTube id), `title`, `creator`, `channel` (https://www.youtube.com/… URL),
-   `seconds`, `section` (`form` · `workouts` · `mobility` · `calm` · `food`), `lang` (`en` or `hi`), `approved` (date).
-   The build refuses an entry without an approval date.
+## The admin
 
-## Build and deploy
+Open **https://library.openfettle.dpdns.org/admin/** and sign in (Cloudflare Access, owner's email only).
+Changes on the `pages.dev` address are always refused. Tabs:
+
+- **Videos**: paste a YouTube or Vimeo link, a video file's https link, or a magnet link (with its licence), press
+  **Look up**, check the details, then **Add to the library**. Each row can move to another section (choose, then
+  **Move**), be featured, get a quiz, or be deleted.
+- **Articles**: write or edit an article with a live preview and an optional picture.
+- **Featured**: up to 10 items shown first in the app, in order.
+- **Sections**: add, rename, reorder or remove sections, then **Save sections**.
+- **Settings**: the library's name (leave empty for the public library).
+
+Changes are live at once; phones pick them up within about an hour. The app accepts at most 200 videos, so the
+admin refuses more. Rules for what belongs: `docs/specs/2026-11-30-video-library-curation.md`.
+
+## How it is built
+
+- D1 database `openfettle-library` (`schema.sql`): one row per video, thumbnail included. It is the source of truth.
+- `functions/`: `library.json`, the public page `/`, `/thumbs/<id>.webp`, and the admin API under `/api/`.
+- `public/admin/`: the admin page. `src/lib.js`: shared checks, page and sign-in verification.
+- `/api/*` checks the Cloudflare Access JWT itself (team, audience, admin emails), so it stays shut if Access is
+  ever misconfigured. Secrets: `ACCESS_TEAM`, `ACCESS_AUD`, `ADMIN_EMAILS` (`npx wrangler pages secret put ...`).
+
+Run wrangler from this folder, never from the repo root.
 
 ```sh
-uv run --no-project --with pillow --with pytest pytest library -q   # tests
-uv run --no-project --with pillow python library/build.py           # thumbs + library.json + index.html into public/
-npx wrangler pages deploy library/public --project-name openfettle-library
+node --test                                    # tests
+npx wrangler d1 execute openfettle-library --local --file schema.sql
+node seed.mjs && npx wrangler d1 execute openfettle-library --local --file seed.sql   # copy the live list
+printf 'DEV_NO_AUTH=1\n' > .dev.vars           # local only: skips sign-in on localhost
+npx wrangler pages dev --port 8792             # http://127.0.0.1:8792/admin/
+npx wrangler pages deploy                      # site + functions (the list lives in D1, not in the deploy)
+npx wrangler d1 export openfettle-library --remote --output backup.sql   # backup
 ```
-
-Thumbnails are downloaded from YouTube once, at build time, and served from Pages, so the app never contacts
-YouTube or Google just to show the list. Build output is not committed.
