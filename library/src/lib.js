@@ -1,12 +1,14 @@
 // Shared code for the library's Pages Functions: the D1 table is the list, these turn it into
 // the library.json the app reads (same shape build.py used to write), the public page, and
 // the checks every new video must pass.
-export const ID = /^[A-Za-z0-9_-]{11}$/
+// a video's id: YouTube's own 11 characters, vimeo-<number>, file-<12 hex of the link's SHA-256> or magnet-<12 hex of the info hash's> (sources.js)
+export const ID = /^(?:[A-Za-z0-9_-]{11}|vimeo-\d{1,12}|(?:file|magnet)-[a-f0-9]{12})$/
+const YT_ID = /^[A-Za-z0-9_-]{11}$/
 export const MAX_VIDEOS = 200   // the app rejects the whole list above this (frontend/src/lib/library.js MAX)
 export const MAX_SECTIONS = 20   // and SECTION_ID / 40-character names: the same limits as the app's parseLibrary
 export const SECTION_ID = /^[a-z][a-z0-9-]{1,23}$/
 const LANGS = ['en', 'hi']
-const COLS = 'id, title, creator, channel, seconds, section, lang, approved, featured'
+const COLS = 'id, title, creator, channel, seconds, section, lang, approved, featured, url, licence'
 const ARTICLE_COLS = 'id, title, summary, section, lang, minutes, featured, approved, updated, thumb_v'
 export const MAX_THUMB = 200 * 1024   // an article picture, after the admin shrinks it (about 30-80 KB)
 export const MAX_ARTICLES = 200, MAX_FEATURED = 10
@@ -16,10 +18,16 @@ export const LIMITS = { title: 120, summary: 200, body: 20000, question: 200, ch
 // Error messages for one video; empty means it can be saved. sectionIds: the sections that exist now.
 export function validate(v, sectionIds) {
   const errs = []
-  if (!ID.test(v.id ?? '')) errs.push('bad YouTube id')
+  if (!ID.test(v.id ?? '')) errs.push('bad video id')
+  // YouTube videos have no url (the app builds the watch link); every other kind must carry its https link
+  const magnet = /^magnet-/.test(v.id ?? '')
+  if (YT_ID.test(v.id ?? '') ? v.url != null : magnet ? !(typeof v.url === 'string' && v.url.length <= 2000 && /^magnet:\?xt=urn:btih:/i.test(v.url))
+    : !(typeof v.url === 'string' && v.url.length <= 500 && /^https:\/\//.test(v.url))) errs.push('bad video link')
+  // a magnet item says what lets us share it (a CC licence, "our own video"): P2P copies can't be taken back
+  if (magnet && !(typeof v.licence === 'string' && v.licence.trim().length >= 2 && v.licence.length <= 80)) errs.push('a magnet link needs its licence (2-80 characters)')
   if (!(typeof v.title === 'string' && v.title.length > 0 && v.title.length <= 140)) errs.push('title must be 1-140 characters')
   if (!(typeof v.creator === 'string' && v.creator.length > 0 && v.creator.length <= 60)) errs.push('creator must be 1-60 characters')
-  if (!(typeof v.channel === 'string' && v.channel.startsWith('https://www.youtube.com/'))) errs.push('channel must be a https://www.youtube.com/ URL')
+  if (!(typeof v.channel === 'string' && v.channel.length <= 500 && (/^https:\/\//.test(v.channel) || (magnet && v.channel === '')))) errs.push('channel must be an https URL')
   if (!(Number.isInteger(v.seconds) && v.seconds >= 1 && v.seconds <= 14400)) errs.push('length must be 1 second to 4 hours')
   if (!sectionIds.includes(v.section)) errs.push('unknown section')
   if (!LANGS.includes(v.lang)) errs.push('language must be en or hi')
@@ -30,13 +38,13 @@ export function validate(v, sectionIds) {
 // YouTube id from a watch, youtu.be, shorts or embed link, or a bare id
 export function youtubeId(s) {
   s = String(s ?? '').trim()
-  if (ID.test(s)) return s
+  if (YT_ID.test(s)) return s
   try {
     const u = new URL(s), host = u.hostname.replace(/^(www|m|music)\./, '')
-    if (host === 'youtu.be') return ID.test(u.pathname.slice(1)) ? u.pathname.slice(1) : null
+    if (host === 'youtu.be') return YT_ID.test(u.pathname.slice(1)) ? u.pathname.slice(1) : null
     if (host !== 'youtube.com') return null
     const id = u.searchParams.get('v') ?? u.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)/)?.[1]
-    return ID.test(id ?? '') ? id : null
+    return YT_ID.test(id ?? '') ? id : null
   } catch { return null }
 }
 
@@ -64,7 +72,7 @@ export async function catalogue(db) {
   const meta = await getMeta(db)
   const quizzes = new Set((await db.prepare('SELECT kind, item_id FROM quizzes').all()).results.map(r => r.kind + ':' + r.item_id))
   return { v: 1, name: meta.name ?? '', updated: meta.updated ?? today(), sections: await listSections(db),
-    videos: (await listVideos(db)).map(v => ({ ...v, quiz: quizzes.has('video:' + v.id) })),
+    videos: (await listVideos(db)).map(({ url, licence, ...v }) => ({ ...v, ...(url ? { url } : {}), ...(licence ? { licence } : {}), quiz: quizzes.has('video:' + v.id) })),
     articles: (await listArticles(db)).map(({ thumb_v, ...a }) => ({ ...a, quiz: quizzes.has('article:' + a.id), ...(thumb_v ? { thumb: thumb_v } : {}) })) }
 }
 
@@ -165,14 +173,14 @@ export function page(cat) {
   // a host's library shows its own name; OpenFettle's public one keeps its title
   const title = esc(cat.name ? cat.name + ' library' : 'OpenFettle Librarybox')
   const parts = [head(title), '<main><div class="brand"><img src="/logo.png" alt="" width="56" height="56"><h1>' + title + '</h1></div>',
-    "<p class=\"c\">Videos by independent creators on YouTube. This library isn't affiliated with them and doesn't check every claim.</p>"]
+    "<p class=\"c\">Videos by independent creators. This library isn't affiliated with them and doesn't check every claim.</p>"]
   for (const s of cat.sections) {
     const vids = cat.videos.filter(v => v.section === s.id)
     if (!vids.length) continue
     parts.push(`<h2>${esc(s.name)}</h2><ul>`)
-    for (const v of vids) parts.push(`<li><a class="v" href="https://www.youtube.com/watch?v=${v.id}">` +
+    for (const v of vids) parts.push(`<li><a class="v" href="${esc(v.url || 'https://www.youtube.com/watch?v=' + v.id)}" rel="noopener noreferrer">` +
       `<img src="thumbs/${v.id}.webp" alt="" loading="lazy" width="160" height="90">` +
-      `<span><b>${esc(v.title)}</b><br><span class="c">${esc(v.creator)} · ${length(v.seconds)}</span></span></a></li>`)
+      `<span><b>${esc(v.title)}</b><br><span class="c">${esc(v.creator)} · ${length(v.seconds)}${v.licence ? ' · ' + esc(v.licence) + ' · opens in a torrent app' : ''}</span></span></a></li>`)
     parts.push('</ul>')
   }
   const arts = cat.articles || []

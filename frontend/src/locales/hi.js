@@ -1855,4 +1855,12 @@ export default {
   "Next question": "अगला प्रश्न",
   "See my score": "मेरा स्कोर देखें",
   "The quiz needs the internet the first time. Connect and try again.": "क्विज़ को पहली बार इंटरनेट चाहिए। कनेक्ट करें और फिर कोशिश करें।",
+  "This video is shared person to person (BitTorrent). While it loads, the people sharing it can see your internet connection's address, and it uses your data.": "यह वीडियो लोगों के बीच सीधे साझा होता है (BitTorrent)। लोड होते समय, इसे साझा करने वाले लोग आपके इंटरनेट कनेक्शन का पता देख सकते हैं, और इसमें आपका डेटा खर्च होता है।",
+  "Play it": "चलाएँ",
+  "Loading {0}% from {1} people sharing it…": "साझा करने वाले {1} लोगों से {0}% लोड हो रहा है…",
+  "Looking for people sharing this video…": "इस वीडियो को साझा करने वाले लोगों को खोजा जा रहा है…",
+  "Nobody is sharing this video right now. Try again later.": "अभी कोई यह वीडियो साझा नहीं कर रहा। बाद में फिर कोशिश करें।",
+  "This video is too big to play in the app (500 MB at most).": "यह वीडियो ऐप में चलाने के लिए बहुत बड़ा है (अधिकतम 500 MB)।",
+  "This link has no video the app can play (MP4, WebM or MOV).": "इस लिंक में ऐसा कोई वीडियो नहीं है जिसे ऐप चला सके (MP4, WebM या MOV)।",
+  "This video could not be loaded.": "यह वीडियो लोड नहीं हो सका।",
 }

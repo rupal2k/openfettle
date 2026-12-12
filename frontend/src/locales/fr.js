@@ -1855,4 +1855,12 @@ export default {
   "Next question": "Question suivante",
   "See my score": "Voir mon score",
   "The quiz needs the internet the first time. Connect and try again.": "Le quiz a besoin d’internet la première fois. Connectez-vous et réessayez.",
+  "This video is shared person to person (BitTorrent). While it loads, the people sharing it can see your internet connection's address, and it uses your data.": "Cette vidéo est partagée de personne à personne (BitTorrent). Pendant le chargement, les personnes qui la partagent voient l'adresse de ta connexion internet, et cela consomme tes données.",
+  "Play it": "Lire",
+  "Loading {0}% from {1} people sharing it…": "Chargement {0} % depuis {1} personnes qui la partagent…",
+  "Looking for people sharing this video…": "Recherche de personnes qui partagent cette vidéo…",
+  "Nobody is sharing this video right now. Try again later.": "Personne ne partage cette vidéo pour le moment. Réessaie plus tard.",
+  "This video is too big to play in the app (500 MB at most).": "Cette vidéo est trop lourde pour l'app (500 Mo maximum).",
+  "This link has no video the app can play (MP4, WebM or MOV).": "Ce lien ne contient aucune vidéo que l'app peut lire (MP4, WebM ou MOV).",
+  "This video could not be loaded.": "Impossible de charger cette vidéo.",
 }

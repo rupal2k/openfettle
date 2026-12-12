@@ -16,7 +16,9 @@ export const SECTIONS = [
   ['form', 'Form and technique'], ['workouts', 'Follow-along workouts'],
   ['mobility', 'Warm-up, mobility and yoga'], ['calm', 'Breathing and calm'], ['food', 'Food basics'],
 ]
-const ID = /^[A-Za-z0-9_-]{11}$/
+// a video's id: YouTube's 11 characters, or vimeo-<n> / file-<hex> / magnet-<hex> for the kinds that carry their own url
+const ID = /^(?:[A-Za-z0-9_-]{11}|vimeo-\d{1,12}|(?:file|magnet)-[a-f0-9]{12})$/
+const YT_ID = /^[A-Za-z0-9_-]{11}$/
 const ARTICLE_ID = /^[a-z0-9][a-z0-9-]{2,63}$/
 const SECTION_ID = /^[a-z][a-z0-9-]{1,23}$/
 const MAX_SECTIONS = 20
@@ -33,7 +35,11 @@ export const articleThumbUrl = (id, v, base = LIB_BASE) => base + 'athumbs/' + i
 const str = (v, max) => typeof v === 'string' && v.length > 0 && v.length <= max
 const obj = v => v && typeof v === 'object' && !Array.isArray(v)
 const featured = v => (Number.isInteger(v) && v >= 1 && v <= 10 ? v : null)
-const video = known => v => obj(v) && typeof v.id === 'string' && ID.test(v.id) && str(v.title, 140) && str(v.creator, 60)
+// YouTube needs no url; Vimeo and file videos carry an https one, magnet videos a magnet: one
+const link = v => YT_ID.test(v.id) || (v.id.startsWith('magnet-')
+  ? typeof v.url === 'string' && v.url.length <= 2000 && /^magnet:\?xt=urn:btih:/i.test(v.url)
+  : typeof v.url === 'string' && v.url.length <= 500 && /^https:\/\//.test(v.url))
+const video = known => v => obj(v) && typeof v.id === 'string' && ID.test(v.id) && link(v) && str(v.title, 140) && str(v.creator, 60)
   && Number.isInteger(v.seconds) && v.seconds >= 1 && v.seconds <= 14400 && known.has(v.section)
 const article = known => a => obj(a) && typeof a.id === 'string' && ARTICLE_ID.test(a.id) && str(a.title, 120) && str(a.summary, 200)
   && Number.isInteger(a.minutes) && a.minutes >= 1 && a.minutes <= 600 && known.has(a.section)
@@ -53,7 +59,8 @@ export function parseLibrary(raw) {
   const known = new Set(sections.map(([id]) => id))
   const videos = raw.videos.filter(video(known))
     .map(v => ({ id: v.id, title: v.title, creator: v.creator, seconds: v.seconds, section: v.section, lang: v.lang === 'hi' ? 'hi' : 'en',
-      featured: featured(v.featured), quiz: v.quiz === true }))
+      featured: featured(v.featured), quiz: v.quiz === true,
+      ...(YT_ID.test(v.id) ? {} : { url: v.url }), ...(str(v.licence, 80) ? { licence: v.licence } : {}) }))
   const articles = (Array.isArray(raw.articles) && raw.articles.length <= MAX ? raw.articles : []).filter(article(known))
     .map(a => ({ id: a.id, title: a.title, summary: a.summary, minutes: a.minutes, section: a.section, lang: a.lang === 'hi' ? 'hi' : 'en',
       featured: featured(a.featured), thumb: Number.isSafeInteger(a.thumb) && a.thumb > 0 ? a.thumb : 0, quiz: a.quiz === true }))
@@ -164,10 +171,12 @@ export async function openLink(url, { native, browser, open } = {}) {
   tab(url, '_blank', 'noopener')
 }
 
-// Plays a video in the in-app browser window. Only a checked id becomes a link.
-export async function openVideo(id, deps) {
+// Plays a video in the in-app browser window. Only a checked id (and, for Vimeo and file videos, an https url) becomes a link.
+// Magnet videos play in the app's own player instead (library-sheets.jsx magnetSheet).
+export async function openVideo(id, deps, link) {
   if (typeof id !== 'string' || !ID.test(id)) return
-  const url = watchUrl(id)
+  const url = YT_ID.test(id) ? watchUrl(id) : typeof link === 'string' && /^https:\/\//.test(link) && link.length <= 500 ? link : null
+  if (!url) return
   // QA hook: a device test sets globalThis.__videoOpened = [] to record the link instead of opening
   // YouTube on the owner's phone (it would land in their YouTube history)
   if (Array.isArray(globalThis.__videoOpened)) { globalThis.__videoOpened.push(url); return }

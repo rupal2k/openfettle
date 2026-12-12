@@ -8,6 +8,7 @@ Articles and quizzes in the Library, featured picks, and healthy recipes.
 - ❓ **Quizzes:** some videos and articles have a 4 to 5 question quiz. You see the right answer after each question, and your best score stays on your phone.
 - ⭐ **Featured:** a row of picks at the top of Videos and Articles.
 - 🥗 **Healthy recipes:** 44 recipe and meal-prep videos, in their own section.
+- 🎬 **More video sources:** the library can hold Vimeo videos, video files (on an R2 bucket, say) and magnet links. Magnet videos play inside the app over WebTorrent; before the first one, the app tells you that the people sharing it can see your connection's address.
 - 🏢 **Your own library:** an organisation can run its own library and build the app with it; its items show first, OpenFettle's below. See library/HOSTING.md.
 
 ## 1.13.0

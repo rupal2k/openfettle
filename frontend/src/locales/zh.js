@@ -1855,4 +1855,12 @@ export default {
   "Next question": "下一题",
   "See my score": "查看得分",
   "The quiz needs the internet the first time. Connect and try again.": "首次使用测验需要联网。请连接后重试。",
+  "This video is shared person to person (BitTorrent). While it loads, the people sharing it can see your internet connection's address, and it uses your data.": "此视频通过点对点方式共享（BitTorrent）。加载时，共享它的人可以看到你的网络连接地址，并会消耗你的流量。",
+  "Play it": "播放",
+  "Loading {0}% from {1} people sharing it…": "正在从 {1} 位共享者处加载 {0}%…",
+  "Looking for people sharing this video…": "正在寻找共享此视频的人…",
+  "Nobody is sharing this video right now. Try again later.": "目前没有人在共享此视频。请稍后再试。",
+  "This video is too big to play in the app (500 MB at most).": "此视频太大，无法在应用中播放（最多 500 MB）。",
+  "This link has no video the app can play (MP4, WebM or MOV).": "此链接中没有应用可以播放的视频（MP4、WebM 或 MOV）。",
+  "This video could not be loaded.": "无法加载此视频。",
 }

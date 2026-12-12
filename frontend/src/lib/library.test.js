@@ -18,6 +18,18 @@ const ok = body => async () => new Response(typeof body === 'string' ? body : JS
 const fail = async () => { throw new TypeError('offline') }
 
 describe('parseLibrary', () => {
+  it('keeps Vimeo, file and magnet videos with their links, and drops ones without a usable link', () => {
+    const magnet = 'magnet:?xt=urn:btih:' + 'a'.repeat(40) + '&dn=yoga.mp4'
+    const lib = parseLibrary(catalogue([entries[0],
+      one({ id: 'vimeo-76979871', url: 'https://vimeo.com/76979871' }),
+      one({ id: 'file-0123456789ab', url: 'https://pub-x.r2.dev/squat.mp4' }),
+      one({ id: 'magnet-0123456789ab', url: magnet, licence: 'CC BY 4.0' }),
+      one({ id: 'vimeo-1', url: 'http://vimeo.com/1' }), one({ id: 'file-aaaaaaaaaaaa' }),
+      one({ id: 'magnet-aaaaaaaaaaaa', url: 'https://x.example/a' }), one({ id: 'file-bbbbbbbbbbbb', url: 'magnet:?xt=urn:btih:' + 'b'.repeat(40) })]))
+    expect(lib.videos.map(v => v.id)).toEqual([entries[0].id, 'vimeo-76979871', 'file-0123456789ab', 'magnet-0123456789ab'])
+    expect(lib.videos[0].url).toBeUndefined()
+    expect(lib.videos[3]).toMatchObject({ url: magnet, licence: 'CC BY 4.0' })
+  })
   it('reads the catalogue the Pages build writes', () => {
     const lib = parseLibrary(catalogue())
     expect(lib.updated).toBe('2026-11-30')
@@ -158,6 +170,14 @@ describe('openVideo', async () => {
     const calls = []
     await openVideo('j_5du-KhOu4', { native: false, open: (u, t, f) => calls.push([u, t, f]) })
     expect(calls).toEqual([['https://www.youtube.com/watch?v=j_5du-KhOu4', '_blank', 'noopener']])
+  })
+  it('opens a Vimeo or file video at its own https link, and nothing else', async () => {
+    const calls = [], deps = { native: true, browser: { open: async o => calls.push(o.url) } }
+    await openVideo('vimeo-76979871', deps, 'https://vimeo.com/76979871')
+    await openVideo('file-0123456789ab', deps, 'https://pub-x.r2.dev/squat.mp4')
+    await openVideo('file-0123456789ab', deps, 'javascript:alert(1)')
+    await openVideo('file-0123456789ab', deps)
+    expect(calls).toEqual(['https://vimeo.com/76979871', 'https://pub-x.r2.dev/squat.mp4'])
   })
   it('refuses an id that is not a YouTube id', async () => {
     const calls = []

@@ -8,7 +8,7 @@ import { t } from '../lib/i18n.js'
 import { loadAll, openVideo, thumbUrl, articleThumbUrl, quizKey } from '../lib/library.js'
 import { fmtSec } from '../lib/history.js'
 import { fmtDate, tileInk } from '../lib/format.js'
-import { articleSheet, openVideoQuiz } from '../library-sheets.jsx'
+import { articleSheet, openVideoQuiz, magnetSheet } from '../library-sheets.jsx'
 import Icon from '../components/Icon.jsx'
 import { Button } from '../components/ui.jsx'
 
@@ -72,7 +72,7 @@ function Tile({ item, best, wide }) {
   </>
   return <div className={'wtile-cell' + (wide || (video && item.quiz) ? ' wide' : '')}>
     <button type="button" className={'wtile' + (wide ? ' wide' : '') + (photo ? ' photo live' : '')}
-      onClick={() => video ? openVideo(item.id) : articleSheet(item)}
+      onClick={() => !video ? articleSheet(item) : item.id.startsWith('magnet-') ? magnetSheet(item) : openVideo(item.id, undefined, item.url)}
       aria-label={[item.title, video ? item.creator : t('Article'), video ? fmtSec(item.seconds) : t('{0} min read', item.minutes), item.src.name, quiz].filter(Boolean).join(', ')}>
       {photo ? <span className="wt-flip" aria-hidden="true">
         <span className="wt-face wt-front"><img src={src} alt="" loading="lazy" onError={() => setBroken(true)} />{face}</span>

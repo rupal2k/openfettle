@@ -65,11 +65,18 @@ fieldset.q legend{padding:0 6px;color:#c4c7cc}
 
 <section id="tab-videos" role="tabpanel" aria-labelledby="t-videos">
   <form id="add">
-    <label>YouTube link<input id="link" name="link" type="url" required placeholder="https://www.youtube.com/watch?v=…" autocomplete="off"></label>
+    <label>Video link<input id="link" name="link" type="url" required placeholder="A YouTube or Vimeo link, https://…/video.mp4 or magnet:?xt=…" autocomplete="off"></label>
+    <p class="c">YouTube and Vimeo fill in the details. For any other link, such as a file on your R2 bucket or a magnet link, type the creator and add a picture. Magnet links open in the phone's torrent app; add them only for videos you may share.</p>
     <button type="button" id="look">Look up</button>
     <fieldset id="details" disabled style="border:0;padding:0;margin:0;display:grid;gap:10px">
       <label>Title<input id="title" maxlength="140" required></label>
       <p class="c" id="by"></p>
+      <div id="filebits" class="row" hidden>
+        <label>Creator<input id="creator" maxlength="60" placeholder="Who made it"></label>
+        <label>Picture (shown as the thumbnail)<input id="vfile" type="file" accept="image/*"></label>
+        <label id="licbox" hidden>Licence (what lets you share it)<input id="licence" maxlength="80" placeholder="CC BY 4.0, or: our own video"></label>
+        <img id="vpic" alt="" width="160" height="90" hidden>
+      </div>
       <div class="row">
         <label>Length (m:ss)<input id="len" required pattern="\d{1,3}:[0-5]\d" placeholder="9:33"></label>
         <label>Section<select id="section" required></select></label>

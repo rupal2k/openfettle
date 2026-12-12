@@ -3,6 +3,7 @@ import { parseArticle, readingMinutes } from './articletext.js'
 
 const $ = id => document.getElementById(id)
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n }
+const source = v => v.id.startsWith('vimeo-') ? 'Vimeo' : v.id.startsWith('magnet-') ? 'magnet · ' + (v.licence || '') : v.id.startsWith('file-') ? 'link' : 'YouTube'
 const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 const say = (text, kind = '', id = 'msg') => { $(id).textContent = text; $(id).className = 'msg ' + kind }
 const button = (text, cls, onclick, label) => { const b = el('button', { type: 'button', className: cls, textContent: text, onclick }); if (label) b.setAttribute('aria-label', label); return b }
@@ -93,12 +94,12 @@ function drawVideos() {
     const ul = el('ul')
     for (const v of vids) {
       const { buttons, tags } = extras('video', v)
-      const a = el('a', { href: 'https://www.youtube.com/watch?v=' + v.id, target: '_blank', rel: 'noopener', textContent: v.title }); a.style.color = 'inherit'
+      const a = el('a', { href: v.url || 'https://www.youtube.com/watch?v=' + v.id, target: '_blank', rel: 'noopener', textContent: v.title }); a.style.color = 'inherit'
       const move = el('select'); move.setAttribute('aria-label', 'Section for ' + v.title); fillSectionSelect(move, v.section)
       move.onchange = () => { move.disabled = true; act(() => api('videos/' + v.id, { method: 'PATCH', body: JSON.stringify({ section: move.value }) }), 'Moved: ' + v.title) }
       const del = button('Delete', 'del', async () => await ask(`Delete "${v.title}" from the library?`) && act(() => api('videos/' + v.id, { method: 'DELETE' }), 'Deleted: ' + v.title), 'Delete ' + v.title)
       ul.append(el('li', {}, el('img', { src: `/thumbs/${v.id}.webp`, alt: '', loading: 'lazy' }),
-        el('div', { className: 'grow' }, a, ...tags, el('div', { className: 'c', textContent: `${v.creator} · ${fmt(v.seconds)} · ${v.lang} · added ${v.approved}` }), move),
+        el('div', { className: 'grow' }, a, ...tags, el('div', { className: 'c', textContent: `${v.creator} · ${fmt(v.seconds)} · ${v.lang} · ${source(v)} · added ${v.approved}` }), move),
         el('div', { className: 'acts' }, ...buttons, del)))
     }
     list.append(el('h2', { textContent: `${sec.name} (${vids.length})` }), ul)
@@ -176,15 +177,45 @@ $('look').onclick = async () => {
   say('Looking up…'); $('look').disabled = true
   try {
     const v = await api('lookup?link=' + encodeURIComponent($('link').value))
-    $('title').value = v.title; $('by').textContent = 'By ' + v.creator
-    $('len').value = v.seconds ? fmt(v.seconds) : ''
+    const file = v.kind === 'file' || v.kind === 'magnet', magnet = v.kind === 'magnet'
+    $('title').value = v.title
+    $('by').textContent = magnet ? 'A magnet link: the app hands it to the phone\'s torrent app. Its details come from you.' : file ? 'A video file or page: its details come from you.' : 'By ' + v.creator
+    $('filebits').hidden = !file; $('creator').required = file; $('vfile').required = file
+    $('licbox').hidden = !magnet; $('licence').required = magnet
+    $('len').value = v.seconds ? fmt(v.seconds) : file && !magnet ? fmt(await fileSeconds(v.url) || 0).replace(/^0:00$/, '') : ''
     $('details').disabled = v.exists
-    say(v.exists ? 'Already in the library.' : v.seconds ? 'Check the details, then add.' : "Check the details and type the length (YouTube didn't give it).", v.exists ? 'err' : '')
-    if (!v.exists) $(v.seconds ? 'section' : 'len').focus()
+    const site = v.kind === 'vimeo' ? 'Vimeo' : 'YouTube'
+    say(v.exists ? 'Already in the library.' : magnet ? 'Type the creator, licence and length, add a picture, then add.' : file ? 'Type the creator, add a picture, check the length, then add.'
+      : v.seconds ? 'Check the details, then add.' : `Check the details and type the length (${site} didn't give it).`, v.exists ? 'err' : '')
+    if (!v.exists) $(file ? 'creator' : v.seconds ? 'section' : 'len').focus()
   } catch (e) { say(e.message, 'err'); $('details').disabled = true }
   finally { $('look').disabled = false }
 }
-$('link').oninput = () => { $('details').disabled = true; $('by').textContent = ''; say('') }
+$('link').oninput = () => { $('details').disabled = true; $('by').textContent = ''; $('filebits').hidden = true; $('licbox').hidden = true; $('vfile').value = ''; vpic = null; showVPic(''); say('') }
+// a file's length, read by the browser from the file itself (only its first bytes load); null when it can't play it
+const fileSeconds = url => new Promise(done => {
+  const v = Object.assign(document.createElement('video'), { preload: 'metadata', muted: true })
+  const end = s => { v.removeAttribute('src'); v.load(); done(s) }
+  v.onloadedmetadata = () => end(Number.isFinite(v.duration) && v.duration >= 1 ? Math.round(v.duration) : null)
+  v.onerror = () => end(null)
+  setTimeout(() => end(null), 8000)
+  v.src = url
+})
+// a file link's thumbnail: the admin's picture, cropped to 16:9 and shrunk like an article's
+let vpic = null
+function showVPic(src) {
+  const img = $('vpic'); if (img.src.startsWith('blob:')) URL.revokeObjectURL(img.src)
+  img.hidden = !src; img.src = src || ''
+}
+$('vfile').onchange = async () => {
+  const f = $('vfile').files[0]; if (!f) return
+  try {
+    const b = await shrink(f, 640, 360)
+    if (b.size > 200 * 1024) throw new Error('That picture is still too big after shrinking; try another one')
+    vpic = b; showVPic(URL.createObjectURL(b)); say('')
+  } catch (e) { say(e.message, 'err'); $('vfile').value = ''; vpic = null; showVPic('') }
+}
+const dataUrl = blob => new Promise((done, fail) => { const r = new FileReader(); r.onload = () => done(r.result); r.onerror = fail; r.readAsDataURL(blob) })
 // Enter in the link box looks it up (the form's own submit button is disabled until then, so the browser won't submit)
 $('link').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('look').click() } }
 $('add').onsubmit = async e => {
@@ -192,8 +223,13 @@ $('add').onsubmit = async e => {
   const [m, s] = $('len').value.split(':').map(Number)
   $('save').disabled = true; say('Adding…')
   try {
-    const v = await api('videos', { method: 'POST', body: JSON.stringify({ link: $('link').value, title: $('title').value, seconds: m * 60 + s, section: $('section').value, lang: $('lang').value }) })
+    const file = !$('filebits').hidden
+    if (file && !vpic) throw new Error('Add a picture for this video')
+    const v = await api('videos', { method: 'POST', body: JSON.stringify({ link: $('link').value, title: $('title').value, seconds: m * 60 + s,
+      section: $('section').value, lang: $('lang').value, ...(file ? { creator: $('creator').value, thumb: await dataUrl(vpic) } : {}),
+      ...(!$('licbox').hidden ? { licence: $('licence').value } : {}) }) })
     say('Added: ' + v.title, 'ok'); $('add').reset(); $('details').disabled = true; $('by').textContent = ''
+    $('filebits').hidden = true; $('licbox').hidden = true; vpic = null; showVPic('')
     await refresh()
   } catch (err) { say(err.message, 'err') }
   finally { $('save').disabled = false }
@@ -231,10 +267,10 @@ function showPic(src) {
   const img = $('apic'); if (img.src.startsWith('blob:')) URL.revokeObjectURL(img.src)
   img.hidden = !src; img.src = src || ''; $('apicdel').hidden = !src
 }
-const shrink = file => new Promise((done, fail) => {
+const shrink = (file, W = 720, H = 480) => new Promise((done, fail) => {
   const img = new Image(), url = URL.createObjectURL(file)
   img.onload = () => {
-    const W = 720, H = 480, s = Math.max(W / img.naturalWidth, H / img.naturalHeight)
+    const s = Math.max(W / img.naturalWidth, H / img.naturalHeight)
     const c = Object.assign(document.createElement('canvas'), { width: W, height: H })
     const w = W / s, h = H / s
     c.getContext('2d').drawImage(img, (img.naturalWidth - w) / 2, (img.naturalHeight - h) / 2, w, h, 0, 0, W, H)

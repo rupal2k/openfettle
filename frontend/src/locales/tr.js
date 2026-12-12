@@ -1855,4 +1855,12 @@ export default {
   "Next question": "Sonraki soru",
   "See my score": "Puanımı gör",
   "The quiz needs the internet the first time. Connect and try again.": "Test ilk seferde internet gerektirir. Bağlanıp tekrar deneyin.",
+  "This video is shared person to person (BitTorrent). While it loads, the people sharing it can see your internet connection's address, and it uses your data.": "Bu video kişiden kişiye paylaşılır (BitTorrent). Yüklenirken, paylaşan kişiler internet bağlantınızın adresini görebilir ve verinizi kullanır.",
+  "Play it": "Oynat",
+  "Loading {0}% from {1} people sharing it…": "Paylaşan {1} kişiden %{0} yükleniyor…",
+  "Looking for people sharing this video…": "Bu videoyu paylaşan kişiler aranıyor…",
+  "Nobody is sharing this video right now. Try again later.": "Şu anda bu videoyu paylaşan kimse yok. Daha sonra tekrar deneyin.",
+  "This video is too big to play in the app (500 MB at most).": "Bu video uygulamada oynatmak için çok büyük (en fazla 500 MB).",
+  "This link has no video the app can play (MP4, WebM or MOV).": "Bu bağlantıda uygulamanın oynatabileceği bir video yok (MP4, WebM veya MOV).",
+  "This video could not be loaded.": "Bu video yüklenemedi.",
 }

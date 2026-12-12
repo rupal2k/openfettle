@@ -1,11 +1,13 @@
 -- The library, for a new database (hosts start here). An existing one is upgraded with migrations/.
 -- The video library. Rows are listed in the order they were added (rowid).
 CREATE TABLE IF NOT EXISTS videos (
-  id TEXT PRIMARY KEY CHECK (length(id) = 11),
+  id TEXT PRIMARY KEY,   -- YouTube id, vimeo-<n> or file-<hex> (src/sources.js)
   title TEXT NOT NULL, creator TEXT NOT NULL, channel TEXT NOT NULL,
   seconds INTEGER NOT NULL, section TEXT NOT NULL, lang TEXT NOT NULL, approved TEXT NOT NULL,
   thumb BLOB NOT NULL, thumb_type TEXT NOT NULL,
-  featured INTEGER   -- 1-10: position in the Featured row; NULL when not featured
+  featured INTEGER,  -- 1-10: position in the Featured row; NULL when not featured
+  url TEXT,          -- the link the app opens; NULL for YouTube
+  licence TEXT       -- what lets us share a magnet item (required for those)
 );
 CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL);
 -- Sections (the app's filter chips), in pos order. Managed from the admin page.

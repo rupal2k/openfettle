@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { validate, validateSections, youtubeId, page, length, verifyAccess } from './lib.js'
+import { parseLink } from './sources.js'
 
 const good = { id: 'vEeUxE4txs8', title: 'A', creator: 'B', channel: 'https://www.youtube.com/@b', seconds: 60, section: 'food', lang: 'en', approved: '2026-12-11' }
 
@@ -152,4 +153,28 @@ test('imageType knows WebP and JPEG by their bytes, nothing else', async () => {
   assert.equal(imageType(new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0]).buffer), 'image/jpeg')
   assert.equal(imageType(new TextEncoder().encode('<svg onload=x>').buffer), null)
   assert.equal(imageType(new Uint8Array([0x89, 0x50, 0x4e, 0x47]).buffer), null)
+})
+
+test('parseLink: YouTube, Vimeo, files and magnets', async () => {
+  assert.deepEqual(await parseLink('https://youtu.be/vEeUxE4txs8'), { kind: 'youtube', id: 'vEeUxE4txs8', url: null })
+  assert.deepEqual(await parseLink('https://vimeo.com/76979871'), { kind: 'vimeo', id: 'vimeo-76979871', url: 'https://vimeo.com/76979871' })
+  assert.equal((await parseLink('https://player.vimeo.com/video/123?h=abc123ef')).url, 'https://vimeo.com/123/abc123ef')
+  const f = await parseLink('https://pub-x.r2.dev/squat.mp4')
+  assert.equal(f.kind, 'file'); assert.match(f.id, /^file-[a-f0-9]{12}$/)
+  assert.equal((await parseLink('https://pub-x.r2.dev/squat.mp4')).id, f.id, 'same link, same id')
+  const m = await parseLink('magnet:?xt=urn:btih:' + 'A'.repeat(40) + '&dn=yoga.mp4')
+  assert.equal(m.kind, 'magnet'); assert.match(m.id, /^magnet-[a-f0-9]{12}$/); assert.equal(m.name, 'yoga.mp4')
+  assert.equal((await parseLink('magnet:?xt=urn:btih:' + 'a'.repeat(40))).id, m.id, 'hash case does not matter')
+  for (const s of ['http://pub-x.r2.dev/a.mp4', 'javascript:alert(1)', 'magnet:?dn=x', 'magnet:?xt=urn:btih:zz', 'https://www.youtube.com/feed', 'https://user:pw@x.example/a.mp4', 'nope'])
+    assert.equal(await parseLink(s), null, s)
+})
+
+test('validate: links and licences for the new kinds', () => {
+  const base = { title: 'T', creator: 'C', channel: 'https://x.example/', seconds: 60, section: 'form', lang: 'en', approved: '2026-12-12' }
+  assert.deepEqual(validate({ ...base, id: 'vimeo-1', url: 'https://vimeo.com/1' }, ['form']), [])
+  assert.equal(validate({ ...base, id: 'vimeo-1' }, ['form']).length, 1, 'Vimeo needs its link')
+  assert.equal(validate({ ...base, id: 'vEeUxE4txs8', url: 'https://x' }, ['form']).length, 1, 'YouTube keeps no url')
+  const mag = { ...base, id: 'magnet-0123456789ab', url: 'magnet:?xt=urn:btih:' + 'a'.repeat(40), channel: '' }
+  assert.deepEqual(validate({ ...mag, licence: 'CC BY 4.0' }, ['form']), [])
+  assert.equal(validate(mag, ['form']).length, 1, 'magnet needs a licence')
 })

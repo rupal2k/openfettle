@@ -46,6 +46,35 @@ function Article({ item, close }) {
 }
 export const articleSheet = item => ui().openSheet(close => <Article item={item} close={close} />)
 
+// A magnet video, played here with WebTorrent (lib/p2p.js). The first time, people are told that others
+// sharing the video can see their connection address, and choose; the choice is kept on this phone.
+function Magnet({ item, close }) {
+  const ok = useStore(s => s.S.p2pOk)
+  const [st, setSt] = useState({ p: 0, peers: 0 })   // { p, peers } while loading, { url } when ready, { err }
+  useEffect(() => {
+    if (!ok) return
+    const ctl = new AbortController(); let got = null
+    import('./lib/p2p.js').then(m => m.loadMagnet(item.url, { signal: ctl.signal, onProgress: (p, peers) => setSt(s => s.url || s.err ? s : { p, peers }) }))
+      .then(r => { got = r; setSt({ url: r.url }) }, e => { if (!ctl.signal.aborted) setSt({ err: e.message }) })
+    return () => { ctl.abort(); got?.close() }
+  }, [ok, item])
+  return <>
+    <h3>{item.title}<Source item={item} /></h3>
+    <div className="small dim" style={{ marginBottom: 12 }}>{item.creator}{item.licence ? ' · ' + item.licence : ''}</div>
+    {!ok ? <>
+      <p style={{ lineHeight: 1.5 }}>{t('This video is shared person to person (BitTorrent). While it loads, the people sharing it can see your internet connection\'s address, and it uses your data.')}</p>
+      <Button onClick={() => useStore.getState().update(s => { s.p2pOk = true })}>{t('Play it')}</Button>
+    </> : st.err ? <div className="empty" role="alert">{st.err === 'none' ? t('Nobody is sharing this video right now. Try again later.')
+      : st.err === 'big' ? t('This video is too big to play in the app (500 MB at most).')
+      : st.err === 'novideo' ? t('This link has no video the app can play (MP4, WebM or MOV).') : t('This video could not be loaded.')}</div>
+      : st.url ? <video src={st.url} controls autoPlay playsInline style={{ width: '100%', borderRadius: 12, background: '#000' }} />
+      : <div className="small muted" role="status">{st.p > 0 ? t('Loading {0}% from {1} people sharing it…', Math.round(st.p * 100), st.peers) : t('Looking for people sharing this video…')}</div>}
+    <div style={{ height: 10 }} />
+    <Button variant="plain" onClick={close}>{t('Close')}</Button>
+  </>
+}
+export const magnetSheet = item => ui().openSheet(close => <Magnet item={item} close={close} />)
+
 function Quiz({ item, questions, close }) {
   const key = quizKey(item)
   const best = useStore(s => s.S.quizBest?.[key])

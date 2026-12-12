@@ -94,10 +94,23 @@ Copy the new `functions/`, `public/`, `src/` and `migrations/` from this reposit
 
 ```sh
 npx wrangler d1 execute my-library --remote --file migrations/0002-articles-quizzes-featured.sql
+npx wrangler d1 execute my-library --remote --file migrations/0003-article-thumbs.sql
+npx wrangler d1 execute my-library --remote --file migrations/0004-video-links.sql
 npx wrangler pages deploy --branch main
 ```
 
 A library created with `setup.mjs` already has everything up to the version it was made from.
+
+## Video links
+
+The admin takes a YouTube or Vimeo link (details and thumbnail filled in), any other https link such as a
+file on your R2 bucket (you type the creator and add a picture; the length is read from the file), or a
+magnet link. A magnet video plays inside the app over WebTorrent, so the people sharing it can see the
+phone's connection address while it loads; the app says so before the first one and leaves the swarm as
+soon as the file is loaded. Only add magnet links for videos you may share, and fill in the licence. In the
+app a magnet only reaches peers over WebRTC (wss:// trackers); its web seeds (ws=) load only from hosts in
+the app's content security policy (`*.r2.dev` is there; add your own domain in `frontend/index.html`).
+Apps before 1.14 skip Vimeo, link and magnet videos.
 
 ## Licence
 

@@ -1855,4 +1855,12 @@ export default {
   "Next question": "다음 질문",
   "See my score": "점수 보기",
   "The quiz needs the internet the first time. Connect and try again.": "퀴즈는 처음에 인터넷이 필요합니다. 연결한 뒤 다시 시도하세요.",
+  "This video is shared person to person (BitTorrent). While it loads, the people sharing it can see your internet connection's address, and it uses your data.": "이 영상은 사람 간에 직접 공유됩니다(BitTorrent). 불러오는 동안 공유하는 사람들이 내 인터넷 연결 주소를 볼 수 있으며, 데이터가 사용됩니다.",
+  "Play it": "재생",
+  "Loading {0}% from {1} people sharing it…": "공유 중인 {1}명에게서 {0}% 불러오는 중…",
+  "Looking for people sharing this video…": "이 영상을 공유하는 사람을 찾는 중…",
+  "Nobody is sharing this video right now. Try again later.": "지금은 이 영상을 공유하는 사람이 없습니다. 나중에 다시 시도하세요.",
+  "This video is too big to play in the app (500 MB at most).": "이 영상은 앱에서 재생하기에 너무 큽니다(최대 500MB).",
+  "This link has no video the app can play (MP4, WebM or MOV).": "이 링크에는 앱이 재생할 수 있는 영상이 없습니다(MP4, WebM, MOV).",
+  "This video could not be loaded.": "이 영상을 불러오지 못했습니다.",
 }
