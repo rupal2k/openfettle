@@ -1,5 +1,5 @@
 // Where a video can come from: YouTube, Vimeo, any other https link (a file on an R2 bucket, say), or a magnet
-// link (BitTorrent), which the app hands to whatever torrent app the phone has; OpenFettle never joins the swarm.
+// link (BitTorrent), which the app downloads in-app with WebTorrent, then leaves the swarm and plays the file.
 // The id is what the list, thumbnails and quizzes key on: YouTube keeps its own 11-character id, so the
 // 1.13 app (which only knows those) still reads the list and skips the other kinds.
 import { lookup as ytLookup, thumbnail as ytThumb } from './youtube.js'

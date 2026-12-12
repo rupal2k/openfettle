@@ -180,7 +180,7 @@ export function page(cat) {
     parts.push(`<h2>${esc(s.name)}</h2><ul>`)
     for (const v of vids) parts.push(`<li><a class="v" href="${esc(v.url || 'https://www.youtube.com/watch?v=' + v.id)}" rel="noopener noreferrer">` +
       `<img src="thumbs/${v.id}.webp" alt="" loading="lazy" width="160" height="90">` +
-      `<span><b>${esc(v.title)}</b><br><span class="c">${esc(v.creator)} · ${length(v.seconds)}${v.licence ? ' · ' + esc(v.licence) + ' · opens in a torrent app' : ''}</span></span></a></li>`)
+      `<span><b>${esc(v.title)}</b><br><span class="c">${esc(v.creator)} · ${length(v.seconds)}${v.licence ? ' · ' + esc(v.licence) + ' · peer-to-peer' : ''}</span></span></a></li>`)
     parts.push('</ul>')
   }
   const arts = cat.articles || []

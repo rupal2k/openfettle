@@ -193,7 +193,7 @@ $('look').onclick = async () => {
     const v = await api('lookup?link=' + encodeURIComponent($('link').value))
     const file = v.kind === 'file' || v.kind === 'magnet', magnet = v.kind === 'magnet'
     $('title').value = v.title
-    $('by').textContent = magnet ? 'A magnet link: the app hands it to the phone\'s torrent app. Its details come from you.' : file ? 'A video file or page: its details come from you.' : 'By ' + v.creator
+    $('by').textContent = magnet ? 'A magnet link: the app downloads it from the people sharing it, then plays it. Its details come from you.' : file ? 'A video file or page: its details come from you.' : 'By ' + v.creator
     $('filebits').hidden = !file; $('creator').required = file; $('vfile').required = file
     $('licbox').hidden = !magnet; $('licence').required = magnet
     $('len').value = v.seconds ? fmt(v.seconds) : file && !magnet ? fmt(await fileSeconds(v.url) || 0).replace(/^0:00$/, '') : ''
