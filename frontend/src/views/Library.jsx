@@ -31,7 +31,7 @@ export default function Library() {
 
   return <>
     {/* the tab is the Library: exercises and videos; the subtitle follows the switch */}
-    <div className="hdr"><div><h1>{t('Library')}</h1><div className="sub">{tab === 'videos' ? t('Hand-picked videos from YouTube creators') : tab === 'articles' ? t('Short reads, some with a quiz') : t('{0} exercises with animations', EXDB.length)}</div></div></div>
+    <div className="hdr"><div><h1>{t('Library')}</h1><div className="sub">{tab === 'videos' ? t('Hand-picked videos from independent creators') : tab === 'articles' ? t('Short reads, readable offline once opened') : t('{0} exercises with animations', EXDB.length)}</div></div></div>
     <Segmented className="seg-range" value={tab} onChange={setTab}
       options={[{ value: 'ex', label: t('Exercises') }, { value: 'videos', label: t('Videos') }, { value: 'articles', label: t('Articles') }]} />
     <div style={{ height: 10 }} />

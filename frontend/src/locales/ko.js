@@ -1846,7 +1846,7 @@ export default {
   "{0} of {1}": "{1}개 중 {0}개",
   "Your best: {0} of {1}": "최고 기록: {1}개 중 {0}개",
   "All right!": "모두 정답!",
-  "Saved on this phone only.": "이 휴대폰에만 저장됩니다.",
+  "Saved with your data. Never sent to the library.": "내 데이터와 함께 저장됩니다. 라이브러리로는 전송되지 않습니다.",
   "Question {0} of {1}": "질문 {0}/{1}",
   "Right answer": "정답",
   "Your answer": "내 답",
@@ -1863,4 +1863,8 @@ export default {
   "This video is too big to play in the app (500 MB at most).": "이 영상은 앱에서 재생하기에 너무 큽니다(최대 500MB).",
   "This link has no video the app can play (MP4, WebM or MOV).": "이 링크에는 앱이 재생할 수 있는 영상이 없습니다(MP4, WebM, MOV).",
   "This video could not be loaded.": "이 영상을 불러오지 못했습니다.",
+  "Moving tiles": "움직이는 타일",
+  "Library tiles flip now and then to show what is inside": "라이브러리 타일이 가끔 뒤집혀 내용을 보여 줍니다",
+  "Hand-picked videos from independent creators": "독립 크리에이터의 엄선된 영상",
+  "Short reads, readable offline once opened": "짧은 글, 한 번 열면 오프라인에서도 읽을 수 있음",
 }

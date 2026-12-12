@@ -5,9 +5,10 @@
 Articles and quizzes in the Library, featured picks, and healthy recipes.
 
 - 📰 **Articles:** Library now has Exercises, Videos and Articles. 34 short reads to start (13 food basics, 21 healthy recipes), each with a link to its source. An article you've opened stays readable offline.
-- ❓ **Quizzes:** some videos and articles have a 4 to 5 question quiz. You see the right answer after each question, and your best score stays on your phone.
-- ⭐ **Featured:** a row of picks at the top of Videos and Articles.
-- 🥗 **Healthy recipes:** 44 recipe and meal-prep videos, in their own section.
+- ❓ **Quizzes:** a video or article can have a 4 to 5 question quiz (the library adds them over time). You see the right answer after each question; your best score is kept with your data and never sent to the library.
+- ⭐ **Featured:** when the library picks items, they show at the top of Videos and Articles.
+- 🥗 **Healthy recipes:** 44 recipe and meal-prep videos in Food basics, and 21 recipe articles in their own section.
+- 🪟 **Live tiles and glass:** Library tiles in your theme colour; picture tiles flip now and then (turn off under Settings → Moving tiles). Button text in every theme colour now meets contrast guidelines.
 - 🎬 **More video sources:** the library can hold Vimeo videos, video files (on an R2 bucket, say) and magnet links. Magnet videos play inside the app over WebTorrent; before the first one, the app tells you that the people sharing it can see your connection's address.
 - 🏢 **Your own library:** an organisation can run its own library and build the app with it; its items show first, OpenFettle's below. See library/HOSTING.md.
 

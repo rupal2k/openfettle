@@ -95,7 +95,7 @@ function Quiz({ item, questions, close }) {
     <h3>{t('Quiz')}: {item.title}</h3>
     <div style={{ fontSize: 34, fontWeight: 700, margin: '12px 0 4px' }} role="status">{t('{0} of {1}', score, questions.length)}</div>
     <div className="small dim" style={{ marginBottom: 16 }}>
-      {best && best.of === questions.length && best.best > score ? t('Your best: {0} of {1}', best.best, best.of) : score === questions.length ? t('All right!') : t('Saved on this phone only.')}
+      {best && best.of === questions.length && best.best > score ? t('Your best: {0} of {1}', best.best, best.of) : score === questions.length ? t('All right!') : t('Saved with your data. Never sent to the library.')}
     </div>
     <Button variant="tinted" icon="reset" onClick={() => { setN(0); setPicked(null); setScore(0) }}>{t('Try again')}</Button>
     <div style={{ height: 8 }} />

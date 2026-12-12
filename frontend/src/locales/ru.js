@@ -1846,7 +1846,7 @@ export default {
   "{0} of {1}": "{0} из {1}",
   "Your best: {0} of {1}": "Ваш лучший результат: {0} из {1}",
   "All right!": "Всё верно!",
-  "Saved on this phone only.": "Сохранено только на этом телефоне.",
+  "Saved with your data. Never sent to the library.": "Сохраняется вместе с вашими данными. Никогда не отправляется в библиотеку.",
   "Question {0} of {1}": "Вопрос {0} из {1}",
   "Right answer": "Верный ответ",
   "Your answer": "Ваш ответ",
@@ -1863,4 +1863,8 @@ export default {
   "This video is too big to play in the app (500 MB at most).": "Это видео слишком большое для приложения (не больше 500 МБ).",
   "This link has no video the app can play (MP4, WebM or MOV).": "По этой ссылке нет видео, которое приложение может воспроизвести (MP4, WebM или MOV).",
   "This video could not be loaded.": "Не удалось загрузить это видео.",
+  "Moving tiles": "Движущиеся плитки",
+  "Library tiles flip now and then to show what is inside": "Плитки библиотеки время от времени переворачиваются и показывают, что внутри",
+  "Hand-picked videos from independent creators": "Отобранные видео независимых авторов",
+  "Short reads, readable offline once opened": "Короткие статьи, доступны офлайн после открытия",
 }

@@ -1846,7 +1846,7 @@ export default {
   "{0} of {1}": "{1} sorudan {0}",
   "Your best: {0} of {1}": "En iyin: {1} sorudan {0}",
   "All right!": "Hepsi doğru!",
-  "Saved on this phone only.": "Yalnızca bu telefona kaydedildi.",
+  "Saved with your data. Never sent to the library.": "Verilerinle birlikte kaydedilir. Kütüphaneye asla gönderilmez.",
   "Question {0} of {1}": "Soru {0}/{1}",
   "Right answer": "Doğru cevap",
   "Your answer": "Senin cevabın",
@@ -1863,4 +1863,8 @@ export default {
   "This video is too big to play in the app (500 MB at most).": "Bu video uygulamada oynatmak için çok büyük (en fazla 500 MB).",
   "This link has no video the app can play (MP4, WebM or MOV).": "Bu bağlantıda uygulamanın oynatabileceği bir video yok (MP4, WebM veya MOV).",
   "This video could not be loaded.": "Bu video yüklenemedi.",
+  "Moving tiles": "Hareketli kutucuklar",
+  "Library tiles flip now and then to show what is inside": "Kütüphane kutucukları ara sıra dönerek içeriğini gösterir",
+  "Hand-picked videos from independent creators": "Bağımsız içerik üreticilerinden seçilmiş videolar",
+  "Short reads, readable offline once opened": "Kısa yazılar, bir kez açıldıktan sonra çevrimdışı okunabilir",
 }

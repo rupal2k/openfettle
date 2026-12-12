@@ -74,16 +74,25 @@ quizzes and choose up to 10 **Featured** items.
 
 ## 4. Build the app with your library
 
+Add one line to `frontend/.env.mobile` (it works in cmd, PowerShell and bash alike), then build the
+phone app the usual way:
+
+```sh
+# frontend/.env.mobile
+VITE_HOST_LIBRARY_BASE=https://library.example.org/
+```
+
 ```sh
 cd frontend
-VITE_HOST_LIBRARY_BASE=https://library.example.org/ npm run build
+npm run build:mobile
 ```
 
 The build adds your library's address to the app's content security policy. To show only your
-own content and not OpenFettle's public library, also set `VITE_LIBRARY_BASE=` (empty). Without
-your own library the app always shows OpenFettle's, even if that is set.
+own content and not OpenFettle's public library, also add `VITE_LIBRARY_BASE=` (empty). Without
+your own library the app always shows OpenFettle's, even if that is set. Check it worked: the
+`<meta http-equiv="Content-Security-Policy">` in `dist/index.html` lists your library's address.
 
-Then build the Android or iOS app as usual. Phones fetch the list at most once an hour and keep the
+Then open the Android or iOS project as usual. Phones fetch the list at most once an hour and keep the
 last good copy for offline use; if your library is down, the public one still shows, and the other
 way round.
 

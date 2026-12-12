@@ -4,16 +4,26 @@ This folder's `wrangler.toml` is **OpenFettle's own** library and admin (owner o
 own library and admin for your organisation, see [HOSTING.md](HOSTING.md): `node setup.mjs` makes a
 separate copy in your Cloudflare account.
 
-The list behind the app's **Exercises → Videos** section (spec: `docs/specs/2026-11-30-video-library.md`).
-The app fetches `library.json` from `https://openfettle-library.pages.dev/` and opens each video on YouTube.
-Thumbnails are served from the same site, so the app never contacts YouTube or Google just to show the list.
+The videos and articles behind the app's **Library → Videos** and **Articles** tabs (specs:
+`docs/specs/2026-11-30-video-library.md`, `docs/specs/2026-12-11-library-articles-quizzes.md`). The app fetches
+`library.json` from `https://openfettle-library.pages.dev/`; pictures come from the same site, so the app never
+contacts YouTube or Google just to show the list.
 
-## Adding or deleting a video
+## The admin
 
-Open **https://openfettle-library.pages.dev/admin/** and sign in (Cloudflare Access, owner's email only).
-Paste a YouTube link, press **Look up**, check the title, length, section and language, then **Add to the library**.
-Each row has **Delete**. Changes are live at once; phones pick them up within about an hour. The app accepts
-at most 200 videos, so the admin refuses more. Rules for what belongs: `docs/specs/2026-11-30-video-library-curation.md`.
+Open **https://library.openfettle.dpdns.org/admin/** and sign in (Cloudflare Access, owner's email only).
+Changes on the `pages.dev` address are always refused. Tabs:
+
+- **Videos**: paste a YouTube or Vimeo link, a video file's https link, or a magnet link (with its licence), press
+  **Look up**, check the details, then **Add to the library**. Each row can move to another section (choose, then
+  **Move**), be featured, get a quiz, or be deleted.
+- **Articles**: write or edit an article with a live preview and an optional picture.
+- **Featured**: up to 10 items shown first in the app, in order.
+- **Sections**: add, rename, reorder or remove sections, then **Save sections**.
+- **Settings**: the library's name (leave empty for the public library).
+
+Changes are live at once; phones pick them up within about an hour. The app accepts at most 200 videos, so the
+admin refuses more. Rules for what belongs: `docs/specs/2026-11-30-video-library-curation.md`.
 
 ## How it is built
 

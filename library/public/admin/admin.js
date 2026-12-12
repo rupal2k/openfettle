@@ -11,6 +11,7 @@ const MAX_FEATURED = 10
 
 let data = { name: '', sections: [], videos: [], articles: [], quizzes: new Set() }
 let draft = []          // sections being edited
+let draftDirty = false  // draft has changes not yet saved
 let editing = null      // article id being edited, or null for a new one
 
 const EXPIRED = 'Your sign-in has expired. Reload the page to sign in again; unsaved text in an open article is kept until you reload.'
@@ -25,10 +26,20 @@ async function api(path, opts = {}) {
   if (!r.ok) throw new Error(body.error || 'HTTP ' + r.status)
   return body
 }
-// Run a change, report it, reload everything
+// Run a change, reload everything, then report it and put focus back on the same control (data-k) in
+// the redrawn list, or on the status line. One change at a time: a second click while a save runs would
+// act on the list as it was before the first.
+let busy = false
 async function act(fn, done) {
-  try { await fn(); if (done) say(done, 'ok'); await refresh() } catch (e) { say(e.message, 'err') }
+  if (busy) return
+  busy = true
+  const k = document.activeElement?.dataset?.k
+  try { await fn(); await refresh(); if (done) say(done, 'ok') } catch (e) { say(e.message, 'err') }
+  finally { busy = false }
+  const back = k && document.querySelector(`[data-k="${CSS.escape(k)}"]`)
+  ;(back && !back.disabled ? back : $('msg')).focus()
 }
+const keyed = (node, k) => { node.dataset.k = k; return node }
 
 // --- tabs
 const tabs = [...document.querySelectorAll('[role=tab]')]
@@ -53,7 +64,7 @@ function fillSectionSelect(select, value) {
 async function refresh() {
   const res = await api('videos')
   data = { ...res, quizzes: new Set(res.quizzes) }
-  draft = data.sections.map(s => ({ ...s }))
+  if (!draftDirty) draft = data.sections.map(s => ({ ...s }))   // unsaved section edits survive other saves
   $('count').textContent = `${data.videos.length} of ${res.max} videos · ${data.articles.length} articles.`
   fillSectionSelect($('section'), $('section').value || '')
   if (!$('aform').hidden) fillSectionSelect($('asection'), $('asection').value || '')
@@ -68,14 +79,14 @@ const saveFeatured = (list, done) => act(() => api('featured', { method: 'PUT', 
 // Feature toggle, Quiz and the item's tags, shared by video and article rows
 function extras(kind, item) {
   const isFeatured = !!item.featured, hasQuiz = data.quizzes.has(kind + ':' + item.id)
-  const star = button(isFeatured ? '★ Featured' : '☆ Feature', 'ghost' + (isFeatured ? ' on' : ''), () => {
+  const star = keyed(button(isFeatured ? '★ Featured' : '☆ Feature', 'ghost' + (isFeatured ? ' on' : ''), () => {
     const now = featured()
     if (isFeatured) return saveFeatured(now.filter(x => !(x.kind === kind && x.id === item.id)), 'Removed from Featured: ' + item.title)
     if (now.length >= MAX_FEATURED) return say(`Featured already has ${MAX_FEATURED} items. Remove one first.`, 'err')
     saveFeatured([...now, { kind, id: item.id }], 'Featured: ' + item.title)
-  })
+  }, (isFeatured ? 'Remove from Featured: ' : 'Feature: ') + item.title), `star:${kind}:${item.id}`)
   star.setAttribute('aria-pressed', String(isFeatured))
-  const quiz = button(hasQuiz ? 'Edit quiz' : 'Add quiz', 'ghost', () => openQuiz(kind, item))
+  const quiz = keyed(button(hasQuiz ? 'Edit quiz' : 'Add quiz', 'ghost', () => openQuiz(kind, item), (hasQuiz ? 'Edit quiz on ' : 'Add quiz to ') + item.title), `quiz:${kind}:${item.id}`)
   const tags = [hasQuiz && 'Quiz', isFeatured && `Featured #${item.featured}`].filter(Boolean).map(t => el('span', { className: 'tag', textContent: t }))
   return { buttons: [star, quiz], tags }
 }
@@ -96,10 +107,12 @@ function drawVideos() {
       const { buttons, tags } = extras('video', v)
       const a = el('a', { href: v.url || 'https://www.youtube.com/watch?v=' + v.id, target: '_blank', rel: 'noopener', textContent: v.title }); a.style.color = 'inherit'
       const move = el('select'); move.setAttribute('aria-label', 'Section for ' + v.title); fillSectionSelect(move, v.section)
-      move.onchange = () => { move.disabled = true; act(() => api('videos/' + v.id, { method: 'PATCH', body: JSON.stringify({ section: move.value }) }), 'Moved: ' + v.title) }
-      const del = button('Delete', 'del', async () => await ask(`Delete "${v.title}" from the library?`) && act(() => api('videos/' + v.id, { method: 'DELETE' }), 'Deleted: ' + v.title), 'Delete ' + v.title)
+      const go = keyed(button('Move', 'ghost', () => act(() => api('videos/' + v.id, { method: 'PATCH', body: JSON.stringify({ section: move.value }) }), 'Moved: ' + v.title), 'Move ' + v.title + ' to the chosen section'), 'move:' + v.id)
+      go.disabled = true
+      move.onchange = () => { go.disabled = move.value === v.section }
+      const del = keyed(button('Delete', 'del', async () => await ask(`Delete "${v.title}" from the library?`) && act(() => api('videos/' + v.id, { method: 'DELETE' }), 'Deleted: ' + v.title), 'Delete ' + v.title), 'del:video:' + v.id)
       ul.append(el('li', {}, el('img', { src: `/thumbs/${v.id}.webp`, alt: '', loading: 'lazy' }),
-        el('div', { className: 'grow' }, a, ...tags, el('div', { className: 'c', textContent: `${v.creator} · ${fmt(v.seconds)} · ${v.lang} · ${source(v)} · added ${v.approved}` }), move),
+        el('div', { className: 'grow' }, a, ...tags, el('div', { className: 'c', textContent: `${v.creator} · ${fmt(v.seconds)} · ${v.lang} · ${source(v)} · added ${v.approved}` }), el('div', { className: 'moverow' }, move, go)),
         el('div', { className: 'acts' }, ...buttons, del)))
     }
     list.append(el('h2', { textContent: `${sec.name} (${vids.length})` }), ul)
@@ -116,7 +129,7 @@ function drawArticles() {
     const ul = el('ul')
     for (const art of arts) {
       const { buttons, tags } = extras('article', art)
-      const edit = button('Edit', 'ghost', () => openArticle(art.id), 'Edit ' + art.title)
+      const edit = keyed(button('Edit', 'ghost', () => openArticle(art.id), 'Edit ' + art.title), 'edit:' + art.id)
       const del = button('Delete', 'del', async () => await ask(`Delete the article "${art.title}" and its quiz?`) && act(() => api('articles/' + art.id, { method: 'DELETE' }), 'Deleted: ' + art.title), 'Delete ' + art.title)
       ul.append(el('li', {}, ...(art.thumb_v ? [el('img', { className: 'athumb', src: `/athumbs/${art.id}-${art.thumb_v}.webp`, alt: '', loading: 'lazy' })] : []),
         el('div', { className: 'grow' }, el('b', { textContent: art.title }), ...tags,
@@ -133,8 +146,8 @@ function drawFeatured() {
   if (!list.length) return ul.append(el('li', { className: 'c', textContent: 'Nothing is featured yet.' }))
   list.forEach((x, i) => {
     const swap = j => { const l = [...list]; [l[i], l[j]] = [l[j], l[i]]; saveFeatured(l, 'Featured order saved.') }
-    const up = button('↑', 'ghost', () => swap(i - 1), 'Move up: ' + x.title); up.disabled = i === 0
-    const down = button('↓', 'ghost', () => swap(i + 1), 'Move down: ' + x.title); down.disabled = i === list.length - 1
+    const up = keyed(button('↑', 'ghost', () => swap(i - 1), 'Move up: ' + x.title), `fup:${x.kind}:${x.id}`); up.disabled = i === 0
+    const down = keyed(button('↓', 'ghost', () => swap(i + 1), 'Move down: ' + x.title), `fdown:${x.kind}:${x.id}`); down.disabled = i === list.length - 1
     ul.append(el('li', {}, el('div', { className: 'grow' }, el('b', { textContent: `${i + 1}. ${x.title}` }), el('span', { className: 'tag', textContent: x.kind })),
       el('div', { className: 'acts' }, up, down, button('Remove', 'del', () => saveFeatured(list.filter((_, j) => j !== i), 'Removed from Featured: ' + x.title), 'Remove from Featured: ' + x.title))))
   })
@@ -152,12 +165,12 @@ function drawSections() {
   const used = id => data.videos.filter(v => v.section === id).length + data.articles.filter(a => a.section === id).length
   draft.forEach((s, i) => {
     const name = el('input', { value: s.name, maxLength: 40, required: true }); name.setAttribute('aria-label', 'Section name')
-    name.oninput = () => { s.name = name.value }
-    const swap = j => { [draft[i], draft[j]] = [draft[j], draft[i]]; drawSections() }
+    name.oninput = () => { s.name = name.value; dirty() }
+    const swap = j => { [draft[i], draft[j]] = [draft[j], draft[i]]; dirty(); drawSections() }
     const up = button('↑', 'ghost', () => swap(i - 1), 'Move up: ' + s.name); up.disabled = i === 0
     const down = button('↓', 'ghost', () => swap(i + 1), 'Move down: ' + s.name); down.disabled = i === draft.length - 1
     const n = used(s.id)
-    const rm = button(n ? `${n} items` : 'Remove', n ? 'ghost' : 'del', () => { draft.splice(i, 1); drawSections() },
+    const rm = button(n ? `${n} items` : 'Remove', n ? 'ghost' : 'del', () => { draft.splice(i, 1); dirty(); drawSections() },
       n ? `${s.name} has ${n} videos or articles; move or delete them to remove it` : 'Remove ' + s.name)
     rm.disabled = n > 0
     ul.append(el('li', {}, name, up, down, rm))
@@ -166,10 +179,11 @@ function drawSections() {
 $('secadd').onclick = () => {
   const name = $('secname').value.trim()
   if (!name) return $('secname').focus()
-  draft.push({ id: slug(name, draft.map(s => s.id)), name }); $('secname').value = ''; drawSections()
+  draft.push({ id: slug(name, draft.map(s => s.id)), name }); $('secname').value = ''; dirty(); drawSections()
   say('Press Save sections to publish.')
 }
-$('secsave').onclick = () => act(() => api('sections', { method: 'PUT', body: JSON.stringify(draft) }), 'Sections saved.')
+function dirty(on = true) { draftDirty = on; $('secsave').textContent = on ? 'Save sections (unsaved changes)' : 'Save sections' }
+$('secsave').onclick = () => act(async () => { await api('sections', { method: 'PUT', body: JSON.stringify(draft) }); dirty(false) }, 'Sections saved.')
 
 // --- add a video
 $('look').onclick = async () => {
@@ -291,24 +305,26 @@ $('afile').onchange = async () => {
 }
 $('apicdel').onclick = () => { pic = { blob: null, remove: true }; $('afile').value = ''; showPic('') }
 $('anew').onclick = () => openArticle(null)
-$('acancel').onclick = closeArticle
+$('acancel').onclick = async () => { if (articleState() !== savedArticle && !await ask('Discard the changes to this article?', 'Discard')) return; closeArticle() }
 $('aform').onsubmit = async e => {
   e.preventDefault()
   const body = JSON.stringify({ title: $('atitle').value, summary: $('asummary').value, body: $('abody').value, section: $('asection').value, lang: $('alang').value })
   $('asave').disabled = true
   try {
-    const id = editing ?? (await api('articles', { method: 'POST', body })).id
-    if (editing) await api('articles/' + editing, { method: 'PUT', body })
+    const isNew = !editing
+    if (isNew) { editing = (await api('articles', { method: 'POST', body })).id; $('ahead').textContent = 'Edit article' }
+    else await api('articles/' + editing, { method: 'PUT', body })
+    const id = editing
     if (pic.blob) await api(`articles/${id}/thumb`, { method: 'PUT', body: pic.blob, type: pic.blob.type })
     else if (pic.remove && editing) await api(`articles/${id}/thumb`, { method: 'DELETE' })
-    say((editing ? 'Saved: ' : 'Added: ') + $('atitle').value, 'ok'); closeArticle(); await refresh()
+    const title = $('atitle').value; closeArticle(); await refresh(); say((isNew ? 'Added: ' : 'Saved: ') + title, 'ok')
   } catch (err) { say(err.message, 'err') }
   finally { $('asave').disabled = false }
 }
 
 // --- quizzes: 4-5 questions, 4 choices each, one right answer
 let quizFor = null
-function questionBox(q, n) {
+function questionBox(q, n, total) {
   const box = el('fieldset', { className: 'q' }, el('legend', { textContent: `Question ${n + 1}` }))
   box.append(el('label', {}, 'Question', el('input', { className: 'qq', maxLength: 200, value: q.q ?? '' })))
   const group = 'right-' + n + '-' + Math.random().toString(36).slice(2, 6)
@@ -319,9 +335,10 @@ function questionBox(q, n) {
   }
   box.append(el('p', { className: 'c', style: 'margin:0', textContent: 'Tick the right answer.' }))
   box.append(el('label', {}, 'Why (optional, shown after answering)', el('input', { className: 'qe', maxLength: 200, value: q.explain ?? '' })))
+  if (total > 4) box.append(button('Remove this question', 'del', () => { const qs = readQuiz(); qs.splice(n, 1); drawQuiz(qs) }, `Remove question ${n + 1}`))
   return box
 }
-const drawQuiz = qs => { $('qbody').replaceChildren(...qs.map(questionBox)); $('qadd').disabled = qs.length >= 5 }
+const drawQuiz = qs => { $('qbody').replaceChildren(...qs.map((q, n) => questionBox(q, n, qs.length))); $('qadd').disabled = qs.length >= 5 }
 const readQuiz = () => [...$('qbody').querySelectorAll('fieldset.q')].map(f => {
   const checked = f.querySelector('input[type=radio]:checked')
   return { q: f.querySelector('.qq').value, choices: [...f.querySelectorAll('.qc')].map(i => i.value), answer: checked ? Number(checked.value) : -1, explain: f.querySelector('.qe').value }
@@ -330,18 +347,23 @@ async function openQuiz(kind, item) {
   quizFor = { kind, item }
   $('qitem').textContent = `${kind === 'video' ? 'Video' : 'Article'}: ${item.title}`
   say('', '', 'qmsg')
-  const { questions } = await api(`quizzes/${kind}/${item.id}`)
+  let questions
+  try { ({ questions } = await api(`quizzes/${kind}/${item.id}`)) } catch (e) { return say(e.message, 'err') }
   drawQuiz(questions ?? [{}, {}, {}, {}])
   $('qdel').hidden = !questions
   $('quiz').showModal()
+  savedQuiz = JSON.stringify(readQuiz())
 }
+let savedQuiz = ''
 $('qadd').onclick = () => { const qs = readQuiz(); if (qs.length < 5) drawQuiz([...qs, {}]) }
-$('qclose').onclick = () => $('quiz').close()
+const closeQuiz = async () => { if (JSON.stringify(readQuiz()) !== savedQuiz && !await ask('Discard the changes to this quiz?', 'Discard')) return; $('quiz').close() }
+$('qclose').onclick = closeQuiz
+$('quiz').oncancel = e => { e.preventDefault(); closeQuiz() }
 $('qsave').onclick = async () => {
   const { kind, item } = quizFor
   try {
     await api(`quizzes/${kind}/${item.id}`, { method: 'PUT', body: JSON.stringify({ questions: readQuiz() }) })
-    $('quiz').close(); say('Quiz saved: ' + item.title, 'ok'); await refresh()
+    $('quiz').close(); await refresh(); say('Quiz saved: ' + item.title, 'ok'); document.querySelector(`[data-k="quiz:${kind}:${item.id}"]`)?.focus()
   } catch (e) {
     const errs = e.message.split('; ')   // the server lists every problem; show the first few
     say(errs.slice(0, 3).join('. ') + (errs.length > 3 ? `. And ${errs.length - 3} more.` : ''), 'err', 'qmsg')
@@ -350,7 +372,7 @@ $('qsave').onclick = async () => {
 $('qdel').onclick = async () => {
   const { kind, item } = quizFor
   if (!await ask(`Remove the quiz from "${item.title}"?`, 'Remove quiz')) return
-  try { await api(`quizzes/${kind}/${item.id}`, { method: 'DELETE' }); $('quiz').close(); say('Quiz removed: ' + item.title, 'ok'); await refresh() }
+  try { await api(`quizzes/${kind}/${item.id}`, { method: 'DELETE' }); $('quiz').close(); await refresh(); say('Quiz removed: ' + item.title, 'ok') }
   catch (e) { say(e.message, 'err', 'qmsg') }
 }
 
@@ -371,6 +393,6 @@ function ask(text, yes = 'Delete') {
 // an open article with changes: the browser asks before the page is closed or reloaded
 let savedArticle = ''
 const articleState = () => $('aform').hidden ? '' : JSON.stringify([...$('aform').elements].map(e => e.value))
-addEventListener('beforeunload', e => { if (articleState() && articleState() !== savedArticle) e.preventDefault() })
+addEventListener('beforeunload', e => { if ((articleState() && articleState() !== savedArticle) || draftDirty) e.preventDefault() })
 
 refresh().catch(e => say(e.message, 'err'))

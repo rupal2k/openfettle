@@ -1,7 +1,8 @@
-Articles and quizzes in the Library, featured picks, and healthy recipes.
+Articles and quizzes in the Library, more video sources, and healthy recipes.
 
 - Library: Exercises, Videos and Articles.
 - 34 short reads on food basics and healthy recipes, readable offline once opened.
-- Quizzes on some videos and articles; your best score stays on your phone.
-- Featured picks at the top.
-- 44 healthy recipe and meal-prep videos.
+- Quizzes can be added to videos and articles; your best score is never sent to the library.
+- Featured picks at the top when the library has some.
+- 44 healthy recipe and meal-prep videos; Vimeo, video files and magnet links too.
+- Live tiles you can turn off in Settings.

@@ -24,18 +24,22 @@ function accentInk() {
 // Classic Windows Phone tiles in the person's own theme colour: a wide tile per Featured item and per
 // section lead, squares after it. A tile with a picture (every video, an article that has one) is a live
 // tile: like Metro, now and then a random one on screen flips to a back face with the description.
-// One scheduler for the whole list toggles a class (no re-render); still when motion is reduced.
-function useLiveTiles(dep) {
+// One scheduler for the whole list toggles a class (no re-render). Still when motion is reduced or
+// when "Moving tiles" is off in Settings (WCAG 2.2.2), and while a sheet is open over the list.
+const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+function useLiveTiles(dep, on) {
   useEffect(() => {
-    if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!on || reduced()) return
     let next, alive = true
     const timers = new Set()
     const later = (fn, ms) => { const id = setTimeout(() => { timers.delete(id); fn() }, ms); timers.add(id) }
     const tick = () => {
       if (!alive) return
-      if (!document.hidden) {
-        const H = innerHeight
-        const idle = [...document.querySelectorAll('.wtile.live:not(.flipped)')].filter(e => { const r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < H })
+      if (!document.hidden && !document.querySelector('#modal-root.open') && !reduced()) {
+        // the band between the sticky chips and the tab bar; most of a tile must be in it
+        const top = document.querySelector('.chips-glass')?.getBoundingClientRect().bottom ?? 0
+        const bot = document.querySelector('#tabbar')?.getBoundingClientRect().top ?? innerHeight
+        const idle = [...document.querySelectorAll('.wtile.live:not(.flipped)')].filter(e => { const r = e.getBoundingClientRect(); return Math.min(r.bottom, bot) - Math.max(r.top, top) >= r.height * .6 })
         const flipped = document.querySelectorAll('.wtile.live.flipped').length
         if (idle.length && flipped < 2) {
           const el = idle[Math.floor(Math.random() * idle.length)]
@@ -47,7 +51,7 @@ function useLiveTiles(dep) {
     }
     next = setTimeout(tick, 1500)
     return () => { alive = false; clearTimeout(next); timers.forEach(clearTimeout); document.querySelectorAll('.wtile.flipped').forEach(e => e.classList.remove('flipped')) }
-  }, [dep])
+  }, [dep, on])
 }
 
 function Tile({ item, best, wide }) {
@@ -77,6 +81,7 @@ function Tile({ item, best, wide }) {
       {photo ? <span className="wt-flip" aria-hidden="true">
         <span className="wt-face wt-front"><img src={src} alt="" loading="lazy" onError={() => setBroken(true)} />{face}</span>
         <span className="wt-face wt-back">
+          {!video && <span className="wt-back-h">{item.title}</span>}
           <span className="wt-back-t">{video ? item.title : item.summary}</span>
           <span className="wt-meta">{video ? [item.creator, fmtSec(item.seconds)].join(' · ') : meta}</span>
         </span>
@@ -92,7 +97,8 @@ export default function Videos({ kind = 'video' }) {
   const [lib, setLib] = useState(undefined)   // undefined: loading · null: nothing to show
   const [sec, setSec] = useState('')
   const quizBest = useStore(s => s.S.quizBest)
-  useLiveTiles(kind)
+  const moving = useStore(s => s.S.liveTiles !== false)
+  useLiveTiles(kind, moving)
   const load = () => { setLib(undefined); loadAll().then(setLib, () => setLib(null)) }
   useEffect(load, [])
   useEffect(() => setSec(''), [kind])

@@ -27,6 +27,11 @@ button:disabled{opacity:.5;cursor:default}
 input:disabled,select:disabled,textarea:disabled{opacity:.5}
 :focus-visible{outline:2px solid #8ab4f8;outline-offset:2px}
 .msg{min-height:1.4em;margin:0}.msg.err{color:#ffb4ab}.msg.ok{color:#a8dab5}
+/* the page status sits at the bottom of the screen, so it shows wherever the action was */
+#msg:not(:empty){position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:20;max-width:min(92vw,640px);
+  padding:10px 14px;border-radius:10px;background:#1b1f27;border:1px solid #3a4150;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+#msg:focus{outline:2px solid #8ab4f8;outline-offset:2px}
+.moverow{display:flex;gap:6px;align-items:center;margin-top:6px}.moverow select{margin-top:0}
 nav{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
 nav button{background:transparent;border-color:#6e7681;color:#e8eaed}nav button[aria-selected=true]{background:#1f6feb;border-color:#1f6feb;color:#fff}
 .search{width:100%;box-sizing:border-box;margin:16px 0 4px}
@@ -61,7 +66,7 @@ fieldset.q legend{padding:0 6px;color:#c4c7cc}
   <button type="button" role="tab" id="t-sections" aria-controls="tab-sections" data-tab="sections" aria-selected="false" tabindex="-1">Sections</button>
   <button type="button" role="tab" id="t-settings" aria-controls="tab-settings" data-tab="settings" aria-selected="false" tabindex="-1">Settings</button>
 </nav>
-<p id="msg" class="msg" role="status" aria-live="polite"></p>
+<p id="msg" class="msg" role="status" aria-live="polite" tabindex="-1"></p>
 
 <section id="tab-videos" role="tabpanel" aria-labelledby="t-videos">
   <form id="add">

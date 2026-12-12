@@ -1846,7 +1846,7 @@ export default {
   "{0} of {1}": "{1} में से {0}",
   "Your best: {0} of {1}": "आपका सर्वश्रेष्ठ: {1} में से {0}",
   "All right!": "सब सही!",
-  "Saved on this phone only.": "सिर्फ़ इसी फ़ोन पर सहेजा गया।",
+  "Saved with your data. Never sent to the library.": "आपके डेटा के साथ सहेजा गया। लाइब्रेरी को कभी नहीं भेजा जाता।",
   "Question {0} of {1}": "प्रश्न {0} / {1}",
   "Right answer": "सही उत्तर",
   "Your answer": "आपका उत्तर",
@@ -1863,4 +1863,8 @@ export default {
   "This video is too big to play in the app (500 MB at most).": "यह वीडियो ऐप में चलाने के लिए बहुत बड़ा है (अधिकतम 500 MB)।",
   "This link has no video the app can play (MP4, WebM or MOV).": "इस लिंक में ऐसा कोई वीडियो नहीं है जिसे ऐप चला सके (MP4, WebM या MOV)।",
   "This video could not be loaded.": "यह वीडियो लोड नहीं हो सका।",
+  "Moving tiles": "घूमने वाली टाइलें",
+  "Library tiles flip now and then to show what is inside": "लाइब्रेरी की टाइलें कभी-कभी पलटकर दिखाती हैं कि उनमें क्या है",
+  "Hand-picked videos from independent creators": "स्वतंत्र क्रिएटर्स के चुने हुए वीडियो",
+  "Short reads, readable offline once opened": "छोटे लेख, एक बार खोलने के बाद ऑफ़लाइन पढ़ सकते हैं",
 }

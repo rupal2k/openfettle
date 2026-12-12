@@ -13,6 +13,7 @@ export async function onRequestGet({ env }) {
 export async function onRequestPost({ request, env }) {
   let body
   try { body = await request.json() } catch { return json({ error: 'Send JSON' }, 400) }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return json({ error: 'Send a JSON object' }, 400)
   if (!body || typeof body !== 'object') return json({ error: 'Send JSON' }, 400)
   const src = await parseLink(body.link)
   if (!src) return json({ error: 'That is not a video link: use a YouTube, Vimeo or other https link' }, 400)

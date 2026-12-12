@@ -1846,7 +1846,7 @@ export default {
   "{0} of {1}": "{1} 题答对 {0} 题",
   "Your best: {0} of {1}": "你的最佳：{1} 题答对 {0} 题",
   "All right!": "全部答对！",
-  "Saved on this phone only.": "仅保存在这部手机上。",
+  "Saved with your data. Never sent to the library.": "与你的数据一起保存。绝不会发送到资料库。",
   "Question {0} of {1}": "第 {0} 题，共 {1} 题",
   "Right answer": "正确答案",
   "Your answer": "你的答案",
@@ -1863,4 +1863,8 @@ export default {
   "This video is too big to play in the app (500 MB at most).": "此视频太大，无法在应用中播放（最多 500 MB）。",
   "This link has no video the app can play (MP4, WebM or MOV).": "此链接中没有应用可以播放的视频（MP4、WebM 或 MOV）。",
   "This video could not be loaded.": "无法加载此视频。",
+  "Moving tiles": "动态磁贴",
+  "Library tiles flip now and then to show what is inside": "资料库磁贴会不时翻转，显示其中的内容",
+  "Hand-picked videos from independent creators": "精选独立创作者的视频",
+  "Short reads, readable offline once opened": "短文，打开一次后可离线阅读",
 }

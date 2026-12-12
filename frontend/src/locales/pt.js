@@ -1846,7 +1846,7 @@ export default {
   "{0} of {1}": "{0} de {1}",
   "Your best: {0} of {1}": "Seu melhor: {0} de {1}",
   "All right!": "Tudo certo!",
-  "Saved on this phone only.": "Salvo só neste telefone.",
+  "Saved with your data. Never sent to the library.": "Guardado com os seus dados. Nunca é enviado para a biblioteca.",
   "Question {0} of {1}": "Pergunta {0} de {1}",
   "Right answer": "Resposta certa",
   "Your answer": "Sua resposta",
@@ -1863,4 +1863,8 @@ export default {
   "This video is too big to play in the app (500 MB at most).": "Este vídeo é grande demais para a app (500 MB no máximo).",
   "This link has no video the app can play (MP4, WebM or MOV).": "Este link não tem um vídeo que a app consiga reproduzir (MP4, WebM ou MOV).",
   "This video could not be loaded.": "Não foi possível carregar este vídeo.",
+  "Moving tiles": "Mosaicos animados",
+  "Library tiles flip now and then to show what is inside": "Os mosaicos da biblioteca viram de vez em quando para mostrar o que têm",
+  "Hand-picked videos from independent creators": "Vídeos escolhidos de criadores independentes",
+  "Short reads, readable offline once opened": "Leituras curtas, disponíveis offline depois de abertas",
 }

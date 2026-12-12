@@ -7,6 +7,7 @@ export async function onRequestPatch({ request, env, params }) {
   if (!ID.test(params.id)) return bad('bad id')
   let body
   try { body = await request.json() } catch { return bad('Send JSON') }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return bad('Send a JSON object')
   if (!await env.DB.prepare('SELECT 1 FROM sections WHERE id = ?').bind(String(body.section)).first()) return bad('unknown section')
   const [upd] = await env.DB.batch([env.DB.prepare('UPDATE videos SET section = ? WHERE id = ?').bind(body.section, params.id), touch(env.DB)])
   return upd.meta.changes ? new Response(null, { status: 204 }) : bad('Not in the library', 404)
