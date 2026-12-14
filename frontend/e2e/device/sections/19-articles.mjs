@@ -15,7 +15,9 @@ export default {
     const loaded = await waitFor(async () => await p.locator('.wtiles button.wtile').count() > 0, { timeout: 20000, label: 'the article list' }).then(() => true).catch(() => false)
     check('the article list loads from the library site', loaded)
     const rows = await p.locator('.wtiles button.wtile').count()
-    check('it shows every article in the library', rows === articles.length, `${rows} of ${articles.length}`)
+    // Featured articles also get a tile in the Featured row on top, so they count twice
+    const want = articles.length + articles.filter(a => a.featured).length
+    check('it shows every article in the library', rows === want, `${rows} of ${want} (${articles.length} articles, featured ones twice)`)
     const wide = await p.evaluate(() => { const W = document.documentElement.clientWidth; return [...document.querySelectorAll('.wtiles button.wtile')].filter(e => e.getBoundingClientRect().right > W + 1).length })
     check('every article tile fits the screen', wide === 0, `${wide} tiles wider than the screen`)
     const chips = await p.locator('[aria-label="Article topics"] button').allInnerTexts()
