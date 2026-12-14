@@ -175,8 +175,9 @@ html{
 }
 body{
   background:var(--bg);color:var(--label);
-  font-family:'Poppins',-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,sans-serif;
-  font-size:16px;line-height:1.33;letter-spacing:0;word-spacing:.02em;
+  /* Anticyclone for Latin text; Poppins still covers Devanagari (Hindi) and the digits that must not move */
+  font-family:'Anticyclone','Poppins',-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,sans-serif;
+  font-size:16px;line-height:1.33;letter-spacing:0;word-spacing:-.06em;
   min-height:100vh;overscroll-behavior-y:none;overflow-x:clip;
   -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
   touch-action:manipulation;
@@ -1281,3 +1282,5 @@ body::after{
   .card,.item,.tile,.chip:not(.on),.seg,.sheet,.chips.chips-glass,#tabbar,#startfab{background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none}
   .sheet{background:var(--bg-el)}
 }
+/* Anticyclone has no fixed-width digits: ticking timers, steppers and number columns keep Poppins so they do not jitter */
+.lrow .num,.timef,#timer .t,.efftbl .n,.bw-read,.bwin input{font-family:'Poppins',sans-serif;word-spacing:normal}

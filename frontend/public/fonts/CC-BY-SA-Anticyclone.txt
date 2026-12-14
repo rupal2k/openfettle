@@ -1,0 +1,3 @@
+Anticyclone (c) 2023 Long Nguyen, licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
+Source: https://longdesigns.gumroad.com/l/anticyclone
+Converted from TTF to WOFF2, otherwise unchanged.
