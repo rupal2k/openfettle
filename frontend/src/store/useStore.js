@@ -24,6 +24,7 @@ export const DEF = {
   theme: 'dark', accent: 'openfit', body: 'male', targetW: null,
   bodyweight: [], routines: [], week: {}, dayPlan: {},
   exWeights: {}, workouts: [], active: null, customEx: [], gifSize: 'full',
+  quizBest: {}, liveTiles: true,
   // effort: which per-set effort scale is logged — 'none' | 'rir' | 'rpe'. null, not 'none', so
   // that a profile which never chose (loaded state is overlaid on DEF, on every path: local,
   // server pull, backup import) still falls back to the `showRir` boolean this replaced and
@@ -103,6 +104,10 @@ export function normalizeState(raw) {
   s.thoughtsDeleted = cleanDeleted(s.thoughtsDeleted)
   const n = v => (Number.isInteger(v) && v >= 0 && v < 1e6 ? v : 0)
   s.repcam = { asked: n(s.repcam?.asked), match: n(s.repcam?.match), off: n(s.repcam?.off) }
+  // library quizzes: best score per quiz, on this phone only ('<library>:<kind>:<id>' -> { best, of })
+  s.quizBest = Object.fromEntries(Object.entries(s.quizBest && typeof s.quizBest === 'object' ? s.quizBest : {})
+    .filter(([k, v]) => /^(host|main):(video|article):[A-Za-z0-9_-]{3,64}$/.test(k) && Number.isInteger(v?.of) && v.of >= 4 && v.of <= 5 && Number.isInteger(v.best) && v.best >= 0 && v.best <= v.of)
+    .slice(-500).map(([k, v]) => [k, { best: v.best, of: v.of }]))
   s.labs = {
     reports: cleanReports(s.labs?.reports),
     units: s.labs?.units === 'us' || s.labs?.units === 'si' ? s.labs.units : null
