@@ -5,4 +5,5 @@ Articles and quizzes in the Library, more video sources, and healthy recipes.
 - Quizzes can be added to videos and articles; your best score is never sent to the library.
 - Featured picks at the top when the library has some.
 - 44 healthy recipe and meal-prep videos; Vimeo, video files and magnet links too.
-- Live tiles you can turn off in Settings.
+- Articles can link to a page or podcast, and name their author.
+- New typeface, and live tiles you can turn off in Settings.

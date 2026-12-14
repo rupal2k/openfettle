@@ -10,6 +10,8 @@ Articles and quizzes in the Library, featured picks, and healthy recipes.
 - 🥗 **Healthy recipes:** 44 recipe and meal-prep videos in Food basics, and 21 recipe articles in their own section.
 - 🪟 **Live tiles and glass:** Library tiles in your theme colour; picture tiles flip now and then (turn off under Settings → Moving tiles). Button text in every theme colour now meets contrast guidelines.
 - 🎬 **More video sources:** the library can hold Vimeo videos, video files (on an R2 bucket, say) and magnet links. Magnet videos play inside the app over WebTorrent; before the first one, the app tells you that the people sharing it can see your connection's address.
+- 🔗 **Links and bylines:** an article can be a link to a page or podcast elsewhere (it opens in the app's browser window, and nothing is sent to that site before you tap), and an article can name its author.
+- 🔤 **New typeface:** the app now uses Anticyclone throughout, with Poppins kept for Hindi and for figures that need to line up.
 - 🏢 **Your own library:** an organisation can run its own library and build the app with it; its items show first, OpenFettle's below. See library/HOSTING.md.
 
 ## 1.13.0
