@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { t } from '../lib/i18n.js'
-import { loadAll, openVideo, thumbUrl, articleThumbUrl, quizKey } from '../lib/library.js'
+import { loadAll, openVideo, openLink, linkHost, thumbUrl, articleThumbUrl, quizKey } from '../lib/library.js'
 import { fmtSec } from '../lib/history.js'
 import { fmtDate, tileInk } from '../lib/format.js'
 import { articleSheet, openVideoQuiz, magnetSheet } from '../library-sheets.jsx'
@@ -60,10 +60,11 @@ function Tile({ item, best, wide }) {
   const src = video ? thumbUrl(item.id, item.src.base) : item.thumb ? articleThumbUrl(item.id, item.thumb, item.src.base) : ''
   const photo = !!src && !broken
   const quiz = item.quiz ? (best ? t('Best {0}/{1}', best.best, best.of) : t('Quiz')) : null
-  const meta = [video ? item.creator : t('{0} min read', item.minutes), item.src.name].filter(Boolean).join(' · ')
+  const link = !video && item.url   // a link item: opens another site, not the reader
+  const meta = (video ? [item.creator, item.src.name] : [item.author, link ? linkHost(item.url) : t('{0} min read', item.minutes), item.src.name]).filter(Boolean).join(' · ')
   const face = <>
     <span className="wt-top" aria-hidden="true">
-      {!photo && <Icon name={video ? 'play' : 'list'} />}
+      {!photo && <Icon name={video ? 'play' : link ? 'link' : 'list'} />}
       <span className="wt-sp" />
       {video && <span className="wt-pill">{fmtSec(item.seconds)}</span>}
       {quiz && <span className="wt-pill">{quiz}</span>}
@@ -76,8 +77,9 @@ function Tile({ item, best, wide }) {
   </>
   return <div className={'wtile-cell' + (wide || (video && item.quiz) ? ' wide' : '')}>
     <button type="button" className={'wtile' + (wide ? ' wide' : '') + (photo ? ' photo live' : '')}
-      onClick={() => !video ? articleSheet(item) : item.id.startsWith('magnet-') ? magnetSheet(item) : openVideo(item.id, undefined, item.url)}
-      aria-label={[item.title, video ? item.creator : t('Article'), video ? fmtSec(item.seconds) : t('{0} min read', item.minutes), item.src.name, quiz].filter(Boolean).join(', ')}>
+      onClick={() => link ? openLink(item.url) : !video ? articleSheet(item) : item.id.startsWith('magnet-') ? magnetSheet(item) : openVideo(item.id, undefined, item.url)}
+      aria-label={[item.title, video ? item.creator : link ? t('Link to {0}', linkHost(item.url)) : t('Article'), !video && item.author ? t('By {0}', item.author) : '',
+        video ? fmtSec(item.seconds) : link ? t('{0} min', item.minutes) : t('{0} min read', item.minutes), item.src.name, quiz].filter(Boolean).join(', ')}>
       {photo ? <span className="wt-flip" aria-hidden="true">
         <span className="wt-face wt-front"><img src={src} alt="" loading="lazy" onError={() => setBroken(true)} />{face}</span>
         <span className="wt-face wt-back">

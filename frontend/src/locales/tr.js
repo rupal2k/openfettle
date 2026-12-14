@@ -1867,4 +1867,7 @@ export default {
   "Library tiles flip now and then to show what is inside": "Kütüphane kutucukları ara sıra dönerek içeriğini gösterir",
   "Hand-picked videos from independent creators": "Bağımsız içerik üreticilerinden seçilmiş videolar",
   "Short reads, readable offline once opened": "Kısa yazılar, bir kez açıldıktan sonra çevrimdışı okunabilir",
+  "{0} min": "{0} dk",
+  "By {0}": "Yazan: {0}",
+  "Link to {0}": "{0} bağlantısı",
 }

@@ -204,6 +204,12 @@ describe('articles, quizzes, featured', () => {
     expect(lib.videos[0]).toMatchObject({ featured: 2, quiz: true })
     expect(parseLibrary({ ...catalogue([one({ featured: 11, quiz: 'yes' })]) }).videos[0]).toMatchObject({ featured: null, quiz: false })
   })
+  it('keeps a link item\'s https url and a byline, and drops anything else in them', () => {
+    const lib = parseLibrary({ ...catalogue([]), articles: [art({ url: 'https://pod.example/ep-1', author: 'Dr A. Sen' }),
+      art({ id: 'xyz-4', url: 'http://pod.example/x', author: 'x'.repeat(61) }), art({ id: 'xyz-5', url: 'javascript:alert(1)' }), art({ id: 'xyz-6', url: 'https://a b' })] })
+    expect(lib.articles.map(a => [a.id, a.url, a.author])).toEqual([['protein-basics-ab12', 'https://pod.example/ep-1', 'Dr A. Sen'],
+      ['xyz-4', undefined, undefined], ['xyz-5', undefined, undefined], ['xyz-6', undefined, undefined]])
+  })
   it('keeps a library that has only articles', () => {
     expect(parseLibrary({ ...catalogue([]), articles: [art()] }).articles).toHaveLength(1)
     expect(parseLibrary({ ...catalogue([]), articles: [] })).toBe(null)

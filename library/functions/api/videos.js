@@ -25,7 +25,7 @@ export async function onRequestPost({ request, env }) {
   const own = src.kind === 'file' || src.kind === 'magnet'   // details typed in the admin, not looked up
   const creator = own ? String(body.creator ?? '').trim() : info.creator
   const v = { id: src.id, url: src.url, title: String(body.title || info.title).trim(), creator: creator.slice(0, 60), channel: info.channel,
-    seconds: Number(body.seconds) || info.seconds, section: body.section, lang: body.lang, approved: today(),
+    seconds: Number(body.seconds) || info.seconds, section: body.section, lang: body.lang, approved: today(), draft: body.draft === true ? 1 : 0,
     ...(src.kind === 'magnet' ? { licence: String(body.licence ?? '').trim() } : {}) }
   const errs = validate(v, (await listSections(env.DB)).map(s => s.id))
   if (errs.length) return json({ error: errs.join('; ') }, 400)
@@ -36,12 +36,12 @@ export async function onRequestPost({ request, env }) {
     img = Uint8Array.from(atob(m[1]), c => c.charCodeAt(0))
     type = imageType(img)
     if (!type) return json({ error: 'The picture must be a WebP or JPEG' }, 400)
-    if (img.length > MAX_THUMB) return json({ error: 'The picture is too big (200 KB at most)' }, 400)
+    if (img.length > MAX_THUMB) return json({ error: 'The picture is too big (500 KB at most)' }, 400)
   } else img = await thumbnail(src, info)
   if (!img) return json({ error: own ? 'Add a picture for this video' : 'Could not fetch the thumbnail; try again' }, own ? 400 : 502)
   await env.DB.batch([
-    env.DB.prepare('INSERT INTO videos (id, title, creator, channel, seconds, section, lang, approved, thumb, thumb_type, url, licence) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind(v.id, v.title, v.creator, v.channel, v.seconds, v.section, v.lang, v.approved, img, type, v.url, v.licence ?? null),
+    env.DB.prepare('INSERT INTO videos (id, title, creator, channel, seconds, section, lang, approved, thumb, thumb_type, url, licence, draft) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(v.id, v.title, v.creator, v.channel, v.seconds, v.section, v.lang, v.approved, img, type, v.url, v.licence ?? null, v.draft),
     touch(env.DB)])
   return json(v, 201)
 }

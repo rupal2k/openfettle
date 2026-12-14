@@ -16,13 +16,16 @@ Changes on the `pages.dev` address are always refused. Tabs:
 
 - **Videos**: paste a YouTube or Vimeo link, a video file's https link, or a magnet link (with its licence), press
   **Look up**, check the details, then **Add to the library**. Each row can move to another section (choose, then
-  **Move**), be featured, get a quiz, or be deleted.
-- **Articles**: write or edit an article with a live preview and an optional picture.
+  **Move**), be featured, get a quiz, be unpublished back to a draft, or be deleted. Tick **Save as a draft** to
+  add one that only the admin sees until you press **Publish**.
+- **Articles**: write an article with a live preview, or add a link to a page or podcast elsewhere (the app opens
+  it in its browser window; give it the minutes to read or listen). Both take an optional byline, an optional
+  picture (any photo: cropped to 16:9 and resized to 500 KB at most) and can be saved as a draft.
 - **Featured**: up to 10 items shown first in the app, in order.
 - **Sections**: add, rename, reorder or remove sections, then **Save sections**.
 - **Settings**: the library's name (leave empty for the public library).
 
-Changes are live at once; phones pick them up within about an hour. The app accepts at most 200 videos, so the
+Published changes are live at once (drafts never reach the app or the public pages); phones pick them up within about an hour. The app accepts at most 200 videos, so the
 admin refuses more. Rules for what belongs: `docs/specs/2026-11-30-video-library-curation.md`.
 
 ## How it is built

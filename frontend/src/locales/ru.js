@@ -1867,4 +1867,7 @@ export default {
   "Library tiles flip now and then to show what is inside": "Плитки библиотеки время от времени переворачиваются и показывают, что внутри",
   "Hand-picked videos from independent creators": "Отобранные видео независимых авторов",
   "Short reads, readable offline once opened": "Короткие статьи, доступны офлайн после открытия",
+  "{0} min": "{0} мин",
+  "By {0}": "Автор: {0}",
+  "Link to {0}": "Ссылка на {0}",
 }

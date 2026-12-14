@@ -88,7 +88,11 @@ function extras(kind, item) {
   star.setAttribute('aria-pressed', String(isFeatured))
   const quiz = keyed(button(hasQuiz ? 'Edit quiz' : 'Add quiz', 'ghost', () => openQuiz(kind, item), (hasQuiz ? 'Edit quiz on ' : 'Add quiz to ') + item.title), `quiz:${kind}:${item.id}`)
   const tags = [hasQuiz && 'Quiz', isFeatured && `Featured #${item.featured}`].filter(Boolean).map(t => el('span', { className: 'tag', textContent: t }))
-  return { buttons: [star, quiz], tags }
+  if (item.draft) tags.unshift(el('span', { className: 'tag draft', textContent: 'Draft' }))
+  // a draft is saved but not in the app; Publish puts it there, Unpublish takes it back
+  const pub = keyed(button(item.draft ? 'Publish' : 'Unpublish', item.draft ? '' : 'ghost', () => act(() => api(`${kind}s/${item.id}`, { method: 'PATCH', body: JSON.stringify({ draft: !item.draft }) }),
+    (item.draft ? 'Published: ' : 'Back to draft: ') + item.title), (item.draft ? 'Publish ' : 'Unpublish ') + item.title), `pub:${kind}:${item.id}`)
+  return { buttons: [pub, star, quiz], tags }
 }
 
 // search: words in any order, against title and creator (or title and summary)
@@ -119,12 +123,13 @@ function drawVideos() {
   }
 }
 
+const host = u => { try { return new URL(u).hostname } catch { return u } }
 function drawArticles() {
   const list = $('alist'); list.replaceChildren()
   if (!data.articles.length) return list.append(el('p', { className: 'c', textContent: 'No articles yet.' }))
   const q = $('asearch').value
   for (const sec of data.sections) {
-    const arts = data.articles.filter(a => a.section === sec.id && matches(q, a.title, a.summary))
+    const arts = data.articles.filter(a => a.section === sec.id && matches(q, a.title, a.summary, a.author || '', a.url || ''))
     if (!arts.length) continue
     const ul = el('ul')
     for (const art of arts) {
@@ -133,7 +138,7 @@ function drawArticles() {
       const del = button('Delete', 'del', async () => await ask(`Delete the article "${art.title}" and its quiz?`) && act(() => api('articles/' + art.id, { method: 'DELETE' }), 'Deleted: ' + art.title), 'Delete ' + art.title)
       ul.append(el('li', {}, ...(art.thumb_v ? [el('img', { className: 'athumb', src: `/athumbs/${art.id}-${art.thumb_v}.webp`, alt: '', loading: 'lazy' })] : []),
         el('div', { className: 'grow' }, el('b', { textContent: art.title }), ...tags,
-        el('div', { className: 'c', textContent: `${art.summary} · ${art.minutes} min read · ${art.lang} · updated ${art.updated}` })),
+        el('div', { className: 'c', textContent: [art.author && 'By ' + art.author, art.summary, art.url ? `${art.minutes} min · link to ${host(art.url)}` : `${art.minutes} min read`, art.lang, 'updated ' + art.updated].filter(Boolean).join(' · ') })),
         el('div', { className: 'acts' }, edit, ...buttons, del)))
     }
     list.append(el('h2', { textContent: `${sec.name} (${arts.length})` }), ul)
@@ -224,8 +229,7 @@ function showVPic(src) {
 $('vfile').onchange = async () => {
   const f = $('vfile').files[0]; if (!f) return
   try {
-    const b = await shrink(f, 640, 360)
-    if (b.size > 200 * 1024) throw new Error('That picture is still too big after shrinking; try another one')
+    const b = await shrink(f)
     vpic = b; showVPic(URL.createObjectURL(b)); say('')
   } catch (e) { say(e.message, 'err'); $('vfile').value = ''; vpic = null; showVPic('') }
 }
@@ -240,9 +244,9 @@ $('add').onsubmit = async e => {
     const file = !$('filebits').hidden
     if (file && !vpic) throw new Error('Add a picture for this video')
     const v = await api('videos', { method: 'POST', body: JSON.stringify({ link: $('link').value, title: $('title').value, seconds: m * 60 + s,
-      section: $('section').value, lang: $('lang').value, ...(file ? { creator: $('creator').value, thumb: await dataUrl(vpic) } : {}),
+      section: $('section').value, lang: $('lang').value, draft: $('vdraft').checked, ...(file ? { creator: $('creator').value, thumb: await dataUrl(vpic) } : {}),
       ...(!$('licbox').hidden ? { licence: $('licence').value } : {}) }) })
-    say('Added: ' + v.title, 'ok'); $('add').reset(); $('details').disabled = true; $('by').textContent = ''
+    say((v.draft ? 'Saved as a draft: ' : 'Added: ') + v.title, 'ok'); $('add').reset(); $('details').disabled = true; $('by').textContent = ''
     $('filebits').hidden = true; $('licbox').hidden = true; vpic = null; showVPic('')
     await refresh()
   } catch (err) { say(err.message, 'err') }
@@ -261,27 +265,39 @@ const preview = () => {
   $('acount').textContent = `${$('abody').value.length} / 20000 characters · about ${readingMinutes($('abody').value)} min read`
 }
 $('abody').oninput = preview
+// text article or link item: a link has a url and minutes instead of text
+const isLinkForm = () => $('akind-link').checked
+function showKind() {
+  const link = isLinkForm()
+  $('alinkbits').hidden = $('alinkhelp').hidden = !link; $('atextbits').hidden = link
+  $('aurl').required = $('amin').required = link; $('abody').required = !link
+}
+$('akind-text').onchange = $('akind-link').onchange = showKind
 async function openArticle(id) {
   editing = id
-  const a = id ? await api('articles/' + id).catch(e => (say(e.message, 'err'), null)) : { title: '', summary: '', body: '', section: '', lang: 'en' }
+  const a = id ? await api('articles/' + id).catch(e => (say(e.message, 'err'), null)) : { title: '', summary: '', body: '', section: '', lang: 'en', url: null, author: null, draft: 0, minutes: null }
   if (!a) return
   $('ahead').textContent = id ? 'Edit article' : 'New article'
   $('atitle').value = a.title; $('asummary').value = a.summary; $('abody').value = a.body; $('alang').value = a.lang
+  $('akind-link').checked = !!a.url; $('akind-text').checked = !a.url; $('aurl').value = a.url || ''; $('amin').value = a.url ? a.minutes : ''
+  $('aauthor').value = a.author || ''; $('adraft').checked = !!a.draft; showKind()
   fillSectionSelect($('asection'), a.section)
   pic = { blob: null, remove: false }
   showPic(a.thumb_v ? `/athumbs/${a.id}-${a.thumb_v}.webp` : '')
   $('aform').hidden = false; $('anew').hidden = true; preview(); $('atitle').focus()
   savedArticle = articleState()
 }
-const closeArticle = () => { $('aform').hidden = true; $('anew').hidden = false; $('aform').reset(); editing = null; savedArticle = ''; showPic('') }
+const closeArticle = () => { $('aform').hidden = true; $('anew').hidden = false; $('aform').reset(); showKind(); editing = null; savedArticle = ''; showPic('') }
 
-// --- the article's picture: cropped to 3:2 and shrunk here, uploaded after the article is saved
+// --- the article's picture: cropped to 16:9 and resized here, uploaded after the article is saved
 let pic = { blob: null, remove: false }
 function showPic(src) {
   const img = $('apic'); if (img.src.startsWith('blob:')) URL.revokeObjectURL(img.src)
   img.hidden = !src; img.src = src || ''; $('apicdel').hidden = !src
 }
-const shrink = (file, W = 720, H = 480) => new Promise((done, fail) => {
+// Any photo becomes a wide 16:9 picture: cropped to the middle, resized, and saved smaller until it fits MAX_PIC
+const MAX_PIC = 500 * 1024
+const shrink = (file, W = 1280, H = 720) => new Promise((done, fail) => {
   const img = new Image(), url = URL.createObjectURL(file)
   img.onload = () => {
     const s = Math.max(W / img.naturalWidth, H / img.naturalHeight)
@@ -289,8 +305,17 @@ const shrink = (file, W = 720, H = 480) => new Promise((done, fail) => {
     const w = W / s, h = H / s
     c.getContext('2d').drawImage(img, (img.naturalWidth - w) / 2, (img.naturalHeight - h) / 2, w, h, 0, 0, W, H)
     URL.revokeObjectURL(url)
-    // WebP where the browser can make it, JPEG otherwise (Safari draws WebP but can't encode it)
-    c.toBlob(b => b?.type === 'image/webp' ? done(b) : c.toBlob(j => j ? done(j) : fail(new Error('Could not read that picture')), 'image/jpeg', 0.82), 'image/webp', 0.8)
+    // WebP where the browser can make it, JPEG otherwise (Safari draws WebP but can't encode it); lower quality until it fits
+    const blob = (type, q) => new Promise(r => c.toBlob(r, type, q))
+    ;(async () => {
+      for (const q of [0.82, 0.7, 0.58, 0.45]) {
+        let b = await blob('image/webp', q)
+        if (b?.type !== 'image/webp') b = await blob('image/jpeg', q)
+        if (!b) return fail(new Error('Could not read that picture'))
+        if (b.size <= MAX_PIC) return done(b)
+      }
+      fail(new Error('That picture is still over 500 KB after resizing; try another one'))
+    })()
   }
   img.onerror = () => { URL.revokeObjectURL(url); fail(new Error('Could not read that picture')) }
   img.src = url
@@ -299,7 +324,6 @@ $('afile').onchange = async () => {
   const f = $('afile').files[0]; if (!f) return
   try {
     const b = await shrink(f)
-    if (b.size > 200 * 1024) throw new Error('That picture is still too big after shrinking; try another one')
     pic = { blob: b, remove: false }; showPic(URL.createObjectURL(b)); say('')
   } catch (e) { say(e.message, 'err'); $('afile').value = '' }
 }
@@ -308,7 +332,9 @@ $('anew').onclick = () => openArticle(null)
 $('acancel').onclick = async () => { if (articleState() !== savedArticle && !await ask('Discard the changes to this article?', 'Discard')) return; closeArticle() }
 $('aform').onsubmit = async e => {
   e.preventDefault()
-  const body = JSON.stringify({ title: $('atitle').value, summary: $('asummary').value, body: $('abody').value, section: $('asection').value, lang: $('alang').value })
+  const link = isLinkForm()
+  const body = JSON.stringify({ title: $('atitle').value, summary: $('asummary').value, section: $('asection').value, lang: $('alang').value,
+    author: $('aauthor').value, draft: $('adraft').checked, ...(link ? { url: $('aurl').value.trim(), minutes: Number($('amin').value) } : { body: $('abody').value }) })
   $('asave').disabled = true
   try {
     const isNew = !editing
@@ -317,7 +343,7 @@ $('aform').onsubmit = async e => {
     const id = editing
     if (pic.blob) await api(`articles/${id}/thumb`, { method: 'PUT', body: pic.blob, type: pic.blob.type })
     else if (pic.remove && editing) await api(`articles/${id}/thumb`, { method: 'DELETE' })
-    const title = $('atitle').value; closeArticle(); await refresh(); say((isNew ? 'Added: ' : 'Saved: ') + title, 'ok')
+    const title = $('atitle').value, draft = $('adraft').checked; closeArticle(); await refresh(); say((draft ? 'Saved as a draft: ' : isNew ? 'Added: ' : 'Saved: ') + title, 'ok')
   } catch (err) { say(err.message, 'err') }
   finally { $('asave').disabled = false }
 }
@@ -392,7 +418,7 @@ function ask(text, yes = 'Delete') {
 
 // an open article with changes: the browser asks before the page is closed or reloaded
 let savedArticle = ''
-const articleState = () => $('aform').hidden ? '' : JSON.stringify([...$('aform').elements].map(e => e.value))
+const articleState = () => $('aform').hidden ? '' : JSON.stringify([...$('aform').elements].map(e => e.type === 'checkbox' || e.type === 'radio' ? e.checked : e.value))
 addEventListener('beforeunload', e => { if ((articleState() && articleState() !== savedArticle) || draftDirty) e.preventDefault() })
 
 refresh().catch(e => say(e.message, 'err'))

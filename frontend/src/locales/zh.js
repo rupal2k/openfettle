@@ -1867,4 +1867,7 @@ export default {
   "Library tiles flip now and then to show what is inside": "资料库磁贴会不时翻转，显示其中的内容",
   "Hand-picked videos from independent creators": "精选独立创作者的视频",
   "Short reads, readable offline once opened": "短文，打开一次后可离线阅读",
+  "{0} min": "{0} 分钟",
+  "By {0}": "作者：{0}",
+  "Link to {0}": "链接到 {0}",
 }

@@ -32,7 +32,7 @@ function Article({ item, close }) {
   useEffect(load, [item])
   return <>
     <h3>{item.title}<Source item={item} /></h3>
-    <div className="small dim" style={{ marginBottom: 12 }}>{t('{0} min read', item.minutes)}{a?.stale ? ' · ' + t('Offline: showing the saved copy') : ''}</div>
+    <div className="small dim" style={{ marginBottom: 12 }}>{item.author ? t('By {0}', item.author) + ' · ' : ''}{t('{0} min read', item.minutes)}{a?.stale ? ' · ' + t('Offline: showing the saved copy') : ''}</div>
     {a === undefined ? <div className="small muted" role="status">{t('Loading…')}</div>
       : !a ? <div className="empty"><div style={{ marginBottom: 12 }}>{t('This article needs the internet the first time. Connect and try again.')}</div>
         <Button size="sm" variant="tinted" onClick={load}>{t('Try again')}</Button></div>

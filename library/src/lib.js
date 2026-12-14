@@ -8,12 +8,12 @@ export const MAX_VIDEOS = 200   // the app rejects the whole list above this (fr
 export const MAX_SECTIONS = 20   // and SECTION_ID / 40-character names: the same limits as the app's parseLibrary
 export const SECTION_ID = /^[a-z][a-z0-9-]{1,23}$/
 const LANGS = ['en', 'hi']
-const COLS = 'id, title, creator, channel, seconds, section, lang, approved, featured, url, licence'
-const ARTICLE_COLS = 'id, title, summary, section, lang, minutes, featured, approved, updated, thumb_v'
-export const MAX_THUMB = 200 * 1024   // an article picture, after the admin shrinks it (about 30-80 KB)
+const COLS = 'id, title, creator, channel, seconds, section, lang, approved, featured, url, licence, draft'
+const ARTICLE_COLS = 'id, title, summary, section, lang, minutes, featured, approved, updated, thumb_v, draft, url, author'
+export const MAX_THUMB = 500 * 1024   // a picture after the admin crops it to 16:9 (1280x720) and resizes it (usually 60-200 KB)
 export const MAX_ARTICLES = 200, MAX_FEATURED = 10
 export const ARTICLE_ID = /^[a-z0-9][a-z0-9-]{2,63}$/
-export const LIMITS = { title: 120, summary: 200, body: 20000, question: 200, choice: 120, explain: 200, name: 40 }
+export const LIMITS = { title: 120, summary: 200, body: 20000, question: 200, choice: 120, explain: 200, name: 40, author: 60, url: 500 }
 
 // Error messages for one video; empty means it can be saved. sectionIds: the sections that exist now.
 export function validate(v, sectionIds) {
@@ -50,16 +50,17 @@ export function youtubeId(s) {
 
 export const today = () => new Date().toISOString().slice(0, 10)
 
-export async function listVideos(db) {
-  return (await db.prepare(`SELECT ${COLS} FROM videos ORDER BY rowid`).all()).results
+// live: only published items (what the app and the public pages see); the admin sees drafts too
+export async function listVideos(db, live = false) {
+  return (await db.prepare(`SELECT ${COLS} FROM videos${live ? ' WHERE draft = 0' : ''} ORDER BY rowid`).all()).results
 }
 
 export async function listSections(db) {
   return (await db.prepare('SELECT id, name FROM sections ORDER BY pos').all()).results
 }
 
-export async function listArticles(db) {
-  return (await db.prepare(`SELECT ${ARTICLE_COLS} FROM articles ORDER BY rowid`).all()).results
+export async function listArticles(db, live = false) {
+  return (await db.prepare(`SELECT ${ARTICLE_COLS} FROM articles${live ? ' WHERE draft = 0' : ''} ORDER BY rowid`).all()).results
 }
 
 export async function getMeta(db) {
@@ -72,18 +73,28 @@ export async function catalogue(db) {
   const meta = await getMeta(db)
   const quizzes = new Set((await db.prepare('SELECT kind, item_id FROM quizzes').all()).results.map(r => r.kind + ':' + r.item_id))
   return { v: 1, name: meta.name ?? '', updated: meta.updated ?? today(), sections: await listSections(db),
-    videos: (await listVideos(db)).map(({ url, licence, ...v }) => ({ ...v, ...(url ? { url } : {}), ...(licence ? { licence } : {}), quiz: quizzes.has('video:' + v.id) })),
-    articles: (await listArticles(db)).map(({ thumb_v, ...a }) => ({ ...a, quiz: quizzes.has('article:' + a.id), ...(thumb_v ? { thumb: thumb_v } : {}) })) }
+    videos: (await listVideos(db, true)).map(({ url, licence, draft, ...v }) => ({ ...v, ...(url ? { url } : {}), ...(licence ? { licence } : {}), quiz: quizzes.has('video:' + v.id) })),
+    articles: (await listArticles(db, true)).map(({ thumb_v, draft, url, author, ...a }) => ({ ...a, ...(url ? { url } : {}), ...(author ? { author } : {}),
+      quiz: quizzes.has('article:' + a.id), ...(thumb_v ? { thumb: thumb_v } : {}) })) }
 }
 
 const text = (v, max) => typeof v === 'string' && v.trim().length > 0 && v.length <= max
 
-// Error messages for an article { title, summary, body, section, lang }; empty means it can be saved
+// An article is a link item when it carries an https url: it opens that page (an article elsewhere, a podcast) and has no text
+export const isLink = a => typeof a.url === 'string' && a.url !== ''
+
+// Error messages for an article { title, summary, body, section, lang, author?, draft? } or a link item
+// { title, summary, url, minutes, section, lang, author?, draft? }; empty means it can be saved
 export function validateArticle(a, sectionIds) {
   const errs = []
   if (!text(a.title, LIMITS.title)) errs.push(`title must be 1-${LIMITS.title} characters`)
   if (!text(a.summary, LIMITS.summary)) errs.push(`summary must be 1-${LIMITS.summary} characters`)
-  if (!text(a.body, LIMITS.body)) errs.push(`text must be 1-${LIMITS.body} characters`)
+  if (isLink(a)) {
+    if (!(a.url.length <= LIMITS.url && /^https:\/\/[^\s]+$/.test(a.url))) errs.push('the link must be an https address')
+    if (!(Number.isInteger(a.minutes) && a.minutes >= 1 && a.minutes <= 600)) errs.push('minutes must be 1-600')
+  } else if (!text(a.body, LIMITS.body)) errs.push(`text must be 1-${LIMITS.body} characters`)
+  if (a.author != null && a.author !== '' && !text(a.author, LIMITS.author)) errs.push(`the byline must be at most ${LIMITS.author} characters`)
+  if (a.draft != null && typeof a.draft !== 'boolean') errs.push('draft must be true or false')
   if (!sectionIds.includes(a.section)) errs.push('unknown section')
   if (!LANGS.includes(a.lang)) errs.push('language must be en or hi')
   return errs
@@ -118,6 +129,13 @@ export function validateQuiz(questions) {
 // Trimmed copy of a valid quiz, as stored and served
 export const cleanQuiz = questions => questions.map(x => ({ q: x.q.trim(), choices: x.choices.map(c => c.trim()), answer: x.answer,
   ...(x.explain?.trim() ? { explain: x.explain.trim() } : {}) }))
+
+// The trimmed fields an article or link item is stored with (validateArticle has passed); minutesOf counts a text's reading time
+export function articleRow(a, minutesOf) {
+  const link = isLink(a)
+  return { title: a.title.trim(), summary: a.summary.trim(), body: link ? '' : a.body.trim(), section: a.section, lang: a.lang,
+    minutes: link ? a.minutes : minutesOf(a.body), url: link ? a.url : null, author: a.author?.trim() || null, draft: a.draft ? 1 : 0 }
+}
 
 // Item ids exist? kind is 'video' or 'article'
 export async function itemExists(db, kind, id) {
@@ -165,7 +183,7 @@ export function articlePage(a, parseArticle, libName = '') {
   const body = parseArticle(a.body).map(b => b.t === 'h' ? `<h2>${parts(b.parts)}</h2>`
     : b.t === 'ul' || b.t === 'ol' ? `<${b.t}>${b.items.map(i => `<li>${parts(i)}</li>`).join('')}</${b.t}>` : `<p>${parts(b.parts)}</p>`).join('\n')
   return head(esc(a.title)) + `<main><p class="c"><a href="/">&larr; ${esc(libName ? libName + ' library' : 'OpenFettle Librarybox')}</a></p>` +
-    `<article><h1>${esc(a.title)}</h1><p class="c">${a.minutes} min read · updated ${esc(a.updated)}</p>\n${body}</article>` +
+    `<article><h1>${esc(a.title)}</h1><p class="c">${a.author ? 'By ' + esc(a.author) + ' · ' : ''}${a.minutes} min read · updated ${esc(a.updated)}</p>\n${body}</article>` +
     '<p class="c">General information, not medical advice. Ask a doctor about your own health.</p></main></body></html>'
 }
 
@@ -186,7 +204,8 @@ export function page(cat) {
   const arts = cat.articles || []
   if (arts.length) {
     parts.push('<h2>Articles</h2><ul>')
-    for (const a of arts) parts.push(`<li><a href="articles/${a.id}"><b>${esc(a.title)}</b><br><span class="c">${esc(a.summary)} · ${a.minutes} min read</span></a></li>`)
+    for (const a of arts) parts.push(`<li><a href="${a.url ? esc(a.url) + '" rel="noopener noreferrer' : 'articles/' + a.id}"><b>${esc(a.title)}</b><br><span class="c">` +
+      `${a.author ? 'By ' + esc(a.author) + ' · ' : ''}${esc(a.summary)} · ${a.minutes} min${a.url ? ' · ' + esc(new URL(a.url).hostname) : ' read'}</span></a></li>`)
     parts.push('</ul>')
   }
   parts.push(`<p class="c">Updated ${esc(cat.updated)}</p></main></body></html>`)

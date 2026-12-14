@@ -41,6 +41,8 @@ li img{width:120px;height:68px;border-radius:6px;object-fit:cover;flex:none;back
 li .grow{flex:1 1 200px;min-width:0}
 li .acts{display:flex;gap:8px;flex-wrap:wrap}
 li select{display:block;margin-top:6px;max-width:100%;font-size:14px}
+.check{display:flex;gap:8px;align-items:center;font-weight:400}.check input{width:auto;margin:0}
+.tag.draft{border-color:#fde047;color:#fde047}
 .tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid #3c424d;color:#c4c7cc;margin-left:6px}
 #secs li input{flex:1 1 140px;min-width:0}
 .preview{border:1px dashed #3c424d;border-radius:12px;padding:4px 16px;max-height:420px;overflow:auto}
@@ -52,7 +54,7 @@ fieldset.q legend{padding:0 6px;color:#c4c7cc}
 .choice{display:flex;gap:8px;align-items:center}.choice input[type=text]{flex:1;min-width:0}
 .choice input[type=radio]{width:22px;height:22px;min-height:0;flex:none;accent-color:#3fb950}
 .pic{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}.pic img{width:180px;height:120px;object-fit:cover;border-radius:8px;flex:none;background:#1b2028}
-.athumb{width:72px;height:48px;object-fit:cover;border-radius:6px;flex:none}
+.athumb{width:80px;height:45px;object-fit:cover;border-radius:6px;flex:none}
 </style>
 </head>
 <body>
@@ -79,7 +81,7 @@ fieldset.q legend{padding:0 6px;color:#c4c7cc}
       <p class="c" id="by"></p>
       <div id="filebits" class="row" hidden>
         <label>Creator<input id="creator" maxlength="60" placeholder="Who made it"></label>
-        <label>Picture (shown as the thumbnail)<input id="vfile" type="file" accept="image/*"></label>
+        <label>Picture (shown as the thumbnail; any photo, cropped to 16:9 and resized automatically)<input id="vfile" type="file" accept="image/*"></label>
         <label id="licbox" hidden>Licence (what lets you share it)<input id="licence" maxlength="80" placeholder="CC BY 4.0, or: our own video"></label>
         <img id="vpic" alt="" width="160" height="90" hidden>
       </div>
@@ -88,6 +90,7 @@ fieldset.q legend{padding:0 6px;color:#c4c7cc}
         <label>Section<select id="section" required></select></label>
         <label>Language<select id="lang"><option value="en">English</option><option value="hi">Hindi</option></select></label>
       </div>
+      <label class="check"><input type="checkbox" id="vdraft"> Save as a draft: only you see it here, the app doesn't until you publish it</label>
       <button id="save">Add to the library</button>
     </fieldset>
   </form>
@@ -99,13 +102,24 @@ fieldset.q legend{padding:0 6px;color:#c4c7cc}
   <p><button type="button" id="anew">New article</button></p>
   <form id="aform" hidden>
     <h2 id="ahead" style="margin:0">New article</h2>
+    <fieldset class="row kind" style="border:0;padding:0;margin:0">
+      <legend class="c">What is it?</legend>
+      <label class="check"><input type="radio" name="akind" id="akind-text" value="text" checked> An article you write here</label>
+      <label class="check"><input type="radio" name="akind" id="akind-link" value="link"> A link to a page or podcast elsewhere</label>
+    </fieldset>
     <label>Title<input id="atitle" maxlength="120" required></label>
     <label>Summary (shown in the list)<input id="asummary" maxlength="200" required></label>
+    <div id="alinkbits" class="row" hidden>
+      <label class="grow">Link (https)<input id="aurl" type="url" maxlength="500" placeholder="https://…" autocomplete="off"></label>
+      <label>Minutes to read or listen<input id="amin" type="number" min="1" max="600" inputmode="numeric" placeholder="20"></label>
+    </div>
+    <p class="c" id="alinkhelp" hidden>The app opens this page in its browser window when someone taps the item. Nothing is sent to that site before the tap.</p>
+    <label>Byline (optional)<input id="aauthor" maxlength="60" placeholder="Who wrote it, such as Dr A. Sen or the host's name" autocomplete="off"></label>
     <div class="pic">
-      <img id="apic" alt="" width="180" height="120" hidden>
+      <img id="apic" alt="" width="192" height="108" hidden>
       <div class="grow">
-        <label>Picture (optional)<input id="afile" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="apichelp"></label>
-        <p class="c" id="apichelp">Shown on the article's tile in the app. Use a photo you may share: your own, or a free licence such as CC0. It is cropped to 3:2 and shrunk before upload.</p>
+        <label>Picture (optional)<input id="afile" type="file" accept="image/*" aria-describedby="apichelp"></label>
+        <p class="c" id="apichelp">Shown on the article's tile in the app. Any photo works: it is cropped to a wide 16:9 picture and resized automatically, 500 KB at most. Use one you may share: your own, or a free licence such as CC0.</p>
         <button type="button" class="ghost" id="apicdel" hidden>Remove picture</button>
       </div>
     </div>
@@ -113,10 +127,13 @@ fieldset.q legend{padding:0 6px;color:#c4c7cc}
       <label>Section<select id="asection" required></select></label>
       <label>Language<select id="alang"><option value="en">English</option><option value="hi">Hindi</option></select></label>
     </div>
+    <div id="atextbits">
     <label>Text<textarea id="abody" maxlength="20000" required aria-describedby="ahelp"></textarea></label>
     <p class="c" id="ahelp">## Heading · blank line between paragraphs · - list item · **bold** · *italic* · [link text](https://…). <span id="acount"></span></p>
     <h3>Preview</h3>
     <div class="preview" id="aprev"></div>
+    </div>
+    <label class="check"><input type="checkbox" id="adraft"> Draft: only you see it here, the app doesn't until you publish it</label>
     <div class="row"><button id="asave">Save article</button><button type="button" class="ghost" id="acancel">Cancel</button></div>
   </form>
   <input id="asearch" class="search" type="search" placeholder="Search articles" aria-label="Search articles" autocomplete="off">

@@ -105,6 +105,7 @@ Copy the new `functions/`, `public/`, `src/` and `migrations/` from this reposit
 npx wrangler d1 execute my-library --remote --file migrations/0002-articles-quizzes-featured.sql
 npx wrangler d1 execute my-library --remote --file migrations/0003-article-thumbs.sql
 npx wrangler d1 execute my-library --remote --file migrations/0004-video-links.sql
+npx wrangler d1 execute my-library --remote --file migrations/0005-drafts-links-bylines.sql
 npx wrangler pages deploy --branch main
 ```
 
@@ -120,6 +121,13 @@ soon as the file is loaded. Only add magnet links for videos you may share, and 
 app a magnet only reaches peers over WebRTC (wss:// trackers); its web seeds (ws=) load only from hosts in
 the app's content security policy (`*.r2.dev` is there; add your own domain in `frontend/index.html`).
 Apps before 1.14 skip Vimeo, link and magnet videos.
+
+## Drafts, link items and bylines
+
+Anything can be saved as a draft: it shows in the admin with a Draft tag and nowhere else (not in
+`library.json`, the public page or the article and quiz files) until you press **Publish**. An article can
+instead be a link to a page or podcast on another site, which the app opens in its browser window. Apps before
+1.14 don't show articles at all; 1.14 shows bylines and opens link items.
 
 ## Licence
 

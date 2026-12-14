@@ -178,3 +178,35 @@ test('validate: links and licences for the new kinds', () => {
   assert.deepEqual(validate({ ...mag, licence: 'CC BY 4.0' }, ['form']), [])
   assert.equal(validate(mag, ['form']).length, 1, 'magnet needs a licence')
 })
+
+test('drafts, link items and bylines', async () => {
+  const { validateArticle, articleRow, catalogue, page, isLink } = await import('./lib.js')
+  const base = { title: 'T', summary: 'S', section: 'food', lang: 'en' }
+  // a link item needs an https url and minutes, not text
+  assert.deepEqual(validateArticle({ ...base, url: 'https://example.org/ep-1', minutes: 30 }, ids), [])
+  assert.equal(validateArticle({ ...base, url: 'http://example.org', minutes: 30 }, ids).length, 1, 'plain http')
+  assert.equal(validateArticle({ ...base, url: 'javascript:alert(1)', minutes: 30 }, ids).length, 1)
+  assert.equal(validateArticle({ ...base, url: 'https://example.org' }, ids).length, 1, 'no minutes')
+  assert.equal(validateArticle({ ...base, body: '' }, ids).length, 1, 'a text article still needs text')
+  assert.equal(validateArticle({ ...base, body: 'x', author: 'y'.repeat(61) }, ids).length, 1, 'long byline')
+  assert.equal(validateArticle({ ...base, body: 'x', draft: 'yes' }, ids).length, 1, 'draft must be a boolean')
+  const row = articleRow({ ...base, title: ' T ', url: 'https://example.org', minutes: 30, body: 'ignored', author: '  Dr A ', draft: true }, () => 99)
+  assert.deepEqual([row.title, row.body, row.minutes, row.url, row.author, row.draft], ['T', '', 30, 'https://example.org', 'Dr A', 1])
+  assert.deepEqual([articleRow({ ...base, body: 'words', author: '' }, () => 3)].map(r => [r.minutes, r.url, r.author, r.draft])[0], [3, null, null, 0])
+  assert.ok(isLink({ url: 'https://x.org' }) && !isLink({ url: '' }) && !isLink({ url: null }))
+  // the app's list and the public page never carry drafts; link items carry url and author, text ones don't
+  const rows = {
+    videos: [{ id: 'vEeUxE4txs8', title: 'Live', creator: 'C', channel: 'https://c', seconds: 60, section: 'food', lang: 'en', approved: 'd', featured: null, url: null, licence: null, draft: 0 },
+      { id: 'aaaaaaaaaaa', title: 'Hidden video', creator: 'C', channel: 'https://c', seconds: 60, section: 'food', lang: 'en', approved: 'd', featured: 1, url: null, licence: null, draft: 1 }],
+    articles: [{ id: 'pod-abcd', title: 'Pod', summary: 'S', section: 'food', lang: 'en', minutes: 30, featured: null, approved: 'd', updated: 'd', thumb_v: null, draft: 0, url: 'https://pod.example/1', author: 'Host' },
+      { id: 'draft-abcd', title: 'Hidden article', summary: 'S', section: 'food', lang: 'en', minutes: 2, featured: null, approved: 'd', updated: 'd', thumb_v: null, draft: 1, url: null, author: null }],
+  }
+  const db = { prepare: sql => ({ bind: () => this, all: async () => ({ results:
+    /FROM videos/.test(sql) ? rows.videos.filter(r => !/draft = 0/.test(sql) || !r.draft) : /FROM articles/.test(sql) ? rows.articles.filter(r => !/draft = 0/.test(sql) || !r.draft)
+      : /FROM sections/.test(sql) ? [{ id: 'food', name: 'Food' }] : [] }) }) }
+  const cat = await catalogue(db)
+  assert.deepEqual(cat.videos.map(v => v.id), ['vEeUxE4txs8'])
+  assert.deepEqual(cat.articles.map(a => [a.id, a.url, a.author, 'draft' in a]), [['pod-abcd', 'https://pod.example/1', 'Host', false]])
+  const html = page(cat)
+  assert.ok(!html.includes('Hidden') && html.includes('href="https://pod.example/1"') && html.includes('By Host') && html.includes('pod.example'))
+})

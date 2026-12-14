@@ -7,7 +7,8 @@ import { parseArticle } from '../../public/admin/articletext.js'
 export async function onRequestGet({ env, params }) {
   const json = String(params.file).endsWith('.json'), id = String(params.file).replace(/\.json$/, '')
   if (!ARTICLE_ID.test(id)) return notFound()
-  const a = await env.DB.prepare('SELECT id, title, summary, body, section, lang, minutes, updated FROM articles WHERE id = ?').bind(id).first()
+  // drafts are the admin's only; a link item has no text here, its url is in library.json
+  const a = await env.DB.prepare("SELECT id, title, summary, body, section, lang, minutes, updated, author FROM articles WHERE id = ? AND draft = 0 AND coalesce(url, '') = ''").bind(id).first()
   if (!a) return notFound()
   if (!json) return new Response(articlePage(a, parseArticle, (await getMeta(env.DB)).name || ''), { headers: {
     'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff',

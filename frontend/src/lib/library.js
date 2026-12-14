@@ -63,7 +63,9 @@ export function parseLibrary(raw) {
       ...(YT_ID.test(v.id) ? {} : { url: v.url }), ...(str(v.licence, 80) ? { licence: v.licence } : {}) }))
   const articles = (Array.isArray(raw.articles) && raw.articles.length <= MAX ? raw.articles : []).filter(article(known))
     .map(a => ({ id: a.id, title: a.title, summary: a.summary, minutes: a.minutes, section: a.section, lang: a.lang === 'hi' ? 'hi' : 'en',
-      featured: featured(a.featured), thumb: Number.isSafeInteger(a.thumb) && a.thumb > 0 ? a.thumb : 0, quiz: a.quiz === true }))
+      featured: featured(a.featured), thumb: Number.isSafeInteger(a.thumb) && a.thumb > 0 ? a.thumb : 0, quiz: a.quiz === true,
+      // a link item opens another site (an article elsewhere, a podcast) instead of the reader; only an https address counts
+      ...(typeof a.url === 'string' && a.url.length <= 500 && /^https:\/\/[^\s]+$/.test(a.url) ? { url: a.url } : {}), ...(str(a.author, 60) ? { author: a.author } : {}) }))
   if (!videos.length && !articles.length) return null   // nothing usable: never let it replace a good saved copy
   const day = typeof raw.updated === 'string' ? raw.updated.slice(0, 10) : ''
   return { name: str(raw.name, 40) ? raw.name : '', updated: /^\d{4}-\d{2}-\d{2}$/.test(day) && !isNaN(Date.parse(day)) ? day : '', sections, videos, articles }
@@ -162,6 +164,9 @@ export const quizKey = item => `${item.src?.key || 'main'}:${item.kind}:${item.i
 // Opens a link in an in-app browser window over OpenFettle (Chrome Custom Tabs on Android, an
 // in-app Safari view on iOS) with a close button that returns to the same place; a plain new tab
 // on the web. https only. deps are for tests.
+// The site a link item opens, for its tile: example.org
+export const linkHost = url => { try { return new URL(url).hostname.replace(/^www\./, '') } catch { return '' } }
+
 export async function openLink(url, { native, browser, open } = {}) {
   if (typeof url !== 'string' || !/^https:\/\/[^\s]+$/.test(url)) return
   const tab = open || ((...a) => window.open(...a))

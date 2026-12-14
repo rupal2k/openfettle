@@ -1867,4 +1867,7 @@ export default {
   "Library tiles flip now and then to show what is inside": "लाइब्रेरी की टाइलें कभी-कभी पलटकर दिखाती हैं कि उनमें क्या है",
   "Hand-picked videos from independent creators": "स्वतंत्र क्रिएटर्स के चुने हुए वीडियो",
   "Short reads, readable offline once opened": "छोटे लेख, एक बार खोलने के बाद ऑफ़लाइन पढ़ सकते हैं",
+  "{0} min": "{0} मिनट",
+  "By {0}": "{0} द्वारा",
+  "Link to {0}": "{0} का लिंक",
 }

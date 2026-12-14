@@ -1,12 +1,12 @@
 import { ARTICLE_ID, MAX_THUMB, imageType, touch } from '../../../../src/lib.js'
 import { bad } from '../../../../src/http.js'
 
-// PUT the picture's bytes (WebP or JPEG, at most 200 KB; the admin shrinks it first). DELETE removes it.
+// PUT the picture's bytes (WebP or JPEG, at most 500 KB; the admin crops it to 16:9 and resizes it first). DELETE removes it.
 export async function onRequestPut({ request, env, params }) {
   if (!ARTICLE_ID.test(params.id)) return bad('bad id')
   const bytes = await request.arrayBuffer()
   if (!bytes.byteLength) return bad('Send the picture')
-  if (bytes.byteLength > MAX_THUMB) return bad('The picture is too big (at most 200 KB after shrinking)', 413)
+  if (bytes.byteLength > MAX_THUMB) return bad('The picture is too big (at most 500 KB after resizing)', 413)
   const type = imageType(bytes)
   if (!type) return bad('Use a WebP or JPEG picture')
   const [upd] = await env.DB.batch([env.DB.prepare('UPDATE articles SET thumb = ?, thumb_type = ?, thumb_v = ? WHERE id = ?')

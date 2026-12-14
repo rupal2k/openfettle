@@ -1888,4 +1888,7 @@ export default {
   "Library tiles flip now and then to show what is inside": "Bibliothekskacheln drehen sich ab und zu und zeigen, was drin ist",
   "Hand-picked videos from independent creators": "Handverlesene Videos von unabhängigen Creators",
   "Short reads, readable offline once opened": "Kurze Texte, offline lesbar, sobald geöffnet",
+  "{0} min": "{0} Min.",
+  "By {0}": "Von {0}",
+  "Link to {0}": "Link zu {0}",
 }

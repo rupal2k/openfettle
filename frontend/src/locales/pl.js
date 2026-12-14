@@ -1867,4 +1867,7 @@ export default {
   "Library tiles flip now and then to show what is inside": "Kafelki biblioteki co jakiś czas się obracają, pokazując, co zawierają",
   "Hand-picked videos from independent creators": "Wybrane filmy niezależnych twórców",
   "Short reads, readable offline once opened": "Krótkie teksty, dostępne offline po otwarciu",
+  "{0} min": "{0} min",
+  "By {0}": "Autor: {0}",
+  "Link to {0}": "Link do {0}",
 }

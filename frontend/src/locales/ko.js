@@ -1867,4 +1867,7 @@ export default {
   "Library tiles flip now and then to show what is inside": "라이브러리 타일이 가끔 뒤집혀 내용을 보여 줍니다",
   "Hand-picked videos from independent creators": "독립 크리에이터의 엄선된 영상",
   "Short reads, readable offline once opened": "짧은 글, 한 번 열면 오프라인에서도 읽을 수 있음",
+  "{0} min": "{0}분",
+  "By {0}": "글: {0}",
+  "Link to {0}": "{0} 링크",
 }
