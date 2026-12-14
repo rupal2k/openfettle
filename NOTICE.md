@@ -107,12 +107,18 @@ the **Apache License 2.0**, with the English model from
 WebAssembly core and model are shipped inside the app under `ocr/` unmodified. PDF text and page
 rendering use Mozilla's [**pdf.js**](https://github.com/mozilla/pdf.js) (Apache License 2.0).
 
-## Fonts (Poppins, Sora)
+## Fonts (Anticyclone, Poppins, Sora)
 
-The interface font is [**Poppins**](https://github.com/itfoundry/Poppins) by the Poppins Project
-Authors, under the **SIL Open Font License 1.1** (full text in `frontend/public/fonts/OFL.txt`). The
-Latin, Latin Extended and Devanagari subsets from Google Fonts are shipped unmodified in
-`frontend/public/fonts/`, so the app never requests fonts from Google.
+The interface font is [**Anticyclone**](https://longdesigns.gumroad.com/l/anticyclone) © 2023 Long
+Nguyen, under [**CC BY-SA 4.0**](https://creativecommons.org/licenses/by-sa/4.0/) (notice in
+`frontend/public/fonts/CC-BY-SA-Anticyclone.txt`). The variable font is shipped as
+`frontend/public/fonts/anticyclone-var.woff2`, converted from TTF to WOFF2 and otherwise unchanged.
+
+[**Poppins**](https://github.com/itfoundry/Poppins) by the Poppins Project Authors, under the **SIL
+Open Font License 1.1** (full text in `frontend/public/fonts/OFL.txt`), covers Hindi (Devanagari) and
+the numbers that must keep a fixed width (timers, steppers, number columns). The Latin, Latin Extended
+and Devanagari subsets from Google Fonts are shipped unmodified in `frontend/public/fonts/`, so the app
+never requests fonts from Google.
 
 The OpenFettle wordmark uses [**Sora**](https://github.com/sora-xor/sora-font) Bold by the Sora Project
 Authors, under the **SIL Open Font License 1.1** (full text in `frontend/public/fonts/OFL-Sora.txt`).
