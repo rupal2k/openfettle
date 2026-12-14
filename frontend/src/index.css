@@ -1168,8 +1168,8 @@ body.resting #startfab{bottom:calc(240px + var(--sab))}
 :root[data-theme="light"] .lab-band.high,:root[data-theme="light"] .lab-st.high{color:var(--lab-bad-ink)}
 :root[data-theme="light"] .lab-st.low{color:var(--lab-warn-ink)}
 
-/* The name OpenFettle, wherever it stands as the brand: always Sora Bold */
-.wordmark { font-family: 'Sora', var(--font, sans-serif); font-weight: 700; letter-spacing: 0; }
+/* The name OpenFettle, wherever it stands as the brand: always Anticyclone ExtraBold */
+.wordmark { font-family: 'Anticyclone', sans-serif; font-weight: 800; letter-spacing: 0; word-spacing: normal; }
 
 /* Anticyclone has no fixed-width digits: ticking timers, steppers and number columns keep Poppins so they do not jitter */
 .lrow .num,.timef,#timer .t,.efftbl .n,.bw-read,.bwin input{font-family:'Poppins',sans-serif;word-spacing:normal}

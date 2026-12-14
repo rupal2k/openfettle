@@ -328,7 +328,9 @@ OpenFettle builds on these open-source projects:
 - **[exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset)** by hasaneyldrm: exercise catalogue and animations.
 - **[getbased](https://github.com/elkimek/get-based)** by elkimek: blood-test markers, unit factors and the synthetic reference report used in tests (AGPL-3.0).
 - **[Tesseract.js](https://github.com/naptha/tesseract.js)** and **[pdf.js](https://github.com/mozilla/pdf.js)**: on-device OCR and PDF reading (Apache-2.0).
-- **[Poppins](https://github.com/itfoundry/Poppins)**: the interface font, bundled with the app (SIL OFL 1.1).
+- **[Anticyclone](https://longdesigns.gumroad.com/l/anticyclone)** by Long Nguyen: the interface font and the OpenFettle wordmark, bundled with the app ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)).
+- **[Poppins](https://github.com/itfoundry/Poppins)**: Hindi text and fixed-width numbers, bundled with the app (SIL OFL 1.1).
+- **[HS Luna Obscura](https://headspaceagency.gumroad.com/l/HS_LunaObscura)** by Headspace Agency: headings on the [website](https://openfettle.dpdns.org) (SIL OFL 1.1).
 
 Full notices are in [`NOTICE.md`](NOTICE.md).
 
