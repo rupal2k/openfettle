@@ -39,5 +39,16 @@
     "@vitejs/plugin-react": "^6.0.3",
     "vite": "^8.1.5",
     "vitest": "^4.1.10"
+  },
+  "overrides": {
+    "@capacitor/cli": {
+      "tar": "^8.1.10",
+      "rimraf": "^6.1.5",
+      "glob": "^15.0.9",
+      "minimatch": "^11.0.19"
+    },
+    "css-select": {
+      "css-what": "^8.1.0"
+    }
   }
 }
