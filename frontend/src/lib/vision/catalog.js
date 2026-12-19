@@ -9,7 +9,7 @@ export const RUNTIME_BYTES = 26_861_777
 
 export const MODELS = {
   food101: {
-    id: 'food101', label: 'Food-101 dish recognizer', task: 'image-classification',
+    id: 'food101', label: 'Recognise food from a photo', task: 'image-classification',
     repo: 'onnx-community/swin-finetuned-food101-ONNX', revision: 'e5e50bfc6425aa546f3b4421ca8bd79d0dd610b8',
     license: 'Apache-2.0', minMemoryGb: 1, overhead: 10_000,   // config.json + preprocessor_config.json
     dtype: { webgpu: { model: 'q4f16' }, wasm: { model: 'int8' } },

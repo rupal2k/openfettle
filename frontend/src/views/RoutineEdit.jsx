@@ -65,7 +65,7 @@ export default function RoutineEdit() {
       <SelectRow icon="bolt" iconTint="var(--acc)" title={t('Format')} sheetTitle={t('Format')}
         value={r.format || 'std'} onChange={v => update(s => { const x = s.routines.find(y => y.id === id); if (v === 'std') { delete x.format; delete x.cap } else { x.format = v; if (v === 'amrap' && !x.cap) x.cap = 600; if (v !== 'amrap') delete x.cap } })}
         options={[
-          { value: 'std', label: t('Standard'), subtitle: t('Rest after each set, or after each round of a superset.') },
+          { value: 'std', label: t('Standard'), subtitle: t('Rest after each set, or after each round of exercises done back to back.') },
           { value: 'tabata', label: 'Tabata', subtitle: t('Timed sets back to back with the rest after every one. The timer runs the block.') },
           { value: 'emom', label: 'EMOM', subtitle: t('Each timed set is one minute: do the reps, rest until the next starts.') },
           { value: 'amrap', label: 'AMRAP', subtitle: t('One clock for the block: as many rounds as you can, no rest timer.') }]} />
@@ -83,14 +83,14 @@ export default function RoutineEdit() {
       const ex = exOr(e.id)
       const linkedPrev = i > 0 && e.sg && r.ex[i - 1].sg === e.sg
       return <div key={i}>
-        {unitFirst.has(i) && <div className="ss-label"><Icon name="link" />{t(units.find(u => u[0] === i).length > 2 ? 'Circuit' : 'Superset')}</div>}
+        {unitFirst.has(i) && <div className="ss-label"><Icon name="link" />{t(units.find(u => u[0] === i).length > 2 ? 'One after another (circuit)' : 'Back to back (superset)')}</div>}
         <div className={'item' + (inSS.has(i) ? ' in-ss' : '')} onClick={() => {
           exConfigSheet(ex, e, cfg => edit(x => { x[i] = { id: x[i].id, sg: x[i].sg, ...cfg } }), () => edit(x => { x.splice(i, 1); cleanupSg(x) }), r)
         }}>
           <Thumb ex={ex} />
           <div className="grow"><div className="tt capitalize">{ex.n}</div><div className="ss">{exLine(e, S.unit)}</div></div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2, flex: 'none', alignItems: 'center' }}>
-            {i > 0 && <button className={'iconbtn' + (linkedPrev ? ' on-ss' : '')} title={t('Superset with exercise above')} style={{ width: 32, height: 28, borderRadius: 8, fontSize: 15 }} onClick={ev => { ev.stopPropagation(); toggleLink(i) }}><Icon name="link" /></button>}
+            {i > 0 && <button className={'iconbtn' + (linkedPrev ? ' on-ss' : '')} title={t('Do back to back with the exercise above (superset)')} style={{ width: 32, height: 28, borderRadius: 8, fontSize: 15 }} onClick={ev => { ev.stopPropagation(); toggleLink(i) }}><Icon name="link" /></button>}
             <div style={{ display: 'flex', gap: 2 }}>
               <button className="iconbtn" aria-label={t('Move up')} style={{ width: 28, height: 24, borderRadius: 7, fontSize: 12 }} onClick={ev => { ev.stopPropagation(); move(i, -1) }}><Icon name="chevronUp" /></button>
               <button className="iconbtn" aria-label={t('Move down')} style={{ width: 28, height: 24, borderRadius: 7, fontSize: 12 }} onClick={ev => { ev.stopPropagation(); move(i, 1) }}><Icon name="chevronDown" /></button>
@@ -114,7 +114,7 @@ export default function RoutineEdit() {
       </div>
     })()}
 
-    <div className="small dim row" style={{ margin: '10px 2px', gap: 5 }}><Icon name="link" style={{ fontSize: 13 }} />{t('Tap the link button on an exercise to superset it with the one above — you’ll do them back-to-back.')}</div>
+    <div className="small dim row" style={{ margin: '10px 2px', gap: 5 }}><Icon name="link" style={{ fontSize: 13 }} />{t('Tap the link button to do an exercise back to back with the one above, with no rest in between (a superset).')}</div>
     <Button variant="primary" onClick={() => exercisePicker(ex => exConfigSheet(ex, null, cfg => edit(x => { x.push({ id: ex.id, ...cfg }) }), null, r))} icon="plus">{t('Add exercise')}</Button>
     <div style={{ height: 10 }} />
     <Button variant="danger" onClick={() => confirmSheet({

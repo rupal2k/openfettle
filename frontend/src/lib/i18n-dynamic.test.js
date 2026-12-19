@@ -5,7 +5,7 @@
 import { describe, it, expect } from 'vitest'
 import fs from 'node:fs'
 import path from 'node:path'
-import { MUSCLE_NAME } from './muscles.js'
+import { MUSCLE_NAME, targetName } from './muscles.js'
 import * as F from './format.js'
 import * as P from './progression.js'
 import { MESSAGES } from './vision/errors.js'
@@ -45,7 +45,7 @@ export function dynamicKeys() {
   add(VIDEO_SECTIONS.map(([, name]) => name))   // video library sections
   add(REP_RULES.map(r => r.cue))   // camera rep counter cues
   for (const p of PLAN_TEMPLATES) add([p.name, p.badge, p.desc, ...p.routines.map(r => r.name)])
-  for (const e of Object.values(EXIDX)) add([e.bp, e.eq, e.tg])
+  for (const e of Object.values(EXIDX)) add([e.bp, e.eq, targetName(e.tg)])
   add(literalTable('nutrition-sheets.jsx', 'MEAL_LABEL'))
   for (const n of ['STATUS', 'TAGS', 'LEGEND']) add(literalTable('views/Labs.jsx', n))
   // t(cond ? 'a' : 'b') — both branches are UI text

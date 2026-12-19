@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
-import { DAYN, uid, exCount } from '../lib/format.js'
+import { DAYN, uid } from '../lib/format.js'
+import { routineSub } from '../lib/history.js'
 import { t } from '../lib/i18n.js'
 import { dayAssignSheet, loadStarterPlan, planToolsSheet, planCatalogSheet, planUploadSheet } from '../sheets.jsx'
 import { downloadSampleCSV } from '../lib/plan-upload.js'
@@ -46,7 +47,7 @@ export default function Plan() {
       </div>
       {S.routines.length ? <div className="list">{S.routines.map(r => <button key={r.id} type="button" className="item" onClick={() => nav('/plan/r/' + r.id)}>
         <span className="lrow-i"><Icon name={glyphOf(r.emoji)} /></span>
-        <div className="grow"><div className="tt">{r.name}</div><div className="ss">{exCount(r.ex.length)}</div></div>
+        <div className="grow"><div className="tt">{r.name}</div><div className="ss">{routineSub(r)}</div></div>
         <Icon name="chevronRight" className="chev" /></button>)}</div> : <>
         <div className="empty"><div className="ico"><Icon name="clipboard" /></div>{t('No routines yet.')}<br />{t('Create one, pick a template, or upload your own.')}</div>
         <Button variant="primary" icon="sparkles" onClick={planCatalogSheet}>{t('Choose a workout plan')}</Button>
