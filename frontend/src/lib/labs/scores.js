@@ -4,20 +4,21 @@
 
 const MGDL_CHOL = 38.67, MGDL_TG = 88.57
 
-const band = (label, level) => ({ label, level })   // level: 'good' | 'mid' | 'high' (text always shown)
+// level: 'good' | 'mid' | 'high' (text always shown); arg fills {0} in the translated label
+const band = (label, level, arg) => ({ label, level, arg })
 
 export const SCORES = [
   {
-    id: 'homaIR', name: 'HOMA-IR', what: 'Insulin resistance',
+    id: 'homaIR', name: 'Insulin resistance (HOMA-IR)', what: 'How hard your body works to keep blood sugar down',
     needs: ['diabetes.insulin', 'biochemistry.glucose'],
     calc: v => v['diabetes.insulin'] * v['biochemistry.glucose'] / 22.5,
     digits: 2, unit: '',
-    band: x => x < 1 ? band('Very insulin-sensitive', 'good') : x < 2.5 ? band('In the usual range', 'good') : band('Often read as insulin resistance', 'high'),
+    band: x => x < 1 ? band('Very insulin-sensitive', 'good') : x < 2.5 ? band('In the usual range', 'good') : band('Higher than usual: a sign of insulin resistance', 'high'),
     formula: 'Fasting insulin (µIU/mL) × fasting glucose (mmol/L) ÷ 22.5',
     source: 'Matthews DR et al., Diabetologia, 1985. The 2.5 cut-off is common but varies by population.'
   },
   {
-    id: 'tgHdl', name: 'TG/HDL ratio', what: 'Triglycerides to HDL',
+    id: 'tgHdl', name: 'Blood fat to good cholesterol (TG/HDL)', what: 'A higher ratio goes with more heart and blood sugar risk',
     needs: ['lipids.triglycerides', 'lipids.hdl'],
     calc: v => (v['lipids.triglycerides'] * MGDL_TG) / (v['lipids.hdl'] * MGDL_CHOL),
     digits: 2, unit: '',
@@ -26,29 +27,29 @@ export const SCORES = [
     source: 'Ratio in mg/dL (in mmol/L it is about 2.3 times smaller). Reference points vary between studies.'
   },
   {
-    id: 'apoRatio', name: 'ApoB/ApoA1', what: 'Atherogenic to protective particles',
+    id: 'apoRatio', name: 'Harmful to protective cholesterol particles (ApoB/ApoA1)', what: 'Particles that clog arteries versus those that protect them',
     needs: ['lipids.apoB', 'lipids.apoAI'],
     calc: v => v['lipids.apoB'] / v['lipids.apoAI'],
     digits: 2, unit: '',
     band: (x, { sex }) => {
       const cut = sex === 'female' ? 0.8 : 0.9
-      return x < cut ? band(`Below ${cut}`, 'good') : band(`${cut} or above: higher risk`, 'high')
+      return x < cut ? band('Below {0}', 'good', cut) : band('{0} or above: higher heart risk', 'high', cut)
     },
     formula: 'Apolipoprotein B ÷ apolipoprotein A-I',
     source: 'INTERHEART, Yusuf S et al., Lancet, 2004; cut-offs 0.9 (men) and 0.8 (women) from Walldius G & Jungner I, 2004.'
   },
   {
-    id: 'fib4', name: 'FIB-4', what: 'Liver scarring risk',
+    id: 'fib4', name: 'Liver scarring risk (FIB-4)', what: 'Uses age, liver enzymes and platelets',
     needs: ['biochemistry.ast', 'biochemistry.alt', 'hematology.platelets'], age: true,
     calc: (v, { age }) => age * v['biochemistry.ast'] / (v['hematology.platelets'] * Math.sqrt(v['biochemistry.alt'])),
     digits: 2, unit: '',
-    band: x => x < 1.3 ? band('Low risk of advanced scarring', 'good') : x <= 2.67 ? band('Indeterminate', 'mid') : band('High risk: worth a follow-up', 'high'),
+    band: x => x < 1.3 ? band('Low risk of advanced scarring', 'good') : x <= 2.67 ? band('Unclear: ask your doctor whether a liver scan makes sense', 'mid') : band('High risk: worth a follow-up', 'high'),
     note: ({ age }) => age < 35 ? 'Less reliable under 35.' : age > 65 ? 'Over 65 a lower cut-off of 2.0 is often used.' : '',
     formula: '(Age × AST) ÷ (platelets × √ALT)',
     source: 'Sterling RK et al., Hepatology, 2006; cut-offs 1.30 and 2.67 from Shah AG et al., 2009.'
   },
   {
-    id: 'nonHdl', name: 'Non-HDL cholesterol', what: 'All atherogenic cholesterol',
+    id: 'nonHdl', name: 'Non-HDL cholesterol', what: 'All the cholesterol that can clog arteries (everything except the good HDL)',
     needs: ['lipids.cholesterol', 'lipids.hdl'],
     calc: v => v['lipids.cholesterol'] - v['lipids.hdl'],
     digits: 2, unit: 'mmol/L', us: { unit: 'mg/dL', f: MGDL_CHOL, digits: 0 },
@@ -58,7 +59,7 @@ export const SCORES = [
     source: 'NCEP ATP III, 2001: the non-HDL goal is the LDL goal plus 30 mg/dL.'
   },
   {
-    id: 'homocysteine', name: 'Homocysteine', what: 'Methylation and vascular marker',
+    id: 'homocysteine', name: 'Homocysteine', what: 'High levels are linked to heart and blood vessel disease',
     needs: ['biochemistry.homocysteine'],
     calc: v => v['biochemistry.homocysteine'],
     digits: 1, unit: 'µmol/L',
@@ -67,7 +68,7 @@ export const SCORES = [
     source: 'Above 15 µmol/L is the usual definition of raised homocysteine (Refsum H et al., Annu Rev Med, 1998).'
   },
   {
-    id: 'omega3', name: 'Omega-3 Index', what: 'EPA + DHA in red cell membranes',
+    id: 'omega3', name: 'Omega-3 Index', what: 'How much omega-3 fat (EPA and DHA) is in your red blood cells',
     needs: ['fattyAcids.omega3Index'],
     calc: v => v['fattyAcids.omega3Index'],
     digits: 1, unit: '%',
@@ -110,8 +111,8 @@ export function labScores(values, ctx = {}) {
   const pa = phenoAge(values, ctx.age)
   if (pa != null) {
     const d = pa - ctx.age
-    out.push({ id: 'phenoAge', name: 'Biological age (PhenoAge)', what: 'Age the blood markers look like', value: pa, digits: 1, unit: 'years',
-      band: Math.abs(d) < 1 ? band('About your age', 'good') : d < 0 ? band(`${(-d).toFixed(1)} years younger`, 'good') : band(`${d.toFixed(1)} years older`, 'mid'),
+    out.push({ id: 'phenoAge', name: 'Biological age (PhenoAge)', what: 'The age your blood results look like', value: pa, digits: 1, unit: 'years',
+      band: Math.abs(d) < 1 ? band('About your age', 'good') : d < 0 ? band('{0} years younger', 'good', (-d).toFixed(1)) : band('{0} years older', 'mid', d.toFixed(1)),
       note: 'An estimate from nine routine markers. Most useful as a trend over time.',
       formula: 'Levine PhenoAge: albumin, creatinine, glucose, CRP, lymphocytes %, MCV, RDW, ALP, WBC and age',
       source: 'Levine ME et al., Aging (Albany NY), 2018.' })

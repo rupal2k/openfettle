@@ -34,10 +34,12 @@ export function dynamicKeys() {
   add(vals(MUSCLE_NAME)); add(vals(F.MONTHS)); add(vals(F.MONTHS_LONG)); add(vals(F.DAYS)); add(vals(F.DAYN))
   add(vals(P.POLICY_NAME)); add(vals(P.POLICY_DESC)); add(vals(MESSAGES)); add(Object.values(MODELS).map(m => m.label))
   add(Object.values(CATEGORIES).map(c => (typeof c === 'string' ? c : c.name || c.label)))
-  add(Object.values(MARKERS).map(m => m.name))
+  add(Object.values(MARKERS).map(m => m.name)); add(Object.values(MARKERS).map(m => m.about))
   for (const s of SCORES) add([s.name, s.what, s.formula, s.note])
   // self-checks whose wording is not fixed (WHO-5 and AUDIT-C stay in their validated English)
   for (const I of Object.values(INSTRUMENTS)) if (!I.verbatim) add([I.name, ...I.items.flatMap(it => [it.q, ...it.opts.map(o => o.label)])])
+  // biological age is built inside labScores(), outside the SCORES table
+  add([...read('lib/labs/scores.js').matchAll(/(?:name|what): '((?:\\'|[^'])*)'/g)].map(m => m[1].replace(/\\'/g, "'")))
   // band labels live inside each score's band() function
   add([...read('lib/labs/scores.js').matchAll(/band\('((?:\\'|[^'])*)'/g)].map(m => m[1].replace(/\\'/g, "'")))
   add(Object.values(DISHES).map(d => d.name))   // t(o.food.name) on the photo review
@@ -58,6 +60,8 @@ const packs = import.meta.glob('../locales/*.js', { eager: true })
 describe('translations of strings that reach t() through variables', () => {
   const keys = dynamicKeys()
   it('collects the tables', () => expect(keys.size).toBeGreaterThan(80))
+  it('every blood marker has a plain one-line description', () =>
+    expect(Object.entries(MARKERS).filter(([, m]) => !(m.about?.length > 0)).map(([k]) => k)).toEqual([]))
   // I18N_DUMP=<file> writes every language's gaps, for the translator
   if (process.env.I18N_DUMP) fs.writeFileSync(process.env.I18N_DUMP, JSON.stringify(Object.fromEntries(Object.entries(packs).map(([f, m]) => [path.basename(f, '.js'), [...keys].filter(k => !(k in m.default))])), null, 1))
   for (const [file, mod] of Object.entries(packs)) {

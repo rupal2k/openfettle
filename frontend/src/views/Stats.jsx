@@ -214,7 +214,7 @@ export default function Stats() {
     <button type="button" className="card lab-entry" onClick={() => nav('/labs')}>
       <span className="lrow-i" style={{ '--tint': 'var(--red)' }}><Icon name="heart" /></span>
       <span><b>{t('Blood tests')}</b><br /><span className="muted small">{(S.labs?.reports || []).length
-        ? t('{0} reports · charts and scores', S.labs.reports.length) : t('Import a lab report, read on this device')}</span></span>
+        ? t(S.labs.reports.length === 1 ? '1 report · charts and scores' : '{0} reports · charts and scores', S.labs.reports.length) : t('Import a lab report, read on this device')}</span></span>
       <Icon name="chevronRight" />
     </button>
     <SelfChecksStatsCard S={S} />
