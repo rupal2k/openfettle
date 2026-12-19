@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { tipsFor, flagsOf, activeMinutes, reasonsShown, sinceLast, WEEK_TARGET, MAX_TIPS } from './move.js'
+import { tipsFor, flagsOf, activeMinutes, reasonsShown, reasonFor, sinceLast, WEEK_TARGET, MAX_TIPS } from './move.js'
 
 const TODAY = '2026-11-26'
 const day = n => { const d = new Date(TODAY + 'T12:00:00'); d.setDate(d.getDate() - n); return d.toISOString().slice(0, 10) }
@@ -90,6 +90,24 @@ describe('reasonsShown', () => {
   it('other languages drop mental-health reasons until reviewed', () => {
     expect(reasonsShown(walk, 'hi')).toEqual(['diabetes'])
     expect(reasonsShown({ id: 'breathing', why: ['anxiety'] }, 'de')).toEqual([])
+  })
+})
+
+describe('reasonFor', () => {
+  const walk = { id: 'walk', why: ['mood', 'diabetes'] }
+  it('a check\'s own result gives that check\'s reason', () => {
+    expect(reasonFor(walk, 'en', 'idrs')).toBe('diabetes')
+    expect(reasonFor(walk, 'en', 'phq9')).toBe('mood')
+    expect(reasonFor({ id: 'walk', why: ['anxiety', 'diabetes'] }, 'en', 'gad7')).toBe('anxiety')
+  })
+  it('the hub, or a tip without that reason, gives the most serious one', () => {
+    expect(reasonFor(walk, 'en')).toBe('mood')
+    expect(reasonFor({ id: 'mobility', why: ['mood'] }, 'en', 'idrs')).toBe('mood')
+    expect(reasonFor(walk, 'en', 'ons4')).toBe('mood')
+  })
+  it('never gives a reason the language hides', () => {
+    expect(reasonFor(walk, 'hi', 'phq9')).toBe('diabetes')
+    expect(reasonFor({ id: 'breathing', why: ['anxiety'] }, 'de', 'gad7')).toBe(undefined)
   })
 })
 
