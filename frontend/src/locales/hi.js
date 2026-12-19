@@ -1026,6 +1026,7 @@ export default {
   'How much of your blood is made of red cells': 'आपके खून का कितना हिस्सा लाल कोशिकाएँ हैं',
   'Average size of your red blood cells': 'आपकी लाल रक्त कोशिकाओं का औसत आकार',
   'How much hemoglobin each red cell carries': 'हर लाल कोशिका में कितना हीमोग्लोबिन है',
+  'How concentrated the hemoglobin is inside your red cells': 'आपकी लाल रक्त कोशिकाओं के अंदर हीमोग्लोबिन कितना गाढ़ा है',
   'How much your red blood cells vary in size': 'आपकी लाल रक्त कोशिकाओं के आकार में कितना फ़र्क है',
   'Cells that help your blood clot': 'खून का थक्का बनाने में मदद करने वाली कोशिकाएँ',
   'Average size of your platelets': 'आपके प्लेटलेट्स का औसत आकार',

@@ -1026,6 +1026,7 @@ export default {
   'How much of your blood is made of red cells': '血液中红细胞所占的比例',
   'Average size of your red blood cells': '红细胞的平均大小',
   'How much hemoglobin each red cell carries': '每个红细胞携带多少血红蛋白',
+  'How concentrated the hemoglobin is inside your red cells': '红细胞内血红蛋白的浓度',
   'How much your red blood cells vary in size': '红细胞大小的差异程度',
   'Cells that help your blood clot': '帮助血液凝固的细胞',
   'Average size of your platelets': '血小板的平均大小',

@@ -1026,6 +1026,7 @@ export default {
   'How much of your blood is made of red cells': 'Jaką część krwi stanowią czerwone krwinki',
   'Average size of your red blood cells': 'Średnia wielkość twoich czerwonych krwinek',
   'How much hemoglobin each red cell carries': 'Ile hemoglobiny niesie każda czerwona krwinka',
+  'How concentrated the hemoglobin is inside your red cells': 'Jak bardzo stężona jest hemoglobina w twoich czerwonych krwinkach',
   'How much your red blood cells vary in size': 'Jak bardzo różnią się wielkością twoje czerwone krwinki',
   'Cells that help your blood clot': 'Komórki, które pomagają krwi krzepnąć',
   'Average size of your platelets': 'Średnia wielkość twoich płytek krwi',

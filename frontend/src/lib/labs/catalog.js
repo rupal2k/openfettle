@@ -117,7 +117,7 @@ const ABOUT = {
   'hematology.hematocrit': 'How much of your blood is made of red cells',
   'hematology.mcv': 'Average size of your red blood cells',
   'hematology.mch': RED_CELL_HB,
-  'hematology.mchc': RED_CELL_HB,
+  'hematology.mchc': 'How concentrated the hemoglobin is inside your red cells',
   'hematology.rdwcv': 'How much your red blood cells vary in size',
   'hematology.platelets': 'Cells that help your blood clot',
   'hematology.mpv': 'Average size of your platelets',

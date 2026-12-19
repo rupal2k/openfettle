@@ -1047,6 +1047,7 @@ export default {
   'How much of your blood is made of red cells': 'Wie viel deines Blutes aus roten Blutkörperchen besteht',
   'Average size of your red blood cells': 'Durchschnittliche Größe deiner roten Blutkörperchen',
   'How much hemoglobin each red cell carries': 'Wie viel Hämoglobin jedes rote Blutkörperchen trägt',
+  'How concentrated the hemoglobin is inside your red cells': 'Wie konzentriert das Hämoglobin in deinen roten Blutkörperchen ist',
   'How much your red blood cells vary in size': 'Wie stark deine roten Blutkörperchen in der Größe schwanken',
   'Cells that help your blood clot': 'Zellen, die bei der Blutgerinnung helfen',
   'Average size of your platelets': 'Durchschnittliche Größe deiner Blutplättchen',

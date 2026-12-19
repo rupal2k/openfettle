@@ -1026,6 +1026,7 @@ export default {
   'How much of your blood is made of red cells': 'Qué parte de tu sangre son glóbulos rojos',
   'Average size of your red blood cells': 'Tamaño medio de tus glóbulos rojos',
   'How much hemoglobin each red cell carries': 'Cuánta hemoglobina lleva cada glóbulo rojo',
+  'How concentrated the hemoglobin is inside your red cells': 'Qué tan concentrada está la hemoglobina dentro de tus glóbulos rojos',
   'How much your red blood cells vary in size': 'Cuánto varían de tamaño tus glóbulos rojos',
   'Cells that help your blood clot': 'Células que ayudan a coagular la sangre',
   'Average size of your platelets': 'Tamaño medio de tus plaquetas',

@@ -1026,6 +1026,7 @@ export default {
   'How much of your blood is made of red cells': 'Какую долю крови составляют эритроциты',
   'Average size of your red blood cells': 'Средний размер ваших эритроцитов',
   'How much hemoglobin each red cell carries': 'Сколько гемоглобина несёт каждый эритроцит',
+  'How concentrated the hemoglobin is inside your red cells': 'Насколько концентрирован гемоглобин внутри ваших эритроцитов',
   'How much your red blood cells vary in size': 'Насколько различаются по размеру ваши эритроциты',
   'Cells that help your blood clot': 'Клетки, которые помогают крови свёртываться',
   'Average size of your platelets': 'Средний размер ваших тромбоцитов',

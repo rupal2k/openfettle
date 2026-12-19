@@ -1026,6 +1026,7 @@ export default {
   'How much of your blood is made of red cells': 'Kanınızın ne kadarının alyuvarlardan oluştuğu',
   'Average size of your red blood cells': 'Alyuvarlarınızın ortalama büyüklüğü',
   'How much hemoglobin each red cell carries': 'Her alyuvarın taşıdığı hemoglobin miktarı',
+  'How concentrated the hemoglobin is inside your red cells': 'Alyuvarlarınızın içindeki hemoglobinin ne kadar yoğun olduğu',
   'How much your red blood cells vary in size': 'Alyuvarlarınızın boyutlarının ne kadar farklı olduğu',
   'Cells that help your blood clot': 'Kanın pıhtılaşmasına yardım eden hücreler',
   'Average size of your platelets': 'Trombositlerinizin ortalama büyüklüğü',

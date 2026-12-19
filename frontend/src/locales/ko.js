@@ -1026,6 +1026,7 @@ export default {
   'How much of your blood is made of red cells': '혈액 중 적혈구가 차지하는 비율',
   'Average size of your red blood cells': '적혈구의 평균 크기',
   'How much hemoglobin each red cell carries': '적혈구 하나에 든 헤모글로빈의 양',
+  'How concentrated the hemoglobin is inside your red cells': '적혈구 안 헤모글로빈의 농도',
   'How much your red blood cells vary in size': '적혈구 크기가 얼마나 제각각인지',
   'Cells that help your blood clot': '피가 굳도록 돕는 세포',
   'Average size of your platelets': '혈소판의 평균 크기',
