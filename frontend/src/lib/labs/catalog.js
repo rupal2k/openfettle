@@ -10,8 +10,8 @@
 const m = (cat, name, unit, aliases, alt = [], extra = {}) => ({ cat, name, unit, aliases, alt, ...extra })
 
 export const CATEGORIES = {
-  hematology: 'Blood count', differential: 'White cell differential', biochemistry: 'Chemistry',
-  electrolytes: 'Electrolytes', proteins: 'Proteins and inflammation', lipids: 'Lipids', iron: 'Iron',
+  hematology: 'Blood count', differential: 'White cell types', biochemistry: 'Kidney, liver and blood sugar',
+  electrolytes: 'Body salts and minerals', proteins: 'Proteins and inflammation', lipids: 'Cholesterol and blood fats', iron: 'Iron',
   thyroid: 'Thyroid', vitamins: 'Vitamins', diabetes: 'Blood sugar', hormones: 'Hormones', fattyAcids: 'Fatty acids'
 }
 
@@ -105,6 +105,88 @@ export const MARKERS = {
 
   'fattyAcids.omega3Index': m('fattyAcids', 'Omega-3 Index', '%', ['omega 3 index', 'omega3 index'])
 }
+
+// One plain line per marker, shown under its name. Neutral, short, no diagnosis.
+const LIVER = 'Liver enzyme: high values can mean the liver is under strain'
+const RED_CELL_HB = 'How much hemoglobin each red cell carries'
+const THYROID_AB = 'Antibodies that can attack the thyroid'
+const ABOUT = {
+  'hematology.wbc': 'Cells that fight infection',
+  'hematology.rbc': 'Cells that carry oxygen around your body',
+  'hematology.hemoglobin': 'The protein in red cells that carries oxygen',
+  'hematology.hematocrit': 'How much of your blood is made of red cells',
+  'hematology.mcv': 'Average size of your red blood cells',
+  'hematology.mch': RED_CELL_HB,
+  'hematology.mchc': RED_CELL_HB,
+  'hematology.rdwcv': 'How much your red blood cells vary in size',
+  'hematology.platelets': 'Cells that help your blood clot',
+  'hematology.mpv': 'Average size of your platelets',
+  'hematology.pdw': 'How much your platelets vary in size',
+  'hematology.pct': 'How much of your blood is made of platelets',
+  'differential.neutrophils': 'White cells that fight bacterial infections',
+  'differential.lymphocytes': 'White cells that fight viruses and make antibodies',
+  'differential.monocytes': 'White cells that clear germs and dead cells',
+  'differential.eosinophils': 'White cells involved in allergies and parasites',
+  'differential.basophils': 'White cells involved in allergic reactions',
+  'differential.neutrophilsPct': 'Share of your white cells that are neutrophils',
+  'differential.lymphocytesPct': 'Share of your white cells that are lymphocytes',
+  'differential.monocytesPct': 'Share of your white cells that are monocytes',
+  'differential.eosinophilsPct': 'Share of your white cells that are eosinophils',
+  'differential.basophilsPct': 'Share of your white cells that are basophils',
+  'biochemistry.glucose': 'Your blood sugar at the time of the test',
+  'biochemistry.urea': 'Waste product your kidneys clear from the blood',
+  'biochemistry.creatinine': 'Muscle waste product; shows how well your kidneys work',
+  'biochemistry.egfr': 'How well your kidneys filter blood',
+  'biochemistry.uricAcid': 'Waste product; high levels can cause gout',
+  'biochemistry.bilirubinTotal': 'Yellow pigment from old red cells, cleared by the liver',
+  'biochemistry.ast': LIVER,
+  'biochemistry.alt': LIVER,
+  'biochemistry.alp': 'Enzyme from the liver and bones',
+  'biochemistry.ggt': LIVER,
+  'biochemistry.ldh': 'Enzyme released when cells are damaged',
+  'biochemistry.homocysteine': 'High levels are linked to heart and blood vessel disease',
+  'electrolytes.sodium': 'Salt that keeps your body’s water in balance',
+  'electrolytes.potassium': 'Mineral that keeps your heart and muscles working',
+  'electrolytes.chloride': 'Salt that works with sodium to balance body fluids',
+  'electrolytes.calciumTotal': 'Mineral for bones, muscles and nerves',
+  'electrolytes.phosphorus': 'Mineral that works with calcium for bones and energy',
+  'electrolytes.magnesium': 'Mineral for muscles, nerves and heart rhythm',
+  'proteins.totalProtein': 'All the protein in your blood',
+  'proteins.albumin': 'Main blood protein, made by the liver',
+  'proteins.hsCRP': 'Inflammation in the body',
+  'proteins.crp': 'Inflammation or infection in the body',
+  'lipids.cholesterol': 'All the cholesterol in your blood',
+  'lipids.triglycerides': 'The main type of fat in your blood',
+  'lipids.hdl': 'The “good” cholesterol, which helps clear cholesterol away',
+  'lipids.ldl': 'The “bad” cholesterol that can clog arteries',
+  'lipids.nonHdl': 'All the cholesterol that can clog arteries (everything except the good HDL)',
+  'lipids.apoAI': 'Main protein in good (HDL) cholesterol particles',
+  'lipids.apoB': 'Counts the particles that can clog arteries',
+  'lipids.lpA': 'Inherited cholesterol particle; high levels raise heart risk',
+  'iron.iron': 'Iron in your blood right now',
+  'iron.ferritin': 'Your body’s iron stores',
+  'iron.transferrin': 'Protein that carries iron in the blood',
+  'iron.tibc': 'How much iron your blood could carry',
+  'iron.transferrinSat': 'How full your iron carriers are',
+  'thyroid.tsh': 'Thyroid control hormone: high can mean an underactive thyroid',
+  'thyroid.ft4': 'Main thyroid hormone',
+  'thyroid.ft3': 'Active thyroid hormone',
+  'thyroid.tpoAb': THYROID_AB,
+  'thyroid.tgAb': THYROID_AB,
+  'vitamins.vitaminD': 'Your vitamin D level, needed for strong bones',
+  'vitamins.vitaminB12': 'Vitamin for nerves and making red blood cells',
+  'vitamins.folate': 'B vitamin for making new cells, including red cells',
+  'diabetes.hba1c': 'Your average blood sugar over the last 2 to 3 months',
+  'diabetes.insulin': 'Hormone that moves sugar from the blood into cells',
+  'diabetes.cPeptide': 'Shows how much insulin your body makes',
+  'diabetes.fructosamine': 'Your average blood sugar over the last 2 to 3 weeks',
+  'diabetes.homaIR': 'How hard your body works to keep blood sugar down',
+  'hormones.testosterone': 'Main male sex hormone, also present in women',
+  'hormones.shbg': 'Protein that carries sex hormones in the blood',
+  'hormones.estradiol': 'Main female sex hormone, also present in men',
+  'fattyAcids.omega3Index': 'How much omega-3 fat (EPA and DHA) is in your red blood cells'
+}
+for (const [k, a] of Object.entries(ABOUT)) MARKERS[k].about = a
 
 // Lower-case words only: "Bilirubin, Total" and "bilirubin total" compare equal.
 export const norm = s => String(s).toLowerCase().replace(/µ|μ/g, 'u').replace(/%/g, ' % ')

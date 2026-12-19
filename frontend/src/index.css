@@ -1158,7 +1158,9 @@ body.resting #startfab{bottom:calc(240px + var(--sab))}
 .lab-date{display:flex;align-items:center;gap:10px;font-weight:600;margin:6px 0 4px}
 .lab-date input{min-height:40px;padding:6px 10px;border-radius:10px;border:var(--hair) solid var(--sep);background:var(--surface-2);color:var(--label);font:inherit}
 .lab-more{display:flex;align-items:center;gap:6px;color:var(--acc-ink);font-weight:600;min-height:44px;background:none}
-.lab-units{margin-bottom:16px}
+.lab-units{margin-bottom:4px}
+.lab-units-hint{margin:0 0 16px;text-align:center}
+.lab-st.in{color:var(--green);background:color-mix(in srgb,var(--green) 14%,transparent)}
 .lab-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .lab-reading{padding:8px 0 4px}
 .lab-reading h3{margin:0 0 14px}
@@ -1178,6 +1180,7 @@ body.resting #startfab{bottom:calc(240px + var(--sab))}
 :root[data-theme="light"] .lab-band.mid{color:var(--lab-warn-ink)}
 :root[data-theme="light"] .lab-band.high,:root[data-theme="light"] .lab-st.high{color:var(--lab-bad-ink)}
 :root[data-theme="light"] .lab-st.low{color:var(--lab-warn-ink)}
+:root[data-theme="light"] .lab-st.in{color:var(--lab-ok-ink)}
 
 /* The name OpenFettle, wherever it stands as the brand: always Anticyclone ExtraBold */
 .wordmark { font-family: 'Anticyclone', sans-serif; font-weight: 800; letter-spacing: 0; word-spacing: normal; }
