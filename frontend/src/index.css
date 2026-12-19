@@ -1138,7 +1138,7 @@ body.resting #startfab{bottom:calc(240px + var(--sab))}
 .lab-st.low{color:var(--orange);background:color-mix(in srgb,var(--orange) 16%,transparent)}
 .lab-band{font-size:12px;font-weight:600}
 .lab-band.good{color:var(--green)} .lab-band.mid{color:var(--orange)} .lab-band.high{color:var(--red)}
-.lab-score .lrow-v{text-align:right;line-height:1.35}
+.lab-score .lrow-v{text-align:right;line-height:1.35;white-space:normal;max-width:45%}  /* long plain-language bands wrap here, not squeeze the score name */
 .lab-score-d{padding:0 14px 12px;display:grid;gap:4px;color:var(--label-2)}
 .lab-list{display:grid;gap:2px;margin:8px 0}
 /* Save/Cancel stay on screen below a long list: sticky to the sheet's bottom edge (past its padding) */
