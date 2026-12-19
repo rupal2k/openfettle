@@ -43,7 +43,7 @@ const SRC = path.join(R, 'assets/icon-source.png'), BG = '#0d1117'
   }
   // README / social banner
   const W = 1440, H = 480, ic = await sharp(master).resize(300, 300).png().toBuffer()
-  // the name is always Sora Bold: outlined in assets/wordmark.svg (from scripts' Sora subset), placed as an image
+  // the name is always Anticyclone ExtraBold: outlined in assets/wordmark.svg (wght 800 instance), placed as an image
   const wm = await sharp(fs.readFileSync(path.join(R, 'assets/wordmark.svg')), { density: 300 }).resize({ width: 700 }).png().toBuffer()
   const txt = Buffer.from(`<svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">
     <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a3e635"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>

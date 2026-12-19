@@ -45,3 +45,11 @@ export const localTZ = () => { try { return Intl.DateTimeFormat().resolvedOption
 
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7)
 export const ACCENTS = { openfit: '#a3e635', cyan: '#22d3ee', mint: '#63E6E2', vfit: '#F15162', sunrise: '#FF9D57', sky: '#0a84ff', orange: '#ff9f0a', violet: '#bf5af2', pink: '#ff375f', red: '#FF453A', gold: '#ffd60a' }
+
+// Black or white text, whichever has the higher contrast on an rgb() colour (library tiles)
+const lin = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 }
+export function tileInk(rgb) {
+  const [r, g, b] = (String(rgb).match(/[\d.]+/g) || [0, 0, 0]).map(Number)
+  const L = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+  return (L + 0.05) / 0.05 >= 1.05 / (L + 0.05) ? '#0c0e12' : '#fff'
+}

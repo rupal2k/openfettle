@@ -1,0 +1,8 @@
+/* Interface font, served locally: Anticyclone, one variable file, weights 300-800 (CC BY-SA 4.0, see CC-BY-SA-Anticyclone.txt). */
+@font-face {
+  font-family: 'Anticyclone';
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url(anticyclone-var.woff2) format('woff2');
+}

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
-import { effectiveRoutine, effectiveRoutineId, streakWeeks, lastBW, setsDoneActive, showWindDown } from '../lib/history.js'
+import { effectiveRoutine, effectiveRoutineId, streakWeeks, lastBW, setsDoneActive } from '../lib/history.js'
 import { checkinDue } from '../lib/checkin.js'
 import { fmtNum, fmtDate, todayISO, isoOf, weekKey, DAYS } from '../lib/format.js'
 import { t, dateLocale } from '../lib/i18n.js'
@@ -79,17 +79,6 @@ export default function Home() {
       <span className="hero-cta">{S.active ? t('Resume') : routine ? t('Start') : <Icon name="plus" />}</span>
     </button>
 
-    {showWindDown(S, today) && (
-      <button type="button" className="card tappable wind-card" onClick={windDownSheet} aria-label={t('Wind down')}>
-        <span className="lrow-i" style={{ '--tint': 'var(--indigo)' }}><Icon name="moon" /></span>
-        <span className="wind-m">
-          <span className="wind-t">{t('Wind down')}</span>
-          <span className="muted small">{checkinDue(S, today) ? t('End-of-day check-in') : t('Mix noise, fire, water and night sounds to help you rest')}</span>
-        </span>
-        <Icon name="chevronRight" className="chev" />
-      </button>
-    )}
-    {!S.active && <SelfChecksHomeCard S={S} />}
 
     <div className="card">
       <div className="row between" style={{ marginBottom: 8 }}>
@@ -163,5 +152,17 @@ export default function Home() {
         <Icon name="calendar" className="chev" style={{ fontSize: 20 }} />
       </div>
     </div>
+
+    {!S.active && (
+      <button type="button" className="card tappable wind-card" onClick={windDownSheet} aria-label={t('Wind down')}>
+        <span className="lrow-i" style={{ '--tint': 'var(--indigo)' }}><Icon name="moon" /></span>
+        <span className="wind-m">
+          <span className="wind-t">{t('Wind down')}</span>
+          <span className="muted small">{checkinDue(S, today) ? t('End-of-day check-in') : t('Mix noise, fire, water and night sounds to help you rest')}</span>
+        </span>
+        <Icon name="chevronRight" className="chev" />
+      </button>
+    )}
+    {!S.active && <SelfChecksHomeCard S={S} />}
   </div>
 }

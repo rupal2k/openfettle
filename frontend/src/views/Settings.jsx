@@ -201,6 +201,9 @@ export default function Settings() {
           onChange={v => update(s => { s.body = v })}
         />
       </Row>
+      <Row icon="play" iconTint="var(--acc)" title={t('Moving tiles')} subtitle={t('Library tiles flip now and then to show what is inside')}>
+        <Switch aria-label={t('Moving tiles')} checked={S.liveTiles !== false} onChange={v => update(s => { s.liveTiles = v })} />
+      </Row>
       <div className="lrow" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 12, paddingTop: 13, paddingBottom: 14 }}>
         <span className="lrow-t">{t('Accent color')}</span>
         <div className="swatches">

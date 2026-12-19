@@ -19,8 +19,8 @@ export default function Library() {
   const [bp, setBp] = useState('')
   const [eq, setEq] = useState('')
   const [shown, setShown] = useState(40)
-  // Exercises | Videos, remembered for the session (Back from a video lands on the same view)
-  const [tab, setTabState] = useState(() => { try { return sessionStorage.getItem('lib-tab') === 'videos' ? 'videos' : 'ex' } catch { return 'ex' } })
+  // Exercises | Videos | Articles, remembered for the session (Back from a video lands on the same view)
+  const [tab, setTabState] = useState(() => { try { const v = sessionStorage.getItem('lib-tab'); return v === 'videos' || v === 'articles' ? v : 'ex' } catch { return 'ex' } })
   const setTab = v => { setTabState(v); try { sessionStorage.setItem('lib-tab', v) } catch { /* private mode */ } }
   const ql = q.toLowerCase().trim()
   const base = allExercises(S).filter(e => (!bp || e.bp === bp) && matchesQuery(e, ql))
@@ -31,11 +31,11 @@ export default function Library() {
 
   return <>
     {/* the tab is the Library: exercises and videos; the subtitle follows the switch */}
-    <div className="hdr"><div><h1>{t('Library')}</h1><div className="sub">{tab === 'videos' ? t('Hand-picked videos from YouTube creators') : t('{0} exercises with animations', EXDB.length)}</div></div></div>
+    <div className="hdr"><div><h1>{t('Library')}</h1><div className="sub">{tab === 'videos' ? t('Hand-picked videos from independent creators') : tab === 'articles' ? t('Short reads, readable offline once opened') : t('{0} exercises with animations', EXDB.length)}</div></div></div>
     <Segmented className="seg-range" value={tab} onChange={setTab}
-      options={[{ value: 'ex', label: t('Exercises') }, { value: 'videos', label: t('Videos') }]} />
+      options={[{ value: 'ex', label: t('Exercises') }, { value: 'videos', label: t('Videos') }, { value: 'articles', label: t('Articles') }]} />
     <div style={{ height: 10 }} />
-    {tab === 'videos' ? <Videos /> : <>
+    {tab !== 'ex' ? <Videos kind={tab === 'articles' ? 'article' : 'video'} /> : <>
     <div className="search" style={{ marginBottom: 10 }}><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
       <input className="input" placeholder={t('Search…')} aria-label={t('Search exercises')} value={q} onChange={e => { setQ(e.target.value); setShown(40) }} /></div>
     {/* ready-made workouts start here too, not only from the Plan screen */}

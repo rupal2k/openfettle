@@ -47,10 +47,11 @@ Run on a real device with the **signed release APK**, installed over the previou
 - [ ] Camera rep counter (English UI; `16-repcam --with camera`): "Count reps" only on listed exercises with an open set; first use offers the 24 MB download, Cancel works, download verifies; camera + skeleton start; nobody in view → "Step back"; Delete the download → offered again; Back releases the camera; nothing sent but the pinned jsDelivr files
 - [ ] Camera rep counter with a person (manual): 5 side-on push-ups or squats count 5, a shallow rep gets the cue and the low double tone, mute works, "Use 5 reps" fills the open set without ticking it, then "Did the count match?"
 
-## 6. Library (exercises and videos)
+## 6. Library (exercises, videos and articles)
 - [ ] Search and body-part/equipment filters; detail sheet animation; add to routine; custom exercise
 - [ ] "Ready-made workouts" chips open the plan catalogue
 - [ ] Videos (Library → Videos): list loads with thumbnails, chips filter, a tap plays the video in the in-app browser window and its close button and Back both return to Videos, offline shows the cached list (or the "needs the internet" message on a fresh install), no request to youtube.com or ytimg.com before a tap
+- [ ] Articles (Library → Articles): list loads with topic chips, an article opens in the reader with its lists and numbered steps, links open outside the app, Back closes the reader, an opened article still reads offline; Featured items show on top when the list has some; a quiz (when an item has one) marks each answer, shows the score, and the best score shows on the item
 
 ## 7. My Stats and History
 - [ ] Muscle map (incl. hard-sets mode), effort card, heatmap, body weight, exercise curves render with data and when empty
