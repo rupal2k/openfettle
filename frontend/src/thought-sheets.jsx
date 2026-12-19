@@ -65,7 +65,7 @@ function Record({ close }) {
     ui().toast(r.before != null && r.after != null ? t('Saved. Feeling: {0} → {1}', r.before, r.after) : t('Saved'))
   }
   return <>
-    <h3>{t('Thought record')}</h3>
+    <h3>{t('Untangle a worrying thought')}</h3>
     {resumed && <div className="card small row" style={{ margin: '8px 0', gap: 8, justifyContent: 'space-between', alignItems: 'center' }}>
       <span>{t('What you wrote is kept until you save it.')}</span>
       <Button variant="plain" size="sm" style={{ flex: 'none', whiteSpace: 'nowrap' }} onClick={restart}>{t('Start again')}</Button>
@@ -129,7 +129,7 @@ function AllRecords() {
 export function ThoughtTools() {
   const list = [...(useStore(s => s.S.thoughts) || [])].reverse()
   return <Section title={t('Tools')}>
-    <Row icon="pencil" iconTint="var(--teal)" title={t('Thought record')} subtitle={t('A CBT exercise for an upsetting thought · 5 min')} accessory="chevron" onClick={() => ui().openSheet(close => <Record close={close} />)} />
+    <Row icon="pencil" iconTint="var(--teal)" title={t('Untangle a worrying thought')} subtitle={t('A CBT exercise · 5 min')} accessory="chevron" onClick={() => ui().openSheet(close => <Record close={close} />)} />
     {list.slice(0, 3).map(recordRow)}
     {list.length > 3 && <Row title={t('All thought records ({0})', list.length)} accessory="chevron" onClick={() => ui().openSheet(() => <AllRecords />)} />}
   </Section>

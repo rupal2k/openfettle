@@ -16,7 +16,7 @@ import { confirmSheet, beginWorkout, addPlanRoutines, walkRoutine, windDownSheet
 import { isCardio } from './lib/exercises.js'
 import { lastBW } from './lib/history.js'
 import { breathingSheet } from './checkin-sheets.jsx'
-import { tipsFor, flagsOf, reasonsShown, sinceLast } from './lib/move.js'
+import { tipsFor, flagsOf, reasonFor, sinceLast } from './lib/move.js'
 import { nav } from './lib/nav.js'
 import { Button, Segmented, Section, Row, NumberField } from './components/ui.jsx'
 import Icon from './components/Icon.jsx'
@@ -33,21 +33,46 @@ const drafts = {}
 onClearDrafts(() => { for (const k in drafts) delete drafts[k] })
 const usePrivate = () => useEffect(() => { privacyScreen(true); return () => privacyScreen(false) }, [])
 
-const ABOUT = { who5: () => t('Wellbeing over the last two weeks · 2 min'), phq9: () => t('Low mood over the last two weeks · 2 min'), gad7: () => t('Anxiety over the last two weeks · 1 min'), asrs: () => t('Adult ADHD signs over the last 6 months · 2 min'), auditc: () => t('Alcohol · 1 min'), ons4: () => t('Life satisfaction, happiness and anxiety · 1 min'), lonely: () => t('Loneliness · 1 min'), cfpb: () => t('Money worries and financial security · 1 min'), bigfive: () => t('Personality: the Big Five traits · 3 min'), idrs: () => t('Type 2 diabetes risk · 1 min · made for people of Indian origin'), epds: () => t('Mood after having a baby, over the last 7 days · 2 min') }
+// Plain names first; the official name follows in small print (short here, in full on the result)
+const TITLE = { who5: () => t('Wellbeing check'), ons4: () => t('Life satisfaction'), lonely: () => t('Loneliness'), bigfive: () => t('Your personality'), cfpb: () => t('Money worries'), phq9: () => t('Low mood check'), gad7: () => t('Anxiety check'), asrs: () => t('ADHD signs in adults'), auditc: () => t('Alcohol check'), idrs: () => t('Diabetes risk'), epds: () => t('Mood after having a baby') }
+const CODE = { who5: () => 'WHO-5', ons4: () => 'ONS4', lonely: () => t('3 questions'), bigfive: () => 'Big Five (Mini-IPIP)', cfpb: () => t('CFPB scale'), phq9: () => 'PHQ-9', gad7: () => 'GAD-7', asrs: () => t('ASRS screener'), auditc: () => 'AUDIT-C', idrs: () => t('Indian Diabetes Risk Score'), epds: () => 'EPDS' }
+const MINUTES = { who5: 2, ons4: 1, lonely: 1, bigfive: 3, cfpb: 1, phq9: 2, gad7: 1, asrs: 2, auditc: 1, idrs: 1, epds: 2 }
+const ABOUT = inst => CODE[inst]() + ' · ' + t('{0} min', MINUTES[inst]) + (inst === 'idrs' ? ' · ' + t('made for people of Indian origin') : '')
 const REGION_OPTS = () => [['in', t('India')], ['na', t('US or Canada')], ['eu', t('Europe or UK')], ['intl', t('Elsewhere')]]
 function RegionChips({ value, onChange, labelledBy }) {
   return <div className="chips" role="group" aria-labelledby={labelledBy} aria-label={labelledBy ? undefined : t('Where you live')} style={{ flexWrap: 'wrap', overflowX: 'visible' }}>
     {REGION_OPTS().map(([v, label]) => <button key={v} type="button" className={'chip nocap' + (value === v ? ' on' : '')} aria-pressed={value === v} onClick={() => onChange(v)}>{label}</button>)}
   </div>
 }
-const nameOf = inst => INSTRUMENTS[inst].verbatim ? INSTRUMENTS[inst].name : t(INSTRUMENTS[inst].name)
-const scoreLine = e => e.inst === 'bigfive' ? t('Personality profile') : e.inst === 'ons4' ? t('Life satisfaction: {0} out of 10', shown(e)) : t('{0} out of {1}', shown(e), e.inst === 'who5' ? 100 : INSTRUMENTS[e.inst].max)
+const nameOf = inst => INSTRUMENTS[inst].verbatim ? INSTRUMENTS[inst].name : t(INSTRUMENTS[inst].name)   // the official name
+const titleOf = inst => TITLE[inst]()
+const scoreLine = e => {
+  if (e.inst === 'bigfive') return t('Personality profile')
+  if (e.inst === 'ons4') return t('Life satisfaction: {0} out of 10 · higher is better', shown(e))
+  const max = e.inst === 'who5' ? 100 : INSTRUMENTS[e.inst].max
+  return INSTRUMENTS[e.inst].better === 'up' ? t('{0} out of {1} · higher is better', shown(e), max) : t('{0} out of {1} · lower is better', shown(e), max)
+}
+// Lists ("Last: ..." and Your results) give the band in words; checks without bands keep the number
+const LOW_SIGNS = { minimal: () => t('Few or no signs'), mild: () => t('Mild signs'), moderate: () => t('Moderate signs'), modsevere: () => t('Fairly severe signs'), severe: () => t('Severe signs') }
+const BAND_WORD = {
+  phq9: LOW_SIGNS, gad7: LOW_SIGNS,
+  who5: { low: () => t('Lower than usual'), ok: () => t('Usual range') },
+  idrs: { low: () => t('Low risk'), moderate: () => t('Moderate risk'), high: () => t('High risk') },
+  auditc: { over: () => t('Risky range'), under: () => t('Below risky range'), none: () => t('No alcohol') },
+  asrs: { consistent: () => t('Points to ADHD signs'), under: () => t('Few ADHD signs') },
+  epds: { below: () => t('Below the cut-off'), possible: () => t('Possible depression'), likely: () => t('Likely depression') },
+}
+const listLine = e => BAND_WORD[e.inst]?.[band(e).code]?.() || scoreLine(e)
+// a list row for a check taken: "PHQ-9 · Due · Last: 17 Dec · Mild signs"
+const lastLine = (e, due) => CODE[e.inst]() + ' · ' + (due ? t('Due') + ' · ' : '') + t('Last: {0} · {1}', fmtDate(e.d), listLine(e))
+const Official = ({ inst }) => <div className="small dim" style={{ marginTop: -4, marginBottom: 6 }}>{nameOf(inst)}</div>
+// [plain name, official trait name, what it means]
 const TRAIT_TEXT = {
-  E: () => [t('Extraversion'), t('Higher: outgoing and talkative. Lower: quieter and more reserved.')],
-  A: () => [t('Agreeableness'), t('Higher: warm and caring towards others. Lower: more detached and matter-of-fact.')],
-  C: () => [t('Conscientiousness'), t('Higher: organised and quick to get things done. Lower: more relaxed about order and plans.')],
-  S: () => [t('Emotional stability'), t('Higher: calm and even. Lower: moods shift more and upsets come more easily.')],
-  I: () => [t('Intellect or imagination'), t('Higher: imaginative and drawn to ideas. Lower: more down-to-earth and practical.')],
+  E: () => [t('Outgoing'), t('Extraversion'), t('Higher: outgoing and talkative. Lower: quieter and more reserved.')],
+  A: () => [t('Warm and cooperative'), t('Agreeableness'), t('Higher: warm and caring towards others. Lower: more detached and matter-of-fact.')],
+  C: () => [t('Organised'), t('Conscientiousness'), t('Higher: organised and quick to get things done. Lower: more relaxed about order and plans.')],
+  S: () => [t('Calm under stress'), t('Emotional stability'), t('Higher: calm and even. Lower: moods shift more and upsets come more easily.')],
+  I: () => [t('Curious and imaginative'), t('Intellect or imagination'), t('Higher: imaginative and drawn to ideas. Lower: more down-to-earth and practical.')],
 }
 const ONS_NAMES = () => [t('Life satisfaction'), t('Worthwhile'), t('Happiness'), t('Anxiety')]
 const LINKS = {
@@ -165,7 +190,7 @@ function Tips({ hub, fresh, only, inst }) {
   const hf = flagsOf(taken.filter(e => !shownHere(e)), todayISO())
   if (hf.mood || hf.anxiety || hf.alcohol || hf.diabetes || hf.severe) res.tips = res.tips.filter(x => !x.why.every(w => w === 'fine'))
   const cards = res.tips.filter(x => !hidden.includes(x.id)).map(x => {
-    const why = reasonsShown(x, lang)[0]
+    const why = reasonFor(x, lang, hub ? null : inst)
     return why && { tip: x, reason: why, ...tipCard(x, why, res.minutes, () => ui().closeAll()) }
   }).filter(c => c && c.title)
   // counted once per result just taken that shows suggestions; asked on the second
@@ -227,12 +252,12 @@ function SelfChecks() {
     <h3>{t('Self-checks')}</h3>
     <div className="muted small" style={{ marginBottom: 12 }}>{t('Short questionnaires that doctors and researchers use. They can point to something worth checking; they can’t diagnose anything. Your answers stay on this phone.')}</div>
     <Tips hub only="plain" />
-    {[['well', t('Wellbeing'), t('About how life is going. No health questions.')], ['health', t('Health screeners'), health ? null : t('Questionnaires about mood, anxiety, ADHD, alcohol and diabetes risk. Hidden until you choose to show them.')]].map(([g, title, footer]) => <Section key={g} title={title} footer={footer}>
+    {[['well', t('Wellbeing'), t('About how life is going. No health questions.')], ['health', t('Health checks'), health ? null : t('Questionnaires about mood, anxiety, ADHD, alcohol and diabetes risk. Hidden until you choose to show them.')]].map(([g, title, footer]) => <Section key={g} title={title} footer={footer}>
       {/* one row whose title switches, so keyboard and screen-reader focus stays on it */}
-      {g === 'health' && <Row key="health-toggle" title={health ? t('Hide health screeners') : t('Show health screeners')} onClick={() => setHealth(!health)} />}
+      {g === 'health' && <Row key="health-toggle" title={health ? t('Hide health checks') : t('Show health checks')} onClick={() => setHealth(!health)} />}
       {shownIds.filter(inst => INSTRUMENTS[inst].group === g).map(inst => {
         const last = lastOf(list, inst), due = dueOn(list, inst, today)
-        return <Row key={inst} title={nameOf(inst)} subtitle={(due ? t('Due') + ' · ' : '') + (last ? t('Last: {0} · {1}', fmtDate(last.d), scoreLine(last)) : ABOUT[inst]())}
+        return <Row key={inst} title={titleOf(inst)} subtitle={last ? lastLine(last, due) : (due ? t('Due') + ' · ' : '') + ABOUT(inst)}
           accessory="chevron" onClick={() => takeSheet(inst)} />
       })}
     </Section>)}
@@ -250,7 +275,7 @@ function SelfChecks() {
     </Section>
     <Section title={t('Your results')} footer={t('Results stay on this phone. They are included in Export backup.')}>
       {!results.length && <div className="small muted" style={{ padding: '12px 14px' }}>{t('No results yet.')}</div>}
-      {results.map(e => <Row key={e.id} title={nameOf(e.inst)} subtitle={fmtDate(e.d, true) + ' · ' + scoreLine(e)} accessory="chevron"
+      {results.map(e => <Row key={e.id} title={titleOf(e.inst)} subtitle={CODE[e.inst]() + ' · ' + fmtDate(e.d, true) + ' · ' + listLine(e)} accessory="chevron"
         onClick={() => ui().openSheet(close => <Detail e={e} close={close} />)} />)}
     </Section>
     {results.length > 0 && <Button variant="ghost" className="danger" onClick={removeAll}>{t('Delete all results')}</Button>}
@@ -268,7 +293,7 @@ function Take({ inst }) {
   usePrivate()
   const [n, setN] = useState(0)
   // one heading for the sheet's life: the dialog is named after it when it opens (Modals.jsx)
-  return <><h3>{nameOf(inst)}</h3><TakeForm key={n} inst={inst} restart={() => { delete drafts[inst]; setN(n + 1) }} /></>
+  return <><h3>{titleOf(inst)}</h3><Official inst={inst} /><TakeForm key={n} inst={inst} restart={() => { delete drafts[inst]; setN(n + 1) }} /></>
 }
 
 function TakeForm({ inst, restart }) {
@@ -346,30 +371,32 @@ function TakeForm({ inst, restart }) {
 function resultText(e) {
   const b = band(e).code
   if (e.inst === 'who5') return b === 'low'
-    ? t('Below 50. That has been suggested as a sign of low wellbeing, and a reason to talk it over with a doctor or counsellor. It is not a diagnosis.')
+    ? t('Below 50: lower than usual wellbeing. It is worth talking over with a doctor or counsellor. It is not a diagnosis.')
     : t('50 or above. Higher scores mean better wellbeing. Take it again in two weeks to see how it changes.')
   if (e.inst === 'ons4') return b === 'some'
     ? t('One or more answers is in the lowest band for life satisfaction, worthwhile or happiness, or the highest for anxiety. Everyone has hard days; if it stays this way, talking to someone you trust can help.')
     : t('Your answers are in the middle or upper bands. Take it again in a month to see how it changes.')
   if (e.inst === 'lonely') return t('From 3 to 9. Higher means feeling lonely more often. There is no agreed score that means someone is lonely, so it is most useful for seeing how it changes over time.')
   if (e.inst === 'asrs') return b === 'consistent'
-    ? t('{0} answers in the shaded range (4 or more counts). Your answers may be consistent with adult ADHD. It may help to talk with a doctor about an evaluation; only a clinical evaluation can diagnose ADHD.', shown(e))
-    : t('{0} answers in the shaded range, under the 4 that suggest adult ADHD. If attention problems still trouble you, a doctor can look at them with you.', shown(e))
+    ? t('{0} of your 6 answers point to ADHD signs. 4 or more is the usual sign that a doctor’s assessment could help. Only a doctor can diagnose ADHD.', shown(e))
+    : t('{0} of your 6 answers point to ADHD signs, under the 4 that usually suggest an assessment. If attention problems still trouble you, a doctor can look at them with you.', shown(e))
   if (e.inst === 'bigfive') return t('Each trait runs from 4 to 20, with 12 in the middle. Neither end is better: this describes how you see yourself, and many people change over the years.')
   if (e.inst === 'cfpb') return t('From 0 to 100. Higher means more financial well-being. There is no cut-off for a good or bad score, and most people score somewhere in the middle.')
   if (e.inst === 'auditc') return b === 'none' ? t('You don’t drink alcohol.')
-    : b === 'over' ? t('At or above the usual cut-off ({0} or more). Your drinking may be harming your health. A doctor can help you look at it, and cutting down helps at any point.', AUDIT_CUT[e.sex])
+    : b === 'over' ? t('In the risky-drinking range ({0} or more). Your drinking may be harming your health. A doctor can help you look at it, and cutting down helps at any point.', AUDIT_CUT[e.sex])
       : t('Below the usual cut-off for risky drinking ({0} or more).', AUDIT_CUT[e.sex])
-  if (e.inst === 'phq9' || e.inst === 'gad7') return {
-    minimal: t('Minimal (0 to 4). Take it again in two weeks to see how it changes.'),
-    mild: t('Mild (5 to 9). Keep an eye on it and take it again in two weeks. If it doesn’t ease, talk it over with a doctor or counsellor.'),
-    moderate: e.inst === 'phq9'
-      ? t('Moderate (10 to 14). 10 or more is the usual sign of depression worth looking at. Please talk it over with a doctor or counsellor. It is not a diagnosis.')
-      : t('Moderate (10 to 14). 10 or more is the usual sign of anxiety worth looking at. Please talk it over with a doctor or counsellor. It is not a diagnosis.'),
-    modsevere: t('Moderately severe (15 to 19). Please see a doctor or counsellor soon. Depression can be treated, and help works. It is not a diagnosis.'),
-    severe: e.inst === 'phq9'
-      ? t('Severe (20 to 27). Please see a doctor or counsellor soon. Depression can be treated, and help works. It is not a diagnosis.')
-      : t('Severe (15 to 21). Please see a doctor or counsellor soon. Anxiety can be treated, and help works. It is not a diagnosis.')
+  if (e.inst === 'phq9') return {
+    minimal: t('Few or no signs of low mood (0 to 4). Take it again in two weeks to see how it changes.'),
+    mild: t('Mild signs of low mood (5 to 9). Keep an eye on it and take it again in two weeks. If it doesn’t ease, talk it over with a doctor or counsellor.'),
+    moderate: t('Moderate signs of low mood (10 to 14). 10 or more is the usual sign of depression worth looking at. Please talk it over with a doctor or counsellor. It is not a diagnosis.'),
+    modsevere: t('Fairly severe signs of low mood (15 to 19). Please see a doctor or counsellor soon. Depression can be treated, and help works. It is not a diagnosis.'),
+    severe: t('Severe signs of low mood (20 to 27). Please see a doctor or counsellor soon. Depression can be treated, and help works. It is not a diagnosis.')
+  }[b]
+  if (e.inst === 'gad7') return {
+    minimal: t('Few or no signs of anxiety (0 to 4). Take it again in two weeks to see how it changes.'),
+    mild: t('Mild signs of anxiety (5 to 9). Keep an eye on it and take it again in two weeks. If it doesn’t ease, talk it over with a doctor or counsellor.'),
+    moderate: t('Moderate signs of anxiety (10 to 14). 10 or more is the usual sign of anxiety worth looking at. Please talk it over with a doctor or counsellor. It is not a diagnosis.'),
+    severe: t('Severe signs of anxiety (15 to 21). Please see a doctor or counsellor soon. Anxiety can be treated, and help works. It is not a diagnosis.')
   }[b]
   if (e.inst === 'epds') return {
     below: t('Below 10, under the usual cut-off. Take it again in two weeks if you like, and talk to your doctor or midwife if you are worried.'),
@@ -378,7 +405,7 @@ function resultText(e) {
   }[b]
   return b === 'low' ? t('Low risk (under 30). Staying active keeps it that way.')
     : b === 'moderate' ? t('Moderate risk (30 to 50). More activity and a smaller waist lower it. Ask a doctor whether a blood sugar test makes sense for you.')
-      : t('High risk (60 or more). Ask a doctor for a blood sugar test (HbA1c or fasting glucose). Only a blood test can show diabetes.')
+      : t('High risk (60 or more). Ask a doctor for a blood sugar test (HbA1c or fasting glucose). These show your average and your morning blood sugar. Only a blood test can show diabetes.')
 }
 
 function Result({ e, onDelete, noTitle }) {
@@ -391,30 +418,43 @@ function Result({ e, onDelete, noTitle }) {
   // only shown when something was logged: a "0 sessions" line after a mood check would read as a nudge
   const since = I.everyDays > 0 && prev && sinceLast(st.workouts, prev.d, e.d)
   return <>
-    {!noTitle && <h3>{nameOf(e.inst)}</h3>}
+    {!noTitle && <><h3>{titleOf(e.inst)}</h3><Official inst={e.inst} /></>}
     <div className="small muted">{fmtDate(e.d, true)}</div>
     {harm && <SafetyCard region={region} inst={e.inst} announce={!onDelete} />}
     {e.inst !== 'ons4' && e.inst !== 'bigfive' && <div style={{ fontSize: 28, fontWeight: 600, margin: '8px 0', color: b.level === 'high' ? 'var(--orange)' : undefined }}>{scoreLine(e)}</div>}
     {I.everyDays > 0 && prev && <div className="small muted" style={{ margin: e.inst === 'ons4' ? '8px 0 6px' : '0 0 6px' }}>{e.inst === 'ons4' ? t('Life satisfaction since last time: {0} (higher is better)', diff) : I.better === 'up' ? t('Change since last time: {0} (higher is better)', diff) : t('Change since last time: {0} (lower is better)', diff)}</div>}
     {since?.n > 0 && <div className="small muted" style={{ marginBottom: 6 }}>{t('Since your last check · Sessions: {0} · Active minutes: {1}', since.n, since.minutes)}</div>}
-    {e.inst === 'bigfive' && (() => { const ts = traitScores(e.a); return <Section>{TRAITS.map(k => { const [n, d] = TRAIT_TEXT[k](); return <Row key={k} title={n} subtitle={d} value={t('{0} of 20', ts[k])} /> })}</Section> })()}
+    {e.inst === 'bigfive' && (() => { const ts = traitScores(e.a); return <Section>{TRAITS.map(k => { const [n, o, d] = TRAIT_TEXT[k](); return <Row key={k} title={<>{n}<span className="small dim" style={{ display: 'block', fontWeight: 400 }}>{o}</span></>} subtitle={d} value={t('{0} of 20', ts[k])} /> })}</Section> })()}
     {e.inst === 'ons4' && <Section>{ONS_NAMES().map((n, i) => <Row key={i} title={n} subtitle={t(onsBand(i, e.a[i]))} value={String(e.a[i])}
       className={(i === 3 ? e.a[i] >= 6 : e.a[i] <= 4) ? 'sc-high' : ''} />)}</Section>}
     <div style={{ marginBottom: 10 }}>{resultText(e)}</div>
-    {a1c && <div className="card small" style={{ marginBottom: 10 }}>{t('Your latest HbA1c in Labs: {0}% ({1}). A measured value tells you more than a risk score.', a1c.m.v, fmtDate(a1c.report.d))}</div>}
+    {a1c && <div className="card small" style={{ marginBottom: 10 }}>{t('Your latest HbA1c in Blood tests: {0}% ({1}). A measured value tells you more than a risk score.', a1c.m.v, fmtDate(a1c.report.d))}</div>}
     {(b.level === 'high' || (e.inst === 'epds' && b.level === 'mid')) && I.mental && !harm && <Support region={region} />}
     {e.inst === 'lonely' && shown(e) === 9 && <LonelyCard />}
     {e.inst === 'epds' && <PostpartumLines region={region} />}
     {isLatest && !I.noTips && <Tips fresh={noTitle} inst={e.inst} />}
-    <div className="small dim" style={{ margin: '10px 0' }}>{t('Source: {0}', I.source)}</div>
-    <Button variant="plain" size="sm" icon="link" onClick={() => openUrl(I.url)}>{t('About this questionnaire')}</Button>
+    <div className="small dim" style={{ margin: '10px 0' }}>{t('Source: {0}', I.cite)}</div>
+    <AboutCheck inst={e.inst} />
     {onDelete && <><div style={{ height: 8 }} /><Button variant="ghost" className="danger" icon="trash" onClick={onDelete}>{t('Delete result')}</Button></>}
+  </>
+}
+
+// The official name and the full citation (some licences ask for it), folded under one button
+function AboutCheck({ inst }) {
+  const [open, setOpen] = useState(false), I = INSTRUMENTS[inst]
+  return <>
+    <Button variant="plain" size="sm" icon="info" aria-expanded={open} onClick={() => setOpen(v => !v)}>{t('About this questionnaire')}</Button>
+    {open && <div className="card small" style={{ margin: '6px 0 10px' }}>
+      <div style={{ fontWeight: 600, marginBottom: 4 }}>{nameOf(inst)}</div>
+      <div className="dim">{I.source}</div>
+      <Button variant="plain" size="sm" icon="link" onClick={() => openUrl(I.url)}>{t('Open the source')}</Button>
+    </div>}
   </>
 }
 
 function Detail({ e, close }) {
   usePrivate()
-  const remove = () => { close(); confirmSheet({ title: t('Delete this result?'), message: nameOf(e.inst) + ' · ' + fmtDate(e.d, true), confirmText: t('Delete'), danger: true, onConfirm: () => {
+  const remove = () => { close(); confirmSheet({ title: t('Delete this result?'), message: titleOf(e.inst) + ' · ' + fmtDate(e.d, true), confirmText: t('Delete'), danger: true, onConfirm: () => {
     update(s => { s.selfchecks = s.selfchecks.filter(x => x.id !== e.id); s.selfcheckPrefs = { ...s.selfcheckPrefs, deleted: [...(s.selfcheckPrefs.deleted || []), e.id] } }); toast(t('Result deleted'))
   } }) }
   return <Result e={e} onDelete={remove} />
@@ -446,8 +486,8 @@ function StatsResults({ list, prefs, pp }) {
     {INST_IDS.map(inst => lastOf(list, inst)).filter(Boolean).map(e => {
       // a self-harm answer is flagged whatever the total, as the result sheet's support card is
       const high = band(e).level === 'high' || selfHarm(e.inst, e.a)
-      return <Row key={e.inst} title={nameOf(e.inst)} accessory="chevron"
-        subtitle={(vis.includes(e.inst) && dueOn(list, e.inst, today) ? t('Due') + ' · ' : '') + t('Last: {0} · {1}', fmtDate(e.d), scoreLine(e))}
+      return <Row key={e.inst} title={titleOf(e.inst)} accessory="chevron"
+        subtitle={lastLine(e, vis.includes(e.inst) && dueOn(list, e.inst, today))}
         className={high ? 'sc-high' : ''} onClick={() => ui().openSheet(close => <Detail e={e} close={close} />)} />
     })}
   </Section>

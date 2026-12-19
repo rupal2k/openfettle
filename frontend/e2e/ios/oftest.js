@@ -298,10 +298,10 @@
       await closeSheets(); await go('home')
       check('Home has the Self-checks card', !!$$('button.wind-card').find(b => /Self-checks/.test(b.innerText)))
       check('the card opens the Self-checks hub', await openHub())
-      check('the hub lists Wellbeing, Health screeners and Tools', /Wellbeing/.test(sheetText()) && /health screeners/i.test(sheetText()) && /Thought record/.test(sheetText()))
+      check('the hub lists Wellbeing, Health checks and Tools', /Wellbeing/.test(sheetText()) && /health checks/i.test(sheetText()) && /Untangle a worrying thought/.test(sheetText()))
       await audit('hub', 4)
-      await tap(hubRow(/ONS personal well-being/), 1200)
-      check('ONS personal well-being opens with 4 questions', $$('.chips.scale11', sheet()).length === 4, $$('.chips.scale11', sheet()).length)
+      await tap(hubRow(/Life satisfaction/), 1200)
+      check('Life satisfaction (ONS4) opens with 4 questions', $$('.chips.scale11', sheet()).length === 4, $$('.chips.scale11', sheet()).length)
       check('it opens with focus on its heading, not on an answer (audit H1)', document.activeElement?.tagName === 'H3', document.activeElement?.tagName + ' ' + label(document.activeElement || document.body).slice(0, 20))
       await audit('ons4-take', 2)
       await answerAll(7)
@@ -325,7 +325,7 @@
 
     await safely('thought-record', async () => {
       check('the hub opens', await openHub())
-      await tap(hubRow(/^Thought record/), 1200)
+      await tap(hubRow(/^Untangle a worrying thought/), 1200)
       check('the thought record opens', /When a thought upsets you/.test(sheetText()))
       await sleep(600)
       check('it opens at step 1 with no keyboard: focus on the heading, not a field (audit H1)', document.activeElement?.tagName === 'H3' && scroller().scrollTop < 40 && innerHeight > 600, `${document.activeElement?.tagName} scrollTop ${Math.round(scroller().scrollTop)} height ${innerHeight}`)
