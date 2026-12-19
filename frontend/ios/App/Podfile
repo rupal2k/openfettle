@@ -24,8 +24,8 @@ end
 
 post_install do |installer|
   assertDeploymentTarget(installer)
-  # Xcode 27 builds iOS 15+ only; plugin podspecs still say 14.0
+  # Capacitor 9: iOS 16+ (some plugin podspecs still say older targets)
   installer.pods_project.targets.each do |t|
-    t.build_configurations.each { |c| c.build_settings["IPHONEOS_DEPLOYMENT_TARGET"] = "15.0" }
+    t.build_configurations.each { |c| c.build_settings["IPHONEOS_DEPLOYMENT_TARGET"] = "16.0" }
   end
 end
