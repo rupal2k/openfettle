@@ -35,11 +35,13 @@ export default {
     writeState(s)
     app = await t.relaunch()
     const p = app.page, sheet = () => app.sheet()
+    // Home's Health card opens a chooser; Self-checks is one of its two rows
+    const openSelfChecks = async () => { await app.tap(p.locator('.wind-card', { hasText: 'Health' }).first(), { after: 600 }); await app.tap(sheet().locator('.lrow', { hasText: 'Self-checks' }).first(), { after: 800 }) }
     const body = () => app.text('#app')
 
     // ---- postpartum: the invitation, then the Settings switch
     await app.go('home')
-    await app.tap(p.locator('.wind-card', { hasText: 'Self-checks' }).first(), { after: 800 })
+    await openSelfChecks()
     check('a woman sees the postpartum invitation', await p.getByText('Had a baby in the last year?', { exact: false }).first().waitFor({ timeout: 5000 }).then(() => true, () => false))
     check('the EPDS is not shown before she opts in', await p.locator('.lrow', { hasText: 'EPDS' }).count() === 0)
     await app.tapButton('Turn on', sheet(), { after: 800 })
@@ -52,11 +54,11 @@ export default {
     await app.tapButton('Next', sheet(), { after: 400 })
     check('Affirmations: Next shows another thought', /Affirmations/.test(a1) && (await app.sheetText()) !== a1)
     await app.closeSheets()
-    await app.tap(p.locator('.wind-card', { hasText: 'Self-checks' }).first(), { after: 800 })
+    await openSelfChecks()
     await app.tap(p.locator('.lrow', { hasText: '5-4-3-2-1 grounding' }).first(), { after: 600 })
     check('5-4-3-2-1 grounding opens at step 1', /Step 1 of \d/.test(await app.sheetText()), (await app.sheetText()).slice(0, 80))
     await app.closeSheets()
-    await app.tap(p.locator('.wind-card', { hasText: 'Self-checks' }).first(), { after: 800 })
+    await openSelfChecks()
     const scene = p.locator('.lrow', { hasText: 'Guided visualization' })
     const nScenes = await scene.count()
     if (nScenes) await app.tap(scene.first(), { after: 600 })
@@ -64,7 +66,7 @@ export default {
     await app.closeSheets()
 
     // EPDS item 10 (the first option everywhere makes item 10 "Yes, quite often")
-    await app.tap(p.locator('.wind-card', { hasText: 'Self-checks' }).first(), { after: 800 })
+    await openSelfChecks()
     await app.tap(p.locator('.lrow', { hasText: 'EPDS' }).first(), { after: 800 })
     const see = p.getByRole('button', { name: 'See my result' })
     await see.waitFor({ timeout: 5000 })
@@ -136,7 +138,7 @@ export default {
     await app.go('nutrition')
     await app.tapButton('Targets', app.main())
     await app.waitSheet(/Your targets/)
-    const kcalOverride = app.sheet().getByLabel('Calorie override')
+    const kcalOverride = app.sheet().getByLabel('Your own calorie target')
     await kcalOverride.fill('')
     const preview = async () => +((await app.sheetText()).match(/([\d,]+) kcal\n/)?.[1] || '').replace(/,/g, '')
     await app.page.waitForTimeout(400)

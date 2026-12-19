@@ -6,7 +6,7 @@ export default {
   id: '08b-model', title: 'Food-recognition model download (93 MB)', fixture: 'trained', needs: 'model',
   async run({ app, check }) {
     await app.go('settings')
-    const row = () => app.main().locator('.lrow, .card, section').filter({ hasText: 'Food-101' }).first()
+    const row = () => app.main().locator('.lrow, .card, section').filter({ hasText: 'Recognise food from a photo' }).first()
     const rowText = async () => (await row().innerText()).replace(/\s+/g, ' ')
     if (/Installed/.test(await rowText())) { await app.tapButton('Delete', app.main(), { after: 1000 }); await app.closeSheets() }
     await app.tapButton(/^Download/, app.main(), { after: 300 })

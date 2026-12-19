@@ -16,6 +16,7 @@ export default {
     await language('हिन्दी')
     check('Hindi: the app re-renders in Hindi', /[ऀ-ॿ]{3,}/.test(await app.text('#tabbar')), await app.text('#tabbar'))
     await app.go('library')
+    await app.tap(p.locator('#app .seg-range button').nth(1), { after: 300 })   // Exercises (the Library opens on Plans)
     await app.tap(p.locator('#app .list .item').filter({ hasText: 'Sit-Up' }).first().locator('.grow'), { after: 1200 })
     check('Hindi: exercise instructions are in Hindi', /[ऀ-ॿ]{10,}/.test(await app.sheetText()))
     await app.closeSheets()
@@ -45,7 +46,7 @@ export default {
     check('turning it off removes them', await waitFor(() => alarms() <= a0, { timeout: 5000, label: 'alarms gone' }).catch(() => false), `${alarms()} alarm lines`)
 
     // effort per set: an RIR column in the workout; history untouched
-    await app.go('settings'); await app.tapButton('RIR', app.main(), { after: 600 })
+    await app.go('settings'); await app.tapButton('Reps left (RIR)', app.main(), { after: 600 })
     await app.startTodaysWorkout()
     check('effort RIR: the workout gets an RIR column', /\bRIR\b/.test(await app.text('#app')))
     await app.discardWorkout()
