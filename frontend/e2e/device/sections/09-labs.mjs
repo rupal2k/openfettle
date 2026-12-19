@@ -19,9 +19,10 @@ export default {
     // a digital PDF: read in seconds into a review
     await app.tapButton('Import a PDF', app.main(), { after: 300 })
     const t0 = Date.now()
-    await pickFile(files.digitalPdf); await reconnect()
+    const tApp = await pickFile(files.digitalPdf); await reconnect()   // timed from the file tap: the system picker's search is not the app's time
     const rev = await app.waitSheet(/Sample date/, 20000)
-    check('a digital PDF is read into a review in seconds', /Save/.test(rev) && Date.now() - t0 < 15000, `${((Date.now() - t0) / 1000).toFixed(1)} s`)
+    const s = ms => `${(ms / 1000).toFixed(1)} s`
+    check('a digital PDF is read into a review in seconds', /Save/.test(rev) && Date.now() - tApp < 10000, `app ${s(Date.now() - tApp)}, file picker ${s(tApp - t0)}`)
     const date = await sheet().locator('.lab-date input').inputValue()
     check('the review has the report date filled in', /^\d{4}-\d\d-\d\d$/.test(date), date)
     const markers = await sheet().locator('input[inputmode=decimal]').count()

@@ -14,7 +14,9 @@ export async function pickFile(name) {
     const xml = await waitFor(() => { const x = uiDump(), n = fileNames(x); return n.includes(name) && n.every(f => f.startsWith('ofreg-')) && x }, { timeout: 12000, label: `only test files listed for "${name}"` })
     const n = uiFind(name.replace(/[.]/g, '\\.'), { attr: 'text', xml })
     shell('input', 'tap', String(n.x), String(n.y))
+    const tapped = Date.now()   // returned so callers can time the app apart from the picker's search
     await waitFor(() => topActivity().startsWith(PKG + '/'), { timeout: 10000, label: 'back in the app' })
+    return tapped
   } catch (e) {
     // what the picker showed, without naming any file of the user's
     const n = fileNames(uiDump())

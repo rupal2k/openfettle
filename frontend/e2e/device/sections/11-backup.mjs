@@ -13,7 +13,8 @@ export default {
     let { app, check, files } = t
     const sheet = () => app.sheet()
     const reconnect = async () => { app = await t.reconnect() }
-    const row = name => app.main().locator('.lrow').filter({ hasText: name }).first()
+    // match the row's title exactly: another row's subtitle quotes "Save a backup file"
+    const row = name => app.main().locator('.lrow').filter({ has: app.page.getByText(name, { exact: true }) }).first()
     const toast = re => waitFor(async () => (await app.record()).toasts.find(s => re.test(s)), { timeout: 6000, label: 'a message' }).catch(() => '')
     const importFile = async (rowName, file) => { await app.go('settings'); await app.tap(row(rowName), { after: 600 }); await pickFile(file); await reconnect() }
 
