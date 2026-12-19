@@ -24,12 +24,27 @@ export const INERT = ['head', 'hair', 'neck', 'hands', 'feet', 'knees', 'ankles'
 
 // English display names; these strings are the i18n keys (see lib/i18n.js).
 export const MUSCLE_NAME = {
-  trapezius: 'Traps', deltoids: 'Shoulders', chest: 'Chest', 'upper-back': 'Upper back',
-  serratus: 'Serratus', biceps: 'Biceps', triceps: 'Triceps', forearm: 'Forearms',
-  abs: 'Abs', obliques: 'Obliques', 'lower-back': 'Lower back', gluteal: 'Glutes',
-  quadriceps: 'Quads', hamstring: 'Hamstrings', adductors: 'Adductors',
-  'hip-flexors': 'Hip flexors', calves: 'Calves', tibialis: 'Shins',
+  trapezius: 'Upper back and neck (traps)', deltoids: 'Shoulders', chest: 'Chest', 'upper-back': 'Upper back',
+  serratus: 'Side of ribs', biceps: 'Biceps', triceps: 'Triceps', forearm: 'Forearms',
+  abs: 'Abs', obliques: 'Side of waist', 'lower-back': 'Lower back', gluteal: 'Glutes',
+  quadriceps: 'Quads', hamstring: 'Hamstrings', adductors: 'Inner thighs',
+  'hip-flexors': 'Front of hips', calves: 'Calves', tibialis: 'Shins',
 }
+
+// The dataset's target and secondary muscles in everyday words, for display only: the dataset keeps its own
+// names (search and filters still read them). Targets not listed here are already plain.
+export const TARGET_NAME = {
+  pectorals: 'Chest', lats: 'Upper back (lats)', traps: 'Upper back and neck (traps)',
+  'serratus anterior': 'Side of ribs', adductors: 'Inner thighs', abductors: 'Outer hips',
+  delts: 'Shoulders', spine: 'Lower back', 'levator scapulae': 'Side of neck',
+  'cardiovascular system': 'Heart and lungs',
+  // secondary muscles (sm)
+  'hip flexors': 'Front of hips', obliques: 'Side of waist', rhomboids: 'Upper back',
+  trapezius: 'Upper back and neck (traps)', 'latissimus dorsi': 'Upper back (lats)',
+  'rear deltoids': 'Back of shoulders', deltoids: 'Shoulders', soleus: 'Calves',
+  sternocleidomastoid: 'Side of neck',
+}
+export const targetName = tg => TARGET_NAME[tg] || tg
 
 // Every spelling that occurs in the dataset's `tg` and `sm` fields. null = not drawable.
 const ALIAS = {

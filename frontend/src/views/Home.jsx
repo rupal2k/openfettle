@@ -8,10 +8,40 @@ import { t, dateLocale } from '../lib/i18n.js'
 import { bwSheet, goalSheet, dayOverrideSheet, calendarSheet, startFlow, loadStarterPlan, planCatalogSheet, bwDeltaColor, windDownSheet } from '../sheets.jsx'
 import LineChart from '../components/LineChart.jsx'
 import Icon from '../components/Icon.jsx'
-import { Button, Segmented } from '../components/ui.jsx'
+import { Button, Segmented, Section, Row } from '../components/ui.jsx'
 import { hasWeights } from '../lib/units-convert.js'
 import { glyphOf } from '../lib/glyphs.js'
-import { SelfChecksHomeCard } from '../selfcheck-sheets.jsx'
+import { selfChecksSheet } from '../selfcheck-sheets.jsx'
+import { dueChecks, visibleChecks, postpartumOn, healthShown } from '../lib/selfcheck.js'
+import { useUI } from '../store/useUI.js'
+
+// One Home card for Self-checks and Blood tests: it opens a small chooser, and says when a
+// self-check is due (how many, never which).
+function healthSheet(nav, S) {
+  const prefs = S.selfcheckPrefs, due = dueChecks(S.selfchecks, todayISO(), visibleChecks(prefs, undefined, postpartumOn(prefs))).length
+  const ui = useUI.getState()
+  ui.openSheet(close => <>
+    <h3>{t('Health')}</h3>
+    <Section>
+      <Row icon="clipboard" iconTint="var(--indigo)" title={t('Self-checks')} accessory="chevron" onClick={() => { close(); selfChecksSheet() }}
+        subtitle={due ? t('Due') + ' · ' + t(due === 1 ? '1 questionnaire' : '{0} questionnaires', due) : (healthShown(prefs) ? t('Wellbeing, mood, anxiety, ADHD, alcohol and diabetes risk questionnaires') : t('Wellbeing, loneliness and personality questionnaires'))} />
+      <Row icon="heart" iconTint="var(--red)" title={t('Blood tests')} accessory="chevron" onClick={() => { close(); ui.afterClose(() => nav('/labs')) }}
+        subtitle={(S.labs?.reports || []).length ? t('{0} reports · charts and scores', S.labs.reports.length) : t('Import a lab report, read on this device')} />
+    </Section>
+  </>)
+}
+function HealthCard({ S, nav }) {
+  const due = dueChecks(S.selfchecks, todayISO(), visibleChecks(S.selfcheckPrefs, undefined, postpartumOn(S.selfcheckPrefs))).length
+  // no aria-label: TalkBack reads the title and whether a check is due
+  return <button type="button" className="card tappable wind-card" onClick={() => healthSheet(nav, S)}>
+    <span className="lrow-i" style={{ '--tint': 'var(--red)' }}><Icon name="heart" /></span>
+    <span className="wind-m">
+      <span className="wind-t">{t('Health')}</span>
+      <span className="muted small">{due ? t('Due') + ' · ' + t(due === 1 ? '1 check' : '{0} checks', due) : t('Self-checks and blood tests')}</span>
+    </span>
+    <Icon name="chevronRight" className="chev" />
+  </button>
+}
 
 // Home = what to do now + a quick glance. Deep charts & history live in Stats.
 export default function Home() {
@@ -46,6 +76,10 @@ export default function Home() {
   const plannedPerWeek = Object.keys(S.week).filter(k => S.week[k]).length
   const bwPoints = S.bodyweight.slice(-30).map(b => ({ t: b.t || new Date(b.d).getTime(), y: b.w, d: b.d }))
 
+  // A first start (no plan, no workouts) shows only where to train: the rest of Home has
+  // nothing to say yet and waits until a plan is picked or a workout is logged.
+  const firstStart = !S.routines.length && !S.workouts.length && !S.active
+
   // today's session shown right under the week strip
   const onToday = () => { if (S.active) nav('/workout'); else if (routine) startFlow(routine.id); else dayOverrideSheet(todayISO()) }
 
@@ -68,11 +102,12 @@ export default function Home() {
       </div>
     </div>
 
+    {!firstStart && <>
     <button type="button" className={'hero' + (S.active ? ' rec' : !routine ? ' rest' : '')} onClick={onToday}
       aria-label={S.active ? t('{0} — in progress', S.active.name) : routine ? routine.name : t('Rest day')}>
       <span className="hero-i"><Icon name={S.active ? 'timer' : routine ? glyphOf(routine.emoji) : 'moon'} /></span>
       <span className="hero-m">
-        <span className="hero-l">{S.active ? t('In progress') : t('Today')}{todayOvr && routine ? ' · ' + t('rescheduled') : ''}</span>
+        <span className="hero-l">{S.active ? t('In progress') : t('Today')}{todayOvr && routine ? ' · ' + t('moved from another day') : ''}</span>
         <span className="hero-t">{S.active ? S.active.name : routine ? routine.name : t('Rest day')}</span>
         <span className="hero-s">{S.active ? t('Pick up where you left off') : routine ? t(routine.ex.length === 1 ? '{0} exercise' : '{0} exercises', routine.ex.length) : t('Recover — or add a session')}</span>
       </span>
@@ -88,6 +123,7 @@ export default function Home() {
       </div>
       <div className="week">{strip}</div>
     </div>
+    </>}
 
     {!S.routines.length && !S.active && (
       <div className="card">
@@ -109,6 +145,7 @@ export default function Home() {
       </div>
     )}
 
+    {!firstStart && <>
     <div className="card">
       <div className="row between" style={{ marginBottom: 6 }}>
         <h2 style={{ margin: 0 }}>{t('Body weight')}</h2>
@@ -163,6 +200,7 @@ export default function Home() {
         <Icon name="chevronRight" className="chev" />
       </button>
     )}
-    {!S.active && <SelfChecksHomeCard S={S} />}
+    {!S.active && <HealthCard S={S} nav={nav} />}
+    </>}
   </div>
 }

@@ -1121,9 +1121,6 @@ body.resting #startfab{bottom:calc(240px + var(--sab))}
 .exmedia-off .icn{font-size:28px}
 .start-where{display:grid;gap:8px}
 .plan-where button{font-size:14px;line-height:1.15;padding-left:2px;padding-right:2px;overflow-wrap:normal}
-.lib-plans{margin:0 0 12px;display:grid;gap:6px}
-.lib-plans-row{display:flex;flex-wrap:wrap;gap:8px}
-.lib-plans-row .chip{display:inline-flex;align-items:center;gap:6px;min-height:40px}
 
 /* ---------- Labs (blood tests) ---------- */
 .lab-entry{display:flex;align-items:center;gap:12px;width:100%;text-align:left;color:var(--label)}

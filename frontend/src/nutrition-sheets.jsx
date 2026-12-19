@@ -37,7 +37,7 @@ function NutritionProfile({ close }) {
   const save = () => {
     if (!valid) return
     if (!preview) {
-      toast(t('Add birth year, height and a weigh-in — or set a calorie override.'))
+      toast(t('Add birth year, height and a weigh-in, or set your own calorie target.'))
       return
     }
     update(s => { s.nutrition.profile = p })
@@ -68,19 +68,20 @@ function NutritionProfile({ close }) {
         value={/^\d{4}-\d{2}$/.test(p.bf) ? p.bf : ''} onChange={e => e.target.value && set('bf')(e.target.value)} /></Row>}
     {p.sex !== 'male' && p.bf === 'yes' && <div className="small muted" style={{ margin: '-4px 0 8px' }}>{t('Enter the baby’s birth month to add the breastfeeding allowance.')}</div>}
     {p.sex !== 'male' && p.bf && p.bf !== 'yes' && !bfOf(p) && <div className="small muted" style={{ margin: '-4px 0 8px' }}>{t('After 12 months there is no extra allowance for breastfeeding in the IOM figures.')}</div>}
-    {bfOf(p) && <div className="small muted" style={{ margin: '-4px 0 8px' }}>{p.kcal ? t('Your calorie override is used as typed: breastfeeding adds nothing to it.') + (p.kcal < BF_FLOOR ? ' ' + t('It is under {0} kcal, the least we suggest while breastfeeding.', fmtNum(BF_FLOOR)) : '') : t('Adds {0} kcal a day for breastfeeding (IOM). Aim for about 3.8 litres of water a day from food and drinks.', LACT_KCAL[bfOf(p)])}</div>}
+    {bfOf(p) && <div className="small muted" style={{ margin: '-4px 0 8px' }}>{p.kcal ? t('Your own calorie target is used as typed: breastfeeding adds nothing to it.') + (p.kcal < BF_FLOOR ? ' ' + t('It is under {0} kcal, the least we suggest while breastfeeding.', fmtNum(BF_FLOOR)) : '') : t('Adds {0} kcal a day for breastfeeding (IOM). Aim for about 3.8 litres of water a day from food and drinks.', LACT_KCAL[bfOf(p)])}</div>}
     {bfOf(p) && p.goal === 'lose' && <div className="small" style={{ margin: '-4px 0 8px', color: 'var(--orange-ink)' }}>{t('While breastfeeding the goal cuts at most {0} kcal a day and the target stays at {1} kcal or more. Talk to your doctor before cutting calories.', -BF_MAX_DEFICIT, fmtNum(BF_FLOOR))}</div>}
-    <Row title={t('Calorie override')} subtitle={t('Leave empty to calculate')}>
-      <NumberField decimal={false} nullable value={p.kcal} onChange={set('kcal')} placeholder="—" aria-label={t('Calorie override')} /></Row>
+    <Row title={t('Your own calorie target')} subtitle={t('Leave empty and we work it out')}>
+      <NumberField decimal={false} nullable value={p.kcal} onChange={set('kcal')} placeholder="—" aria-label={t('Your own calorie target')} /></Row>
     {!validKcal && <div className="small" style={{ color: 'var(--red)', marginTop: -6, marginBottom: 6 }}>{t('Calories must be between 500 and 10,000 kcal')}</div>}
     <div className="card" style={{ margin: '12px 0' }}>
       {preview
         ? <div className="row between"><b className="accent">{preview.kcal} kcal</b>
             <span className="small muted">{t('P {0} g · C {1} g · F {2} g', preview.protein, preview.carbs, preview.fat)}</span></div>
-        : <div className="small muted">{t('Add birth year, height and a weigh-in — or set a calorie override.')}</div>}
+        : <div className="small muted">{t('Add birth year, height and a weigh-in, or set your own calorie target.')}</div>}
     </div>
     <Button variant="primary" disabled={!valid || !preview} onClick={save}>{t('Save')}</Button>
-    <div className="small dim" style={{ marginTop: 8 }}>{t('Estimate from the IOM 2005 equations, as used by OpenNutriTracker. Protein: 1.6 g per kg body weight.')}</div>
+    <div className="small dim" style={{ marginTop: 8 }}>{t('Worked out from your age, height, weight and activity. Protein: 1.6 g per kg body weight.')}</div>
+    <div className="small dim" style={{ marginTop: 4, opacity: .75 }}>{t('Formula: IOM 2005 (as in OpenNutriTracker)')}</div>
     <div className="small dim" style={{ marginTop: 6 }}>{t('An estimate for adults, not medical advice. Pregnant, under 18 or managing a health condition? Ask a doctor or dietitian.')}</div>
   </>
 }
@@ -276,7 +277,7 @@ function FoodSearch({ iso, meal, close }) {
     {!SEARCH_OK ? (
       <div className="small muted">{t('Food search needs a self-hosted server. Scan a barcode or add your own food.')}</div>
     ) : !user && !MOBILE ? (
-      <div className="small muted">{t('Sign in to search Open Food Facts. You can scan a barcode or add your own food.')}</div>
+      <div className="small muted">{t('Food search needs a free profile. You can still scan a barcode or add your own food.')}</div>
     ) : (
       <SearchField placeholder={t('Search foods')} value={q} onChange={e => setQ(e.target.value)} onClear={() => setQ('')} autoFocus />
     )}

@@ -10,14 +10,18 @@ export default {
     let { app, check } = t
     const p = app.page
     await app.go('home')
-    const card = p.locator('.wind-card', { hasText: 'Self-checks' })
+    // one Health card on Home (Self-checks and Blood tests); it opens a small chooser
+    const card = p.locator('.wind-card', { hasText: 'Health' })
     const ct = (await card.innerText().catch(() => '')).replace(/\s+/g, ' ')
-    check('Home shows the Self-checks card', await card.count() === 1, ct)
-    check('the card says how many checks are due, not which or their scores', /Due · 1 questionnaire$/.test(ct) && !/WHO-5|PHQ|out of/.test(ct), ct)
-    check('TalkBack hears that a check is due', await p.getByRole('button', { name: /Self-checks.*Due · 1 questionnaire/ }).count() === 1)
+    check('Home shows the Health card', await card.count() === 1, ct)
+    check('the card says how many checks are due, not which or their scores', /Due · 1 check$/.test(ct) && !/WHO-5|PHQ|out of/.test(ct), ct)
+    check('TalkBack hears that a check is due', await p.getByRole('button', { name: /Health.*Due · 1 check/ }).count() === 1)
     check('Home can be screenshotted', contrast(screencap()) > 10)
     await app.tap(card)
-    check('the card opens Self-checks', /Health checks/.test(await app.waitSheet(/Health checks/)))
+    const chooser = await app.waitSheet(/Blood tests/)
+    check('the card offers Self-checks and Blood tests', /Self-checks/.test(chooser) && /Due · 1 questionnaire/.test(chooser), chooser.replace(/\s+/g, ' ').slice(0, 120))
+    await app.tap(app.sheet().locator('.lrow', { hasText: 'Self-checks' }).first())
+    check('the chooser opens Self-checks', /Health checks/.test(await app.waitSheet(/Health checks/)))
     await app.closeSheets()
 
     await app.go('stats')

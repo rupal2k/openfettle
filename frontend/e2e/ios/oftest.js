@@ -281,7 +281,9 @@
     // 1.12: Self-checks hub, ONS4 wellbeing, personality (Mini-IPIP), thought record
     const openHub = async () => {
       await closeSheets(); await go('home')
-      await tap($$('button.wind-card').find(b => /Self-checks/.test(b.innerText)), 1200)
+      // Home's Health card opens a chooser: Self-checks or Blood tests
+      await tap($$('button.wind-card').find(b => /Health/.test(b.innerText)), 1000)
+      await tap($$('.lrow', sheet()).find(r => /Self-checks/.test(r.innerText)), 1200)
       return /Short questionnaires/.test(sheetText())
     }
     const hubRow = re => $$('button, [role=button]', sheet()).find(e => visible(e) && re.test(e.innerText || ''))
@@ -296,7 +298,7 @@
 
     await safely('selfchecks', async () => {
       await closeSheets(); await go('home')
-      check('Home has the Self-checks card', !!$$('button.wind-card').find(b => /Self-checks/.test(b.innerText)))
+      check('Home has the Health card', !!$$('button.wind-card').find(b => /Health/.test(b.innerText)))
       check('the card opens the Self-checks hub', await openHub())
       check('the hub lists Wellbeing, Health checks and Tools', /Wellbeing/.test(sheetText()) && /health checks/i.test(sheetText()) && /Untangle a worrying thought/.test(sheetText()))
       await audit('hub', 4)

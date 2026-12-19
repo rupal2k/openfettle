@@ -10,6 +10,9 @@ export default {
     const list = () => app.text('#app .list')
     const search = p.getByPlaceholder(/Search/)
     await app.go('library')
+    // the Library opens on ready-made workouts; the exercise list is one tap away
+    check('the Library opens on ready-made workouts', /Ready-made workouts/.test(await app.text('#app')))
+    await app.tap(p.getByRole('button', { name: 'Exercises', exact: true }), { after: 300 })
 
     await search.fill('squat')
     check('search finds exercises', await waitFor(async () => /Squat/.test(await list()), { timeout: 4000, label: 'squats' }).catch(() => false))
@@ -58,7 +61,8 @@ export default {
     await search.fill('')
 
     // ready-made workouts
-    await app.tap(app.main().getByRole('button', { name: 'Gym', exact: true }).first(), { after: 800 })
-    check('a "Ready-made workouts" chip opens the plan catalogue', /Workout plan templates/.test(await app.sheetText()))
+    await app.tap(p.getByRole('button', { name: 'Plans', exact: true }), { after: 300 })
+    await app.tap(app.main().locator('.item', { hasText: 'Gym' }).first(), { after: 800 })
+    check('a ready-made workouts row opens the plan catalogue', /Workout plan templates/.test(await app.sheetText()))
   },
 }

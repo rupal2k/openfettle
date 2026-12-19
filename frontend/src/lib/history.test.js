@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { modeOf, isTimed, fmtSec, setLabel, defaultConfig, buildSets, exLine, workoutVolume, effortOf, stepEffort, capEffort, isBw, isPerSide, sideReps, repStep, fabTucked } from './history.js'
+import { modeOf, isTimed, fmtSec, setLabel, defaultConfig, buildSets, exLine, workoutVolume, effortOf, stepEffort, capEffort, isBw, isPerSide, sideReps, repStep, fabTucked, formatLine } from './history.js'
 import { EXDB } from './exercises.js'
 
 // Real ids out of the shipped catalogue, so the body-part fallback is exercised for real.
@@ -406,5 +406,21 @@ describe('fabTucked (floating Start button)', () => {
   it('ignores jitter under 8 px', () => {
     expect(fabTucked(true, 300, 296)).toBe(true)
     expect(fabTucked(false, 300, 305)).toBe(false)
+  })
+})
+
+describe('formatLine: a plain line for interval routines', () => {
+  it('derives the minutes from the routine data, templates and saved routines alike', async () => {
+    const { PLAN_TEMPLATES, instantiatePlan } = await import('./starter.js')
+    const tpl = id => PLAN_TEMPLATES.find(p => p.id === id).routines[0]
+    expect(formatLine(tpl('emom-20'))).toBe('A set every minute for 20 minutes')
+    expect(formatLine(tpl('kb-emom-16'))).toBe('A set every minute for 16 minutes')
+    expect(formatLine(tpl('amrap-15'))).toBe('As many rounds as you can in 15 minutes')
+    expect(formatLine(tpl('tabata-express'))).toBe('20 s hard, 10 s rest')
+    expect(formatLine(instantiatePlan(PLAN_TEMPLATES.find(p => p.id === 'emom-20')).routines[0])).toBe('A set every minute for 20 minutes')
+  })
+  it('falls back to the number in the name, and is empty for ordinary routines', () => {
+    expect(formatLine({ name: 'AMRAP 12', format: 'amrap', ex: [] })).toBe('As many rounds as you can in 12 minutes')
+    expect(formatLine({ name: 'Push Day', ex: [{ id: 'x', sets: 3, reps: 10 }] })).toBe('')
   })
 })

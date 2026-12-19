@@ -66,7 +66,7 @@ export default function Settings() {
       try {
         const data = JSON.parse(rd.result)
         if (!data || (!data.workouts && !data.routines && !data.nutrition && !data.checkins && !data.selfchecks && !data.fasts)) throw new Error('not an OpenFettle backup')
-        confirmSheet({ title: t('Import backup?'), message: t('This replaces all current data with the backup file.'), confirmText: t('Import'), danger: true, onConfirm: () => { replaceState(normalizeState(data), true); toast(t('Backup imported')) } })
+        confirmSheet({ title: t('Restore from a backup file?'), message: t('This replaces all current data with the backup file.'), confirmText: t('Import'), danger: true, onConfirm: () => { replaceState(normalizeState(data), true); toast(t('Backup restored')) } })
       } catch { toast(t('Import failed: {0}', t('That file isn’t an OpenFettle backup.'))) }   // not the parser's message: it quotes the file
     }
     rd.readAsText(f)
@@ -98,7 +98,7 @@ export default function Settings() {
     {/* ---------- account (demo and mobile builds have nothing to sign in to) ---------- */}
     <Section title={MOBILE ? t('Your data') : DEMO ? t('Demo') : t('Account')}>
       {MOBILE ? <>
-        <Row icon="lock" iconTint="var(--acc)" title={t('All data stays on this phone')} subtitle={t('No account, no cloud — back it up anytime with Export below.')} />
+        <Row icon="lock" iconTint="var(--acc)" title={t('All data stays on this phone')} subtitle={t('No account, no cloud. Back it up anytime with “Save a backup file” below.')} />
         <Row icon="rocket" iconTint="var(--indigo)" title={t('Self-host OpenFettle')} subtitle={t('Passkey sign-in, sync across your devices, your own data.')} accessory="chevron"
           onClick={() => window.open(REPO, '_blank', 'noopener')} />
       </> : DEMO ? <>
@@ -113,13 +113,13 @@ export default function Settings() {
         <Row icon="signOut" iconTint="var(--red)" title={t('Sign out')} danger onClick={() => confirmSheet({ title: t('Sign out?'), message: t('Your data is synced to your profile first, then cleared from this device.'), confirmText: t('Sign out'), danger: true, onConfirm: () => { signOut(); nav('/home') } })} />
         <Row icon="shield" iconTint="var(--red)" title={t('Sign out everywhere')} subtitle={t('Ends this profile’s sessions on all your devices.')} danger onClick={signOutEverywhere} />
       </> : webauthnOK() ? <>
-        <Row icon="sparkles" iconTint="var(--acc)" title={t('Create passkey profile')} subtitle={t('Keeps your data safe and separate per person.')} accessory="chevron" onClick={registerHere} />
-        <Row icon="person" iconTint="var(--blue)" title={t('Sign in with passkey')} accessory="chevron" onClick={signInHere} />
+        <Row icon="sparkles" iconTint="var(--acc)" title={t('Create a profile')} subtitle={t('Keeps your data safe and separate per person.')} accessory="chevron" onClick={registerHere} />
+        <Row icon="person" iconTint="var(--blue)" title={t('Sign in with fingerprint or face')} subtitle={t('Uses a passkey saved on your device. No password.')} accessory="chevron" onClick={signInHere} />
       </> : (
         <Row icon="lock" iconTint="var(--grey)" title={t('Passkeys not supported in this browser.')} />
       )}
     </Section>
-    {!user && !DEMO && !MOBILE && <p className="sect-f" style={{ marginTop: -18, marginBottom: 22 }}>{t('Guest mode — data lives only in this browser.')}</p>}
+    {!user && !DEMO && !MOBILE && <p className="sect-f" style={{ marginTop: -18, marginBottom: 22 }}>{t('No profile: your data is only in this browser.')}</p>}
 
     {/* ---------- general ---------- */}
     <Section title={t('General')} footer={t('Switching units offers to convert the weights you have logged.')}>
@@ -172,12 +172,16 @@ export default function Settings() {
       </Row>
       {/* Two names for the same judgement, so the column asks in the scale you already think in.
           The (i) sits before the control — you read it on the way to the choice, not after it. */}
-      <Row icon="target" iconTint="var(--purple)" title={t('Effort per set')}>
-        <button className="helpbtn" aria-label={t('What are RIR and RPE?')} onClick={effortHelpSheet}><Icon name="info" /></button>
-        <Segmented className="seg-inline"
-          options={[{ value: 'none', label: t('Off') }, { value: 'rir', label: t('RIR') }, { value: 'rpe', label: t('RPE') }]}
+      {/* the three choices sit under the title: their plain labels need the full width */}
+      <div className="lrow" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 10, paddingTop: 13, paddingBottom: 14 }}>
+        <div className="row between" style={{ gap: 8 }}>
+          <span className="lrow-t">{t('Rate effort after each set')}</span>
+          <button className="helpbtn" aria-label={t('What are RIR and RPE?')} onClick={effortHelpSheet}><Icon name="info" /></button>
+        </div>
+        <Segmented
+          options={[{ value: 'none', label: t('Off') }, { value: 'rir', label: t('Reps left (RIR)') }, { value: 'rpe', label: t('Effort 1 to 10 (RPE)') }]}
           value={effortOf(S)} onChange={v => update(s => { s.effort = v; delete s.showRir })} />
-      </Row>
+      </div>
     </Section>
 
     {(user || MOBILE) && <NotificationsCard S={S} update={update} toast={toast} />}
@@ -222,8 +226,8 @@ export default function Settings() {
       <Row icon="shuffle" iconTint="var(--teal)" title={t('Import from another app')}
         subtitle={t('FitNotes, Strong, Hevy — or body weight from Apple Health')}
         accessory="chevron" onClick={() => importRef.current.click()} />
-      <Row icon="upload" iconTint="var(--blue)" title={t('Import backup')} accessory="chevron" onClick={() => fileRef.current.click()} />
-      <Row icon="download" iconTint="var(--blue)" title={t('Export backup (JSON)')} subtitle={t('Includes your blood test results, check-ins and self-check results. Keep the file private.')} accessory="chevron" onClick={doExport} />
+      <Row icon="upload" iconTint="var(--blue)" title={t('Restore from a backup file')} accessory="chevron" onClick={() => fileRef.current.click()} />
+      <Row icon="download" iconTint="var(--blue)" title={t('Save a backup file')} subtitle={t('Includes your blood test results, check-ins and self-check results. Keep the file private.')} accessory="chevron" onClick={doExport} />
       {MOBILE && <>
         <Row icon="download" iconTint="var(--teal)" title={t('Check for updates')} subtitle={t('Asks GitHub for the latest version. Nothing about you is sent.')} accessory="chevron" onClick={() => runUpdateCheck(true)} />
         <Row icon="bell" iconTint="var(--teal)" title={t('Tell me about new versions')}>
@@ -241,7 +245,7 @@ export default function Settings() {
     {!MOBILE && <Section title={t('Tip')}>
       <Row icon="lightbulb" iconTint="var(--yellow)"
         title={IS_ANDROID ? t('In Chrome: ⋮ menu → Add to Home screen') : t('In Safari: Share → Add to Home Screen')}
-        subtitle={t('to install OpenFettle as a full-screen app.') + ' ' + (user ? t('Your data syncs with your profile — sign in anywhere to see it.') : t('Guest data stays on this device — export a backup now and then!'))} />
+        subtitle={t('to install OpenFettle as a full-screen app.') + ' ' + (user ? t('Your data syncs with your profile — sign in anywhere to see it.') : t('Without a profile, your data stays on this device. Save a backup file now and then!'))} />
     </Section>}
 
     <div className="dim small" style={{ textAlign: 'center', marginTop: 4, lineHeight: 1.6 }}>
@@ -255,11 +259,11 @@ export default function Settings() {
 // paragraph is a bad way to say that — the conversion table shows it in one look. Reading down
 // a column is the answer to "what do I put here", so the numbers get their own aligned columns.
 const EFFORT_ROWS = [
-  ['0', '10', 'Nothing left — went to failure'],
-  ['1', '9', 'One more rep in the tank'],
-  ['2', '8', 'Two more reps'],
-  ['3', '7', 'Three more reps'],
-  ['4+', '≤6', 'Easy — warm-up territory'],
+  ['0', '10', 'Nothing left, could not do one more'],
+  ['1', '9', 'Could do 1 more rep'],
+  ['2', '8', 'Could do 2 more reps'],
+  ['3', '7', 'Could do 3 more reps'],
+  ['4+', '≤6', 'Easy, like a warm-up'],
 ]
 // RIR 2 / RPE 8: the row a working set usually lands on — the anchor the others are read
 // against. Not where the stepper starts; + walks up from the bottom of the scale.
@@ -267,9 +271,9 @@ const EFFORT_TYPICAL = 2
 
 function effortHelpSheet() {
   useUI.getState().openSheet(close => <>
-    <h3>{t('Effort per set')}</h3>
+    <h3>{t('Rate effort after each set')}</h3>
     <div className="muted small" style={{ lineHeight: 1.5 }}>
-      {t('How hard a set was, logged next to weight and reps. Two scales for the same judgement, counted from opposite ends.')}
+      {t('After each set, note how hard it felt. Count it as the reps you could still have done (RIR), or as effort from 1 to 10 (RPE).')}
     </div>
     <div className="efftbl">
       <div className="r hd"><span className="n">{t('RIR')}</span><span className="n">{t('RPE')}</span><span className="f">{t('How it felt')}</span></div>
@@ -280,8 +284,8 @@ function effortHelpSheet() {
       ))}
     </div>
     <div className="dim small" style={{ lineHeight: 1.5, display: 'grid', gap: 8 }}>
-      <div>{t('RIR counts the reps you left; RPE reads the same effort off a 10-point scale — so RPE ≈ 10 − RIR. Pick the one you already think in.')}</div>
-      <div>{t('The highlighted row is where most working sets land. Sets you have already logged keep their own scale, and nothing else reads the value — progression and estimated 1RM are unaffected.')}</div>
+      <div>{t('Both say the same thing: effort is about 10 minus the reps left. Pick whichever feels easier.')}</div>
+      <div>{t('The highlighted row is where most working sets should end. It is a note for you only: it does not change your plan or your weights.')}</div>
     </div>
     <div style={{ height: 8 }} />
   </>)

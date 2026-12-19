@@ -1,5 +1,5 @@
 // Pure helpers over the state object S (ported 1:1 from the vanilla app).
-import { todayISO, isoOf, weekKey, fmtNum } from './format.js'
+import { todayISO, isoOf, weekKey, fmtNum, exCount } from './format.js'
 import { isCardio, isBodyweightEq } from './exercises.js'
 import { t } from './i18n.js'
 
@@ -246,6 +246,21 @@ export const FORMATS = ['tabata', 'emom', 'amrap']
 export const cleanFormat = f => (FORMATS.includes(f) ? f : '')
 // AMRAP time cap, seconds (1–60 min); 0 when not set
 export const cleanCap = v => (Number.isFinite(+v) && +v > 0 ? Math.min(3600, Math.max(60, Math.round(+v))) : 0)
+// A plain line for an interval routine ("A set every minute for 20 minutes"), '' for the rest.
+// Works on saved routines ({ sets, sec }) and on template rows ([id, sets, sec]); the number in
+// the name is only the fallback when the data says nothing.
+export function formatLine(r) {
+  const f = r && r.format, ex = (r && r.ex) || []
+  const named = () => +(String(r.name || '').match(/\d+/) || [0])[0]
+  const secOf = e => (Array.isArray(e) ? (e[3] && e[3].time ? e[2] : 0) : e.sec || 0)
+  const setsOf = e => (Array.isArray(e) ? e[1] : e.sets) || 0
+  if (f === 'emom') { const n = Math.round(ex.reduce((a, e) => a + setsOf(e) * secOf(e), 0) / 60) || named(); return n ? t('A set every minute for {0} minutes', n) : '' }
+  if (f === 'amrap') { const n = Math.round((r.cap || 0) / 60) || named(); return n ? t('As many rounds as you can in {0} minutes', n) : '' }
+  if (f === 'tabata') return t('{0} s hard, {1} s rest', (ex.map(secOf).find(Boolean)) || 20, r.rest || 10)
+  return ''
+}
+// The second line under a routine's name wherever routines are listed.
+export const routineSub = r => [exCount(r.ex.length), formatLine(r)].filter(Boolean).join(' · ')
 // Does ticking this set start a rest?
 export function restAfter(format, isLastExInUnit, unitDone) {
   if (unitDone || format === 'emom' || format === 'amrap') return false
