@@ -80,6 +80,12 @@ export const reasonsShown = (tip, lang) => TIP_LANGS.includes(lang) ? tip.why : 
 // The one reason a card gives: on a check's own result, that check's reason (a diabetes result must not
 // say "lowers low-mood symptoms"); otherwise, and in the hub (no inst), the most serious one.
 const OWN_REASON = { idrs: 'diabetes', phq9: 'mood', who5: 'mood', epds: 'mood', gad7: 'anxiety', auditc: 'alcohol' }
+// On a check's own result, only the tips that check gives a reason for (when there are any):
+// a diabetes result must not list the mobility tip another check's low mood brought in.
+export const ownTips = (tips, lang, inst) => {
+  const own = tips.filter(x => reasonsShown(x, lang).includes(OWN_REASON[inst]))
+  return own.length ? own : tips
+}
 export function reasonFor(tip, lang, inst) {
   const r = reasonsShown(tip, lang)
   return r.includes(OWN_REASON[inst]) ? OWN_REASON[inst] : r[0]

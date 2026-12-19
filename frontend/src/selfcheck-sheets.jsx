@@ -16,7 +16,7 @@ import { confirmSheet, beginWorkout, addPlanRoutines, walkRoutine, windDownSheet
 import { isCardio } from './lib/exercises.js'
 import { lastBW } from './lib/history.js'
 import { breathingSheet } from './checkin-sheets.jsx'
-import { tipsFor, flagsOf, reasonFor, sinceLast } from './lib/move.js'
+import { tipsFor, flagsOf, reasonFor, ownTips, sinceLast } from './lib/move.js'
 import { nav } from './lib/nav.js'
 import { Button, Segmented, Section, Row, NumberField } from './components/ui.jsx'
 import Icon from './components/Icon.jsx'
@@ -189,7 +189,7 @@ function Tips({ hub, fresh, only, inst }) {
   // a flagged hidden result means "your results look fine" would be untrue: drop those tips (re-audit N1)
   const hf = flagsOf(taken.filter(e => !shownHere(e)), todayISO())
   if (hf.mood || hf.anxiety || hf.alcohol || hf.diabetes || hf.severe) res.tips = res.tips.filter(x => !x.why.every(w => w === 'fine'))
-  const cards = res.tips.filter(x => !hidden.includes(x.id)).map(x => {
+  const cards = (hub ? res.tips : ownTips(res.tips, lang, inst)).filter(x => !hidden.includes(x.id)).map(x => {
     const why = reasonFor(x, lang, hub ? null : inst)
     return why && { tip: x, reason: why, ...tipCard(x, why, res.minutes, () => ui().closeAll()) }
   }).filter(c => c && c.title)
