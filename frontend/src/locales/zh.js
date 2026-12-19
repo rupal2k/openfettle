@@ -1598,7 +1598,7 @@ export default {
   'India': '印度',
   'Another country': '其他国家',
   'Your results': '你的结果',
-  'Results stay on this phone. They are included in Export backup.': '结果只保存在这部手机上,并包含在“导出备份”中。',
+  'Results stay on this phone. Backup files include them.': '结果只保存在这部手机上。备份文件会包含它们。',
   'No results yet.': '还没有结果。',
   'Delete all results': '删除所有结果',
   'Delete all results?': '删除所有结果?',

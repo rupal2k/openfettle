@@ -1598,7 +1598,7 @@ export default {
   'India': 'Hindistan',
   'Another country': 'Başka bir ülke',
   'Your results': 'Sonuçların',
-  'Results stay on this phone. They are included in Export backup.': 'Sonuçlar bu telefonda kalır. Yedeği dışa aktar’a dahildir.',
+  'Results stay on this phone. Backup files include them.': 'Sonuçlar bu telefonda kalır. Yedek dosyaları bunları da içerir.',
   'No results yet.': 'Henüz sonuç yok.',
   'Delete all results': 'Tüm sonuçları sil',
   'Delete all results?': 'Tüm sonuçlar silinsin mi?',

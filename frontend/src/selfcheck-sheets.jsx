@@ -273,7 +273,7 @@ function SelfChecks() {
     <Section title={t('Where you live')} footer={t('Sets which checks show, the helplines and drink sizes. Found from your phone’s time zone until you choose.')}>
       <div style={{ padding: '10px 14px' }}><RegionChips value={region} onChange={v => update(s => { s.selfcheckPrefs = { ...s.selfcheckPrefs, region: v } })} /></div>
     </Section>
-    <Section title={t('Your results')} footer={t('Results stay on this phone. They are included in Export backup.')}>
+    <Section title={t('Your results')} footer={t('Results stay on this phone. Backup files include them.')}>
       {!results.length && <div className="small muted" style={{ padding: '12px 14px' }}>{t('No results yet.')}</div>}
       {results.map(e => <Row key={e.id} title={titleOf(e.inst)} subtitle={CODE[e.inst]() + ' · ' + fmtDate(e.d, true) + ' · ' + listLine(e)} accessory="chevron"
         onClick={() => ui().openSheet(close => <Detail e={e} close={close} />)} />)}

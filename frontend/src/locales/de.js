@@ -1619,7 +1619,7 @@ export default {
   'India': 'Indien',
   'Another country': 'Anderes Land',
   'Your results': 'Deine Ergebnisse',
-  'Results stay on this phone. They are included in Export backup.': 'Ergebnisse bleiben auf diesem Telefon. Sie sind in „Backup exportieren“ enthalten.',
+  'Results stay on this phone. Backup files include them.': 'Ergebnisse bleiben auf diesem Telefon. Backup-Dateien enthalten sie.',
   'No results yet.': 'Noch keine Ergebnisse.',
   'Delete all results': 'Alle Ergebnisse löschen',
   'Delete all results?': 'Alle Ergebnisse löschen?',

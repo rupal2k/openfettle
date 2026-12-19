@@ -1598,7 +1598,7 @@ export default {
   'India': 'Индия',
   'Another country': 'Другая страна',
   'Your results': 'Ваши результаты',
-  'Results stay on this phone. They are included in Export backup.': 'Результаты остаются на этом телефоне. Они входят в «Экспорт копии».',
+  'Results stay on this phone. Backup files include them.': 'Результаты остаются на этом телефоне. Файлы резервной копии их включают.',
   'No results yet.': 'Пока нет результатов.',
   'Delete all results': 'Удалить все результаты',
   'Delete all results?': 'Удалить все результаты?',

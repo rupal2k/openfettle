@@ -1598,7 +1598,7 @@ export default {
   'India': '인도',
   'Another country': '다른 나라',
   'Your results': '내 결과',
-  'Results stay on this phone. They are included in Export backup.': '결과는 이 휴대폰에만 남으며 백업 내보내기에 포함됩니다.',
+  'Results stay on this phone. Backup files include them.': '결과는 이 휴대폰에만 남습니다. 백업 파일에 포함됩니다.',
   'No results yet.': '아직 결과가 없습니다.',
   'Delete all results': '모든 결과 삭제',
   'Delete all results?': '모든 결과를 삭제할까요?',
