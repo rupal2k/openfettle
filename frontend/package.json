@@ -13,12 +13,12 @@
   },
   "license": "AGPL-3.0-or-later",
   "dependencies": {
-    "@capacitor/browser": "^8.0.0",
-    "@capacitor/core": "^8.0.0",
-    "@capacitor/filesystem": "^8.0.0",
-    "@capacitor/local-notifications": "^8.0.0",
-    "@capacitor/share": "^8.0.0",
-    "@capacitor/status-bar": "^8.0.0",
+    "@capacitor/browser": "^9.0.0",
+    "@capacitor/core": "^9.0.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/local-notifications": "^9.0.0",
+    "@capacitor/share": "^9.0.0",
+    "@capacitor/status-bar": "^9.0.0",
     "@huggingface/transformers": "4.3.1",
     "@mediapipe/tasks-vision": "1.2.3",
     "@tesseract.js-data/eng": "^1.0.0",
@@ -32,21 +32,15 @@
     "zxing-wasm": "3.1.7"
   },
   "devDependencies": {
-    "@capacitor/android": "^8.0.0",
+    "@capacitor/android": "^9.0.0",
     "@capacitor/assets": "^4.0.0",
-    "@capacitor/cli": "^8.0.0",
-    "@capacitor/ios": "^8.0.0",
+    "@capacitor/cli": "^9.0.0",
+    "@capacitor/ios": "^9.0.0",
     "@vitejs/plugin-react": "^6.0.3",
     "vite": "^8.1.5",
     "vitest": "^4.1.10"
   },
   "overrides": {
-    "@capacitor/cli": {
-      "tar": "^8.1.10",
-      "rimraf": "^6.1.5",
-      "glob": "^15.0.9",
-      "minimatch": "^11.0.19"
-    },
     "css-select": {
       "css-what": "^8.1.0"
     }
