@@ -82,7 +82,7 @@ const LINKS = {
   helpline: 'https://findahelpline.com'
 }
 
-// Helplines for where the user lives: India's national line, else the free global directory
+// Helplines for where the user lives: India's national line, else the free global directory (Tele-MANAS 14416 and 988 checked on their official pages, 2026-12-20)
 // emergency numbers: India and the EU/UK 112, the US and Canada 911
 const EMERGENCY = { in: '112', eu: '112', na: '911' }
 function Support({ region, footer }) {
