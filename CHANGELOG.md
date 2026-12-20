@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.15.0
+
+Plainer words across the app, and a faster, safer base.
+
+- 🗣️ **Health checks in plain words:** each self-check is named for what it checks ("Low mood check"), with its official name underneath. Scores say whether lower or higher is better, and results say what the band means. The questions themselves are unchanged.
+- 🩸 **Blood tests, explained:** every test has a one-line plain description, scores have plain names (insulin resistance, liver scarring risk, biological age), and units switch between mmol/L and mg/dL.
+- 🧭 **Easier to find your way:** a Health card on Home, a calmer first start, the Library opens on ready-made plans, and gym shorthand is spelled out (reps left in the tank, best single lift).
+- 🩹 **Fix:** a result screen could show a tip meant for a different result; each result now shows only its own tips.
+- 📱 **Better on iPhone:** larger text, bigger tap targets, and sheets that focus their title for VoiceOver.
+- 🔒 **Under the hood:** Capacitor 9 and up-to-date dependencies with no known vulnerabilities. OpenFettle now needs **Android 8 or later** (was 6) and **iOS 16 or later** (was 15).
+
 ## 1.14.0
 
 Articles and quizzes in the Library, featured picks, and healthy recipes.

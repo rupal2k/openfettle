@@ -294,7 +294,7 @@ cd android && ./gradlew assembleDebug  # APK in app/build/outputs/apk/debug/
 
 ## iPhone app (sideload)
 
-**[⬇ Download the latest iPhone build](https://github.com/rupal2k/openfettle/releases/latest/download/OpenFettle-ios-unsigned.ipa)** (`OpenFettle-ios-unsigned.ipa`, attached to each release from 1.11 on). It isn't on the App Store: you sign it with your own Apple ID when you install it. iPhone with iOS 15 or later; there is no iPad build.
+**[⬇ Download the latest iPhone build](https://github.com/rupal2k/openfettle/releases/latest/download/OpenFettle-ios-unsigned.ipa)** (`OpenFettle-ios-unsigned.ipa`, attached to each release from 1.11 on). It isn't on the App Store: you sign it with your own Apple ID when you install it. iPhone with iOS 16 or later; there is no iPad build.
 
 1. Install it with [Sideloadly](https://sideloadly.io) (Windows or Mac, iPhone on a cable) or [SideStore](https://sidestore.io) / [AltStore](https://altstore.io), signing in with your Apple ID.
 2. On the iPhone, turn on **Settings → Privacy & Security → Developer Mode** (the phone restarts), then open **Settings → General → VPN & Device Management** → your Apple ID → **Trust**.
