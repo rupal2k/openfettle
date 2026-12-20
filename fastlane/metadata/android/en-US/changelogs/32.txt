@@ -1,0 +1,9 @@
+Plainer words across the app, and a faster, safer base.
+
+- Health checks named for what they check, and scores that say which way is better.
+- Every blood test explained in one line, with plain names for the scores.
+- A Health card on Home, a calmer first start, and the Library opens on ready-made plans.
+- Gym shorthand explained: reps left in the tank, best single lift.
+- Each result now shows only its own tips.
+- Better on iPhone: larger text and bigger tap targets.
+- Now needs Android 8 or later, or iOS 16 or later.

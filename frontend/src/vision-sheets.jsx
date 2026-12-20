@@ -39,7 +39,7 @@ function statusLine(v) {
     case 'verifying': return t('Verifying download…')
     case 'ineligible': return t(MESSAGES[v.reason])
     case 'failed': return v.error ? t(v.error) : t('Download failed')
-    case 'absent': return t('{0} MB download · {1}', mb(downloadBytes(m, v.device || 'wasm') + RUNTIME_BYTES), m.license)
+    case 'absent': return t('{0} MB download, works offline', mb(downloadBytes(m, v.device || 'wasm') + RUNTIME_BYTES))
     default: return t('Checking…')
   }
 }

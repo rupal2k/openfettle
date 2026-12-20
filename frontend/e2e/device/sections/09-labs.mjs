@@ -1,6 +1,6 @@
 // Checklist 9: Blood tests. Screens with results stay out of screenshots; a digital PDF is read
 // on the phone into a review (date, values, decimal comma); saved reports show High/Low, scores,
-// SI/US units and a chart per marker; a scanned PDF is read by OCR; an oversized file is refused.
+// mmol/L / mg/dL units and a chart per marker; a scanned PDF is read by OCR; an oversized file is refused.
 import { screencap, contrast, waitFor, sleep } from '../lib/device.mjs'
 import { pickFile } from '../lib/pickers.mjs'
 
@@ -19,9 +19,10 @@ export default {
     // a digital PDF: read in seconds into a review
     await app.tapButton('Import a PDF', app.main(), { after: 300 })
     const t0 = Date.now()
-    await pickFile(files.digitalPdf); await reconnect()
+    const tApp = await pickFile(files.digitalPdf); await reconnect()   // timed from the file tap: the system picker's search is not the app's time
     const rev = await app.waitSheet(/Sample date/, 20000)
-    check('a digital PDF is read into a review in seconds', /Save/.test(rev) && Date.now() - t0 < 15000, `${((Date.now() - t0) / 1000).toFixed(1)} s`)
+    const s = ms => `${(ms / 1000).toFixed(1)} s`
+    check('a digital PDF is read into a review in seconds', /Save/.test(rev) && Date.now() - tApp < 10000, `app ${s(Date.now() - tApp)}, file picker ${s(tApp - t0)}`)
     const date = await sheet().locator('.lab-date input').inputValue()
     check('the review has the report date filled in', /^\d{4}-\d\d-\d\d$/.test(date), date)
     const markers = await sheet().locator('input[inputmode=decimal]').count()
@@ -44,11 +45,12 @@ export default {
     const page = await app.text('#app')
     check('the saved report marks values High or Low against their ranges', /\bHigh\b|\bLow\b/.test(page))
     check('published scores appear (e.g. HOMA-IR)', /HOMA-IR|FIB-4|biological age/i.test(page))
-    const units = async () => ((await app.text('#app')).match(/mg\/dL|mmol\/L/g) || []).join(',')
+    // the units in the result rows (the switch itself is labelled mmol/L and mg/dL)
+    const units = async () => ((await app.main().locator('.lrow-v').allInnerTexts()).join(' ').match(/mg\/dL|mmol\/L/g) || []).join(',')
     const u0 = await units()
-    await app.tapButton(/mmol/.test(u0.split(',')[0]) ? 'US units' : 'SI units', app.main(), { after: 800 })
+    await app.tapButton(/mmol/.test(u0.split(',')[0]) ? 'mg/dL' : 'mmol/L', app.main(), { after: 800 })
     const u1 = await units()
-    check('the SI / US switch converts units', u0 && u1 && u0 !== u1, `${u0.slice(0, 30)} → ${u1.slice(0, 30)}`)
+    check('the mmol/L / mg/dL switch converts units', u0 && u1 && u0 !== u1, `${u0.slice(0, 30)} → ${u1.slice(0, 30)}`)
     const glucose = () => app.main().locator('.lrow').filter({ hasText: /^Glucose/ }).first()
     await app.tap(glucose(), { after: 1000 })
     check('with one report a marker says so instead of drawing a trend', /One reading so far/.test(await app.sheetText()))
@@ -69,7 +71,7 @@ export default {
     await app.closeSheets()
     // a marker both reports have now has two readings: its sheet draws the trend
     let chart = ''
-    const markerRows = app.main().locator('button.lrow:has(.lrow-c.chev, svg.lrow-c)').filter({ hasNotText: /^(HOMA|FIB|TyG|Biological)/ })
+    const markerRows = app.main().locator('button.lrow:has(.lrow-c.chev, svg.lrow-c)').filter({ hasNotText: /HOMA-IR|FIB-4|TG\/HDL|ApoB\/ApoA1|PhenoAge/ })
     for (let i = 0; i < Math.min(30, await markerRows.count()) && !chart; i++) {
       await app.tap(markerRows.nth(i), { after: 700 })
       if (await app.page.locator('[role=dialog] svg polyline').count()) chart = (await app.sheetText()).split('\n')[0]

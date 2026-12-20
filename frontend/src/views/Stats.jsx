@@ -95,23 +95,23 @@ function EffortCard({ S }) {
   const binLabel = b => kind === 'rpe' ? (b.tail ? '≤ 6' : String(10 - b.rir)) : (b.tail ? b.rir + '+' : String(b.rir))
 
   return <div className="card">
-    <h2>{t('Effort')} <span className="dim" style={{ textTransform: 'none', letterSpacing: 0 }}>· {t('how close to failure')}</span></h2>
+    <h2>{t('Effort')} <span className="dim" style={{ textTransform: 'none', letterSpacing: 0 }}>· {t('reps you had left')}</span></h2>
     <Segmented className="seg-range" value={win} onChange={setWin}
       options={[{ value: 30, label: '30d' }, { value: 90, label: '90d' }, { value: 365, label: '1Y' }, { value: 0, label: t('All') }]} />
     {sum.rated === 0 ? <div className="muted small">{t('No rated sets in this period.')}</div> : <>
       <div className="row between" style={{ alignItems: 'flex-end', gap: 12 }}>
         <div>
-          <div className="stat-v">{sum.avg == null ? '—' : fmtNum(toScale(kind, sum.avg)) + ' ' + hd}</div>
-          <div className="small dim">{t('average effort')}</div>
+          <div className="stat-v">{sum.avg == null ? '—' : fmtNum(toScale(kind, sum.avg))}</div>
+          <div className="small dim">{kind === 'rpe' ? t('average effort out of 10 (RPE)') : t('reps left in the tank, on average (RIR)')}</div>
         </div>
         <div style={{ textAlign: 'right' }}>
           <div className="stat-v" style={{ color: 'var(--yellow)' }}>{sum.hardPct == null ? '—' : Math.round(sum.hardPct * 100) + '%'}</div>
-          <div className="small dim">{t('at {0} {1} or harder', hd, fmtNum(toScale(kind, HARD_RIR)))}</div>
+          <div className="small dim">{kind === 'rpe' ? t('of sets at effort {0} or harder', fmtNum(toScale(kind, HARD_RIR))) : t('of sets with {0} or fewer reps left', HARD_RIR)}</div>
         </div>
       </div>
       <div className="small dim" style={{ marginTop: 8 }}>{t('{0} of {1} finished sets rated', sum.rated, sum.done)}</div>
       {effortOf(S) === 'none' && <div className="small" style={{ color: 'var(--yellow)', marginTop: 4 }}>
-        {t('Effort per set is switched off — turn it on in Settings to keep rating.')}
+        {t('Effort rating is off. Turn on “Rate effort after each set” in Settings to keep rating.')}
       </div>}
       {pts.length > 1 && <>
         <h4 className="sec" aria-level={2} style={{ marginTop: 12 }}>{t('Week by week')}</h4>
@@ -119,12 +119,12 @@ function EffortCard({ S }) {
       </>}
       <h4 className="sec" aria-level={2} style={{ marginTop: 12 }}>{t('Where the sets land')}</h4>
       {hist.map(b => <div key={b.rir} className="mrow">
-        <span className="nm">{hd} {binLabel(b)}</span>
+        <span className="nm">{kind === 'rpe' ? hd + ' ' + binLabel(b) : t('{0} left', binLabel(b))}</span>
         <span className="bar"><i style={{ width: Math.round(b.n / maxBin * 100) + '%', background: b.rir <= HARD_RIR ? 'var(--yellow)' : 'var(--label-3)' }} /></span>
         <span className="v">{b.n ? b.n + ' · ' + Math.round(b.pct * 100) + '%' : '—'}</span>
       </div>)}
       <div className="small dim" style={{ marginTop: 8 }}>
-        {t('Most working sets belong close to failure without living there — half at the floor and half at the top average out to a healthy-looking middle.')}
+        {t('Most working sets should end with 1 to 3 reps left. You do not need to go all-out every time, and a good average can hide some very easy and some all-out sets.')}
       </div>
     </>}
   </div>
@@ -192,7 +192,7 @@ export default function Stats() {
     note: exRir[i] == null ? undefined : hd + ' ' + fmtNum(toScale(kind, exRir[i]))
   }))
   const exOpts = [{ value: 'top', label: t('Top set') }]
-  if (showE1) exOpts.push({ value: 'e1rm', label: t('Est. 1RM') })
+  if (showE1) exOpts.push({ value: 'e1rm', label: t('Best single lift (est.)') })
   if (showEff) exOpts.push({ value: 'effort', label: t('Effort') })
 
   return <>
@@ -203,7 +203,7 @@ export default function Stats() {
       <div className="tile"><div className="l"><Icon name="dumbbell" />{t('Workouts')}</div><div className="v">{S.workouts.length}</div></div>
       <div className="tile"><div className="l"><Icon name="calendar" />{t('This month')}</div><div className="v">{monthW}</div></div>
       <div className="tile"><div className="l"><Icon name="flame" />{t('Week streak')}</div><div className="v">{streakWeeks(S)}</div></div>
-      <div className="tile"><div className="l"><Icon name="scale" />{t('Weight 30d')}</div><div className="v" style={{ fontSize: 22, color: bwDelta30 === null ? 'inherit' : bwDeltaColor(bwDelta30, (lastBW(S) || {}).w || 0) }}>{bwDelta30 === null ? '—' : (bwDelta30 > 0 ? '+' : '') + fmtNum(bwDelta30) + ' ' + S.unit}</div></div>
+      <div className="tile"><div className="l"><Icon name="scale" />{t('Weight 30d')}</div><div className="v" style={{ fontSize: 22, color: bwDelta30 === null ? 'inherit' : bwDeltaColor(bwDelta30, (lastBW(S) || {}).w || 0) }}>{bwDelta30 === null ? '—' : (Math.abs(bwDelta30) < 0.05 ? '±0' : (bwDelta30 > 0 ? '+' : '') + fmtNum(bwDelta30)) + ' ' + S.unit}</div></div>
     </div>
 
     <div className="card">
@@ -214,13 +214,14 @@ export default function Stats() {
     <button type="button" className="card lab-entry" onClick={() => nav('/labs')}>
       <span className="lrow-i" style={{ '--tint': 'var(--red)' }}><Icon name="heart" /></span>
       <span><b>{t('Blood tests')}</b><br /><span className="muted small">{(S.labs?.reports || []).length
-        ? t('{0} reports · charts and scores', S.labs.reports.length) : t('Import a lab report, read on this device')}</span></span>
+        ? t(S.labs.reports.length === 1 ? '1 report · charts and scores' : '{0} reports · charts and scores', S.labs.reports.length) : t('Import a lab report, read on this device')}</span></span>
       <Icon name="chevronRight" />
     </button>
     <SelfChecksStatsCard S={S} />
 
     {S.workouts.length > 0 && <MuscleBalance S={S} />}
-    {anyEffort && <EffortCard S={S} />}
+    {/* effort only once it is rated or switched on: while it is off it has nothing to show */}
+    {(anyEffort || effortOf(S) !== 'none') && <EffortCard S={S} />}
 
     <div className="cols">
       <div className="card">
@@ -252,14 +253,14 @@ export default function Stats() {
           <div style={{ marginTop: 8 }}>{exList.map((p, i) => <div key={i} className="row between small" style={{ padding: '6px 0', borderBottom: 'var(--hair) solid var(--sep)' }}>
             <span className="muted">{fmtDate(p.d, true)}</span><span>{p.sets.map(s => setLabel(curEx, s, p.target)).join('  ')}</span></div>)}</div>
           <div className="small dim" style={{ marginTop: 8 }}>
-            {onEff ? t('Average effort per workout') : onE1 ? t('Estimated 1RM per workout') : curCardio ? t('Top speed per workout') : curTimed ? t('Longest hold per workout') : t('Best set weight per workout')}
+            {onEff ? t('Average effort per workout') : onE1 ? t('Best single lift per workout (estimated)') : curCardio ? t('Top speed per workout') : curTimed ? t('Longest hold per workout') : t('Best set weight per workout')}
             {onEff ? '' : <> · {t('Best:')}{' '}<b className="accent">{fmtNum(onE1 ? e1Best.est : exBest)} {onE1 ? S.unit : exUnit}</b></>}
           </div>
           {onE1 && <div className="small dim" style={{ marginTop: 4 }}>
-            {t('Best estimate from {0} on {1} — an estimate, not a tested max.', fmtNum(e1Best.w) + ' ' + S.unit + ' × ' + e1Best.r, fmtDate(e1Best.d, true))}
+            {t('Worked out from {0} on {1}. An estimate of the most you could lift once, not a lift you tried.', fmtNum(e1Best.w) + ' ' + S.unit + ' × ' + e1Best.r, fmtDate(e1Best.d, true))}
           </div>}
           {!onEff && !onE1 && showEff && <div className="small dim" style={{ marginTop: 4 }}>
-            {t('A fuller dot means less left in the tank — the same weight at a lower {0} is progress the line alone does not show.', hd)}
+            {t('A fuller dot means fewer reps left. The same weight lifted with more reps left is progress the line alone does not show.')}
           </div>}
         </> : <div className="muted small">{t('Finish your first workout to see progress curves here.')}</div>}
       </div>

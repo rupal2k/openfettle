@@ -10,10 +10,11 @@ const asc = labels => labels.map((label, i) => ({ label, pts: i }))
 const FREQ = asc(['Not at all', 'Several days', 'More than half the days', 'Nearly every day'])
 const PFIZER = 'Developed by Drs. Robert L. Spitzer, Janet B.W. Williams, Kurt Kroenke and colleagues, with an educational grant from Pfizer Inc. No permission required to reproduce, translate, display or distribute.'
 
+// cite: the short source line on the result (the full one, `source`, is under About this questionnaire)
 export const INSTRUMENTS = {
   // World Health Organization. The WHO-5. Geneva: WHO; 2024. CC BY-NC-SA 3.0 IGO.
   who5: {
-    name: 'WHO-5 Well-Being Index', verbatim: true, everyDays: 14, max: 25, mental: true, group: 'well', better: 'up',
+    name: 'WHO-5 Well-Being Index', cite: 'WHO, 2024', verbatim: true, everyDays: 14, max: 25, mental: true, group: 'well', better: 'up',
     intro: 'Please indicate for each of the five statements which is closest to how you have been feeling over the last two weeks. Notice that higher numbers mean better well-being.',
     items: [
       'I have felt cheerful and in good spirits',
@@ -28,7 +29,7 @@ export const INSTRUMENTS = {
   // UK Office for National Statistics personal well-being questions (ONS4), self-completion wording from the
   // ONS user guide (Open Government Licence v3.0). Four separate 0-10 answers, never added up: each has its own band.
   ons4: {
-    name: 'ONS personal well-being', verbatim: true, everyDays: 30, max: 10, group: 'well', better: 'up', noTips: true,
+    name: 'ONS personal well-being', cite: 'ONS, 2025', verbatim: true, everyDays: 30, max: 10, group: 'well', better: 'up', noTips: true,
     intro: 'There are no right or wrong answers. For each of these questions I\'d like you to give an answer on a scale of 0 to 10, where 0 is "not at all" and 10 is "completely".',
     items: [
       'Overall, how satisfied are you with your life nowadays, where 0 is "not at all satisfied" and 10 is "completely satisfied"?',
@@ -42,7 +43,7 @@ export const INSTRUMENTS = {
   // Three-Item Loneliness Scale (Hughes et al. 2004), wording from the English Longitudinal Study of Ageing as ONS
   // publishes it (national indicator guidance, OGL v3.0). 3 to 9; ONS: no accepted score that means "lonely".
   lonely: {
-    name: 'Three-Item Loneliness Scale', verbatim: true, everyDays: 30, max: 9, group: 'well', better: 'down', noTips: true,
+    name: 'Three-Item Loneliness Scale', cite: 'Hughes et al., 2004', verbatim: true, everyDays: 30, max: 9, group: 'well', better: 'down', noTips: true,
     intro: 'The next questions are about relationships with others. For each one, please say how often you feel that way.',
     items: [
       'How often do you feel that you lack companionship?',
@@ -57,7 +58,7 @@ export const INSTRUMENTS = {
   // the instruction is the IPIP one, shortened. Neuroticism is shown reversed, as emotional stability (IPIP: the
   // two are opposite ends of one dimension). A description, not a score to improve: no bands, no reminders.
   bigfive: {
-    name: 'Big Five personality (Mini-IPIP)', verbatim: true, everyDays: 0, max: 20, group: 'well', noTips: true, traits: true,
+    name: 'Big Five personality (Mini-IPIP)', cite: 'Donnellan et al., 2006', verbatim: true, everyDays: 0, max: 20, group: 'well', noTips: true, traits: true,
     intro: 'Describe yourself as you generally are now, not as you wish to be in the future. Describe yourself as you honestly see yourself.',
     items: [
       ['Am the life of the party.', 'E'], ['Sympathize with others\' feelings.', 'A'], ['Get chores done right away.', 'C'], ['Have frequent mood swings.', 'N'], ['Have a vivid imagination.', 'I'],
@@ -71,7 +72,7 @@ export const INSTRUMENTS = {
   // CFPB Financial Well-Being Scale, 5-item version (scored with US norms, so offered in the US and Canada only) (US government work, public domain). The CFPB asks that wording
   // and answers stay unchanged. Raw 0-20 becomes a 0-100 score by age group (self-administered table below).
   cfpb: {
-    name: 'CFPB Financial Well-Being Scale', verbatim: true, everyDays: 90, max: 100, group: 'well', better: 'up', noTips: true, regions: ['na'],
+    name: 'CFPB Financial Well-Being Scale', cite: 'CFPB, 2017', verbatim: true, everyDays: 90, max: 100, group: 'well', better: 'up', noTips: true, regions: ['na'],
     items: [
       { pre: 'How well does this statement describe you or your situation?', q: 'Because of my money situation, I feel like I will never have the things I want in life', opts: asc(['Completely', 'Very well', 'Somewhat', 'Very little', 'Not at all']) },
       { pre: 'How well does this statement describe you or your situation?', q: 'I am just getting by financially', opts: asc(['Completely', 'Very well', 'Somewhat', 'Very little', 'Not at all']) },
@@ -86,7 +87,7 @@ export const INSTRUMENTS = {
   // PHQ-9 and GAD-7 wording from the Pfizer forms ("No permission required..."). Its unscored 10th (difficulty) question is left out.
   // Item 9 is about self-harm: any answer above "Not at all" shows support first (selfHarm below).
   phq9: {
-    name: 'PHQ-9', group: 'health', verbatim: true, everyDays: 14, max: 27, mental: true, better: 'down',
+    name: 'PHQ-9', cite: 'Kroenke et al., 2001', group: 'health', verbatim: true, everyDays: 14, max: 27, mental: true, better: 'down',
     intro: 'Over the last 2 weeks, how often have you been bothered by any of the following problems?',
     items: [
       'Little interest or pleasure in doing things',
@@ -103,7 +104,7 @@ export const INSTRUMENTS = {
     url: 'https://www.phqscreeners.com/select-screener'
   },
   gad7: {
-    name: 'GAD-7', group: 'health', verbatim: true, everyDays: 14, max: 21, mental: true, better: 'down',
+    name: 'GAD-7', cite: 'Spitzer et al., 2006', group: 'health', verbatim: true, everyDays: 14, max: 21, mental: true, better: 'down',
     intro: 'Over the last 2 weeks, how often have you been bothered by the following problems?',
     items: [
       'Feeling nervous, anxious or on edge',
@@ -121,7 +122,7 @@ export const INSTRUMENTS = {
   // commercial use, but does require attribution"; no changes other than an electronic version. Wording, the
   // shaded boxes and the 4-or-more rule from the official form (NYU Langone copy, (c) 2023). For adults (18+).
   asrs: {
-    name: 'Adult ADHD Self-Report Scale (ASRS-V1.1) Screener', group: 'health', verbatim: true, everyDays: 0, max: 6, noTips: true,
+    name: 'Adult ADHD Self-Report Scale (ASRS-V1.1) Screener', cite: 'Kessler et al., 2005', group: 'health', verbatim: true, everyDays: 0, max: 6, better: 'down', noTips: true,
     intro: 'This Adult Self-Report Scale-V1.1 (ASRS-V1.1) Screener is intended for people aged 18 years or older. Check the box that best describes how you have felt and conducted yourself over the past 6 months. Please give the completed questionnaire to your healthcare professional during your next appointment to discuss the results.',
     items: [
       ['How often do you have trouble wrapping up the final details of a project, once the challenging parts have been done?', 2],
@@ -137,7 +138,7 @@ export const INSTRUMENTS = {
   },
   // AUDIT questions 1-3 (WHO AUDIT manual, 2001). WHO: free to reproduce, not for sale.
   auditc: {
-    name: 'AUDIT-C', group: 'health', verbatim: true, everyDays: 0, max: 12, needsSex: true,
+    name: 'AUDIT-C', cite: 'WHO, 2001', group: 'health', verbatim: true, everyDays: 0, max: 12, better: 'down', needsSex: true,
     items: [
       { q: 'How often do you have a drink containing alcohol?', opts: asc(['Never', 'Monthly or less', '2 to 4 times a month', '2 to 3 times a week', '4 or more times a week']) },
       { q: 'How many drinks containing alcohol do you have on a typical day when you are drinking?', opts: asc(['1 or 2', '3 or 4', '5 or 6', '7, 8, or 9', '10 or more']) },
@@ -152,7 +153,7 @@ export const INSTRUMENTS = {
   // instruction's "UNDERLINE" became "choose". Items 3 and 5-10 score 3-0 from the top. Shown only while postpartum
   // support is on (pp, postpartumOn below). Item 10 is about self-harm (HARM_ITEM).
   epds: {
-    name: 'Edinburgh Postnatal Depression Scale (EPDS)', group: 'health', verbatim: true, everyDays: 14, max: 30, mental: true, better: 'down', noTips: true, pp: true,
+    name: 'Edinburgh Postnatal Depression Scale (EPDS)', cite: 'Cox et al., 1987', group: 'health', verbatim: true, everyDays: 14, max: 30, mental: true, better: 'down', noTips: true, pp: true,
     intro: 'Because you have recently had a baby, we would like to know how you are feeling. Please choose the answer that comes closest to how you have felt IN THE PAST 7 DAYS, not just how you feel today.',
     items: [
       ['I have been able to laugh and see the funny side of things.', ['As much as I always could', 'Not quite so much now', 'Definitely not so much now', 'Not at all']],
@@ -171,7 +172,7 @@ export const INSTRUMENTS = {
   },
   // A risk score, not a fixed-wording questionnaire: its categories are translated (t() keys below).
   idrs: {
-    name: 'Indian Diabetes Risk Score', group: 'health', verbatim: false, everyDays: 0, max: 100, needsSex: true,
+    name: 'Indian Diabetes Risk Score', cite: 'Mohan et al., 2005', group: 'health', verbatim: false, everyDays: 0, max: 100, better: 'down', needsSex: true,
     items: [
       { q: 'Your age', opts: [['Under 35', 0], ['35 to 49', 20], ['50 or older', 30]] },
       { q: 'Your waist', waist: true, opts: [['Below the lower band', 0], ['Between the bands', 10], ['At or above the upper band', 20]] },

@@ -229,8 +229,15 @@ export function MarkerSheet({ markerKey, close }) {
   const series = markerSeries(S.labs.reports, markerKey)
   const unit = shown(markerKey, series[0]?.m.v ?? 0, sys).unit
   const points = series.map(p => ({ t: p.t, y: shown(markerKey, p.m.v, sys).v, d: p.d }))
+  const last = series[series.length - 1]
   return <>
     <h3>{t(d.name)}</h3>
+    {d.about && <p className="muted">{t(d.about)}</p>}
+    {last && <Section>
+      <Row title={<b>{last.m.cmp || ''}{fmt(shown(markerKey, last.m.v, sys).v)} {unit}</b>}
+        subtitle={[rangeText(markerKey, last.m, sys) ? `${t('Range')} ${rangeText(markerKey, last.m, sys)}` : t('Your report gave no normal range for this test'), fmtDate(last.d, true)].join(' · ')}
+        value={status(last.m) ? <span className={'lab-st ' + status(last.m)}>{t(STATUS[status(last.m)])}</span> : null} />
+    </Section>}
     {points.length > 1 ? <LineChart points={points} unit={unit} h={170} /> : <p className="muted small">{t('One reading so far. Import another report to see a trend.')}</p>}
     <Section>
       {[...series].reverse().map(p => {
@@ -251,7 +258,7 @@ function ScoreRow({ s, sys }) {
   return <div className="lab-score">
     <button type="button" className="lrow tap" onClick={() => setOpen(v => !v)} aria-expanded={open}>
       <span className="lrow-m"><span className="lrow-t">{t(s.name)}</span><span className="lrow-s">{t(s.what)}</span></span>
-      <span className="lrow-v">{val}<br /><span className={'lab-band ' + s.band.level}>{t(s.band.label)}</span></span>
+      <span className="lrow-v">{val}<br /><span className={'lab-band ' + s.band.level}>{t(s.band.label, s.band.arg)}</span></span>
       <Icon name={open ? 'chevronUp' : 'chevronDown'} className="lrow-c" />
     </button>
     {open && <div className="lab-score-d small">
@@ -279,6 +286,14 @@ export default function Labs() {
   const first = recentReports(reports, 120)[0]   // the scores mix values from every report in this window
   const scoreDates = latestReport && (first.d === latestReport.d ? fmtDate(latestReport.d, true) : `${fmtDate(first.d, true)} – ${fmtDate(latestReport.d, true)}`)
   const latest = latestByMarker(reports)
+  const outside = latest.filter(x => ['high', 'low'].includes(status(x.m)))
+  const markerRow = ({ key, m, report }) => {
+    const st = status(m), v = shown(key, m.v, sys)
+    return <Row key={key} title={t(MARKERS[key].name)} accessory="chevron"
+      subtitle={[MARKERS[key].about && t(MARKERS[key].about), rangeText(key, m, sys) && `${t('Range')} ${rangeText(key, m, sys)}`, report.id !== latestReport.id && fmtDate(report.d, true)].filter(Boolean).join(' · ')}
+      value={<span>{m.cmp || ''}{fmt(v.v)} {v.unit} {st && st !== 'in' && <span className={'lab-st ' + st}>{t(STATUS[st])}</span>}</span>}
+      onClick={() => ui().openSheet(close => <MarkerSheet markerKey={key} close={close} />)} />
+  }
   const photoRef = useRef(null)
   const pick = () => fileRef.current?.click()
   const pickPhoto = () => photoRef.current?.click()
@@ -312,27 +327,24 @@ export default function Labs() {
     </div>}
 
     {reports.length > 0 && <>
-      <Segmented className="lab-units" options={[{ value: 'si', label: t('SI units') }, { value: 'us', label: t('US units') }]} value={sys}
+      <Segmented className="lab-units" options={[{ value: 'si', label: t('mmol/L') }, { value: 'us', label: t('mg/dL') }]} value={sys}
         onChange={v => update(s => { s.labs.units = v })} />
+      <p className="dim small lab-units-hint">{t('Pick the one your report uses')}</p>
+
+      {outside.length > 0 && <Section title={t(outside.length === 1 ? '1 result outside the range on your report' : '{0} results outside the range on your report', outside.length)}>
+        {outside.map(markerRow)}
+      </Section>}
 
       {scores.length > 0 && <Section title={`${t('Scores')} · ${scoreDates}`}
         footer={t('Published formulas, for information only. Not medical advice: talk to your doctor about your results.')}>
         {scores.map(s => <ScoreRow key={s.id} s={s} sys={sys} />)}
       </Section>}
-      {latestReport && !Number.isFinite(age) && <p className="dim small">{t('Set your birth year in Settings → Your profile to see FIB-4 and biological age.')}</p>}
+      {latestReport && !Number.isFinite(age) && <p className="dim small">{t('Set your birth year in Settings → Your profile to see liver scarring risk and biological age.')}</p>}
 
       {Object.entries(CATEGORIES).map(([c, label]) => {
         const items = latest.filter(x => MARKERS[x.key].cat === c)
         if (!items.length) return null
-        return <Section key={c} title={t(label)}>
-          {items.map(({ key, m, report }) => {
-            const st = status(m), v = shown(key, m.v, sys)
-            return <Row key={key} title={t(MARKERS[key].name)} accessory="chevron"
-              subtitle={[rangeText(key, m, sys) && `${t('Range')} ${rangeText(key, m, sys)}`, report.id !== latestReport.id && fmtDate(report.d, true)].filter(Boolean).join(' · ')}
-              value={<span>{m.cmp || ''}{fmt(v.v)} {v.unit} {st && st !== 'in' && <span className={'lab-st ' + st}>{t(STATUS[st])}</span>}</span>}
-              onClick={() => ui().openSheet(close => <MarkerSheet markerKey={key} close={close} />)} />
-          })}
-        </Section>
+        return <Section key={c} title={t(label)}>{items.map(markerRow)}</Section>
       })}
 
       <Section title={t('Reports')}>

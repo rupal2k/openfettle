@@ -266,7 +266,7 @@ function Flow({ close, lockSheet }) {
     {e.act && <div style={{ marginBottom: 8 }}>{t('Tonight: {0}', actLabel(e.act, e.actOwn))}</div>}
     {mix && <><Button variant="tinted" icon="moon" onClick={startMix}>{t('Start my Wind down mix with a 30 min sleep timer')}</Button><div style={{ height: 8 }} /></>}
     {saved.line === 'low' && <div className="card small" style={{ marginBottom: 8 }}>{t('You’ve rated your energy very low a few times lately. Talking to someone you trust, or to a doctor or counsellor, can help.')}</div>}
-    {saved.line === 'nudge' && <div className="card small muted" style={{ marginBottom: 8 }}>{t('Your check-ins exist only on this phone. Back them up now and then: Settings → Export backup.')}</div>}
+    {saved.line === 'nudge' && <div className="card small muted" style={{ marginBottom: 8 }}>{t('Your check-ins exist only on this phone. Back them up now and then: Settings → Save a backup file.')}</div>}
     {saved.line === 'useful' && <div className="card" style={{ marginBottom: 8 }}>
       <div className="small" id="ci-useful">{t('Was this useful?')}</div>
       <div className="row" role="group" aria-labelledby="ci-useful" style={{ gap: 8, marginTop: 6 }}>
@@ -331,7 +331,7 @@ function CheckinSettings() {
     <Section title={t('Breathing cues')}>
       <div style={{ padding: '10px 14px' }}><Segmented options={CUES.map(c => ({ value: c, label: cueLabel(c) }))} value={p.cue || 'both'} onChange={c => setPrefs({ cue: c })} /></div>
     </Section>
-    <Section title={t('Your check-ins')} footer={t('Check-ins stay on this phone. They are included in Export backup.')}>
+    <Section title={t('Your check-ins')} footer={t('Check-ins stay on this phone. Backup files include them.')}>
       {!list.length && <div className="small muted" style={{ padding: '12px 14px' }}>{t('No check-ins yet.')}</div>}
       {list.map(e => <Row key={e.d} title={fmtDate(e.d, true)} subtitle={summaryOf(e) || t('Workday finished')} accessory="chevron" onClick={() => ui().openSheet(close => <CheckinDetail e={e} close={close} onDelete={() => { close(); removeOne(e.d) }} />)} />)}
     </Section>

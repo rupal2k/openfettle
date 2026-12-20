@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { tipsFor, flagsOf, activeMinutes, reasonsShown, sinceLast, WEEK_TARGET, MAX_TIPS } from './move.js'
+import { tipsFor, flagsOf, activeMinutes, reasonsShown, reasonFor, ownTips, sinceLast, WEEK_TARGET, MAX_TIPS } from './move.js'
 
 const TODAY = '2026-11-26'
 const day = n => { const d = new Date(TODAY + 'T12:00:00'); d.setDate(d.getDate() - n); return d.toISOString().slice(0, 10) }
@@ -93,6 +93,24 @@ describe('reasonsShown', () => {
   })
 })
 
+describe('reasonFor', () => {
+  const walk = { id: 'walk', why: ['mood', 'diabetes'] }
+  it('a check\'s own result gives that check\'s reason', () => {
+    expect(reasonFor(walk, 'en', 'idrs')).toBe('diabetes')
+    expect(reasonFor(walk, 'en', 'phq9')).toBe('mood')
+    expect(reasonFor({ id: 'walk', why: ['anxiety', 'diabetes'] }, 'en', 'gad7')).toBe('anxiety')
+  })
+  it('the hub, or a tip without that reason, gives the most serious one', () => {
+    expect(reasonFor(walk, 'en')).toBe('mood')
+    expect(reasonFor({ id: 'mobility', why: ['mood'] }, 'en', 'idrs')).toBe('mood')
+    expect(reasonFor(walk, 'en', 'ons4')).toBe('mood')
+  })
+  it('never gives a reason the language hides', () => {
+    expect(reasonFor(walk, 'hi', 'phq9')).toBe('diabetes')
+    expect(reasonFor({ id: 'breathing', why: ['anxiety'] }, 'de', 'gad7')).toBe(undefined)
+  })
+})
+
 describe('sinceLast', () => {
   it('counts sessions and minutes after the earlier result, up to the newer one', () => {
     const w = [W(20, 30), W(14, 40), W(10, 30), W(3, 25), W(0, 20), W(-1, 50)]
@@ -105,5 +123,15 @@ describe('wellbeing-only results', () => {
   it('money, loneliness and ONS answers never produce activity suggestions', () => {
     const r = tipsFor({ selfchecks: [{ id: 'c', inst: 'cfpb', d: '2026-11-25', at: 1, a: [0, 0, 0, 4, 0, 0] }, { id: 'l', inst: 'lonely', d: '2026-11-25', at: 2, a: [2, 2, 2] }], workouts: [], today: '2026-11-26' })
     expect(r.tips).toEqual([])
+  })
+})
+
+describe('ownTips', () => {
+  const tips = [{ id: 'walk', why: ['diabetes', 'mood'] }, { id: 'strength', why: ['diabetes'] }, { id: 'mobility', why: ['mood'] }]
+  it('keeps only the tips a check gives a reason for on its own result', () => {
+    expect(ownTips(tips, 'en', 'idrs').map(x => x.id)).toEqual(['walk', 'strength'])
+  })
+  it('keeps them all when none belong to that check', () => {
+    expect(ownTips(tips, 'en', 'auditc')).toBe(tips)
   })
 })

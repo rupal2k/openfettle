@@ -13,13 +13,14 @@ export default {
     let { app, check, files } = t
     const sheet = () => app.sheet()
     const reconnect = async () => { app = await t.reconnect() }
-    const row = name => app.main().locator('.lrow').filter({ hasText: name }).first()
+    // match the row's title exactly: another row's subtitle quotes "Save a backup file"
+    const row = name => app.main().locator('.lrow').filter({ has: app.page.getByText(name, { exact: true }) }).first()
     const toast = re => waitFor(async () => (await app.record()).toasts.find(s => re.test(s)), { timeout: 6000, label: 'a message' }).catch(() => '')
     const importFile = async (rowName, file) => { await app.go('settings'); await app.tap(row(rowName), { after: 600 }); await pickFile(file); await reconnect() }
 
     // export → the system share sheet; only the latest export is kept in the app's cache
     await app.go('settings')
-    await app.tap(row('Export backup'), { after: 1500 })
+    await app.tap(row('Save a backup file'), { after: 1500 })
     if (await app.sheets()) { const go = sheet().getByRole('button', { name: /Export|Share|Continue/ }).last(); if (await go.count()) await app.tap(go, { after: 2000 }) }
     const share = topActivity()
     check('Export opens the system share sheet', /chooser|intentresolver|Resolver|Chooser|sharesheet/i.test(share), share.split('/')[0])
@@ -35,10 +36,10 @@ export default {
     await waitFor(() => (shell('content', 'query', '--uri', 'content://media/external/file', '--projection', '_display_name', '--where', `"_display_name = 'ofreg-backup.json'"`)).includes('ofreg-backup'), { timeout: 20000, label: 'the backup in the media index' })
 
     // refused files
-    await importFile('Import backup', files.notBackup)
+    await importFile('Restore from a backup file', files.notBackup)
     check('a JSON that isn’t an OpenFettle backup gets a clear message', !!await toast(/not an OpenFettle backup|isn.t an? OpenFettle|backup/i), (await app.record()).toasts.at(-1))
     await app.closeSheets()
-    await importFile('Import backup', files.bigJson)
+    await importFile('Restore from a backup file', files.bigJson)
     check('a backup over 20 MB is refused', !!await toast(/too (large|big)|20 MB/i), (await app.record()).toasts.at(-1))
     await app.closeSheets()
 
@@ -68,7 +69,7 @@ export default {
     check('Reset everything wipes the data', await app.workoutCount() === 0)
 
     // importing the export puts it all back
-    await importFile('Import backup', backupName)
+    await importFile('Restore from a backup file', backupName)
     if (await app.sheets()) { const ok = sheet().getByRole('button', { name: /Import|Restore|Replace|Continue/ }).last(); if (await ok.count()) await app.tap(ok, { after: 2000 }) }
     await app.closeSheets()
     check('importing the backup restores the workouts', await app.workoutCount() === FACTS.workouts)

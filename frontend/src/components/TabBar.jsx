@@ -13,18 +13,23 @@ export default function TabBar({ onStart }) {
   const user = useStore(s => s.user)
   const isGuest = useStore(s => s.isGuest())
   const cur = loc.pathname.split('/')[1] || 'home'
-  const fab = (user || isGuest) && cur !== 'workout'
+  // not on Settings (no workout starts there, and it covered its text)
+  const fab = (user || isGuest) && cur !== 'workout' && cur !== 'settings'
   const [tucked, setTucked] = useState(false)
+  const [nearTop, setNearTop] = useState(() => window.scrollY < 160)
   useEffect(() => {
     let lastY = window.scrollY
     const onScroll = () => {
       const y = window.scrollY
+      setNearTop(y < 160)
       setTucked(was => { const next = fabTucked(was, lastY, y); if (next !== was || Math.abs(y - lastY) >= 8) lastY = y; return next })
     }
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
-  useEffect(() => setTucked(false), [loc.pathname])
+  useEffect(() => { setTucked(false); setNearTop(window.scrollY < 160) }, [loc.pathname])
+  // Home's top card has its own Start: the button only covered the week strip there (iPhone SE)
+  const hide = tucked || (cur === 'home' && nearTop && !S.active)
   if (!user && !isGuest) return null
   const on = k => cur === k || ((cur === 'history' || cur === 'labs') && k === 'stats') || (cur === 'settings' && k === 'home')
 
@@ -49,7 +54,7 @@ export default function TabBar({ onStart }) {
         <stop offset="0" style={{ stopColor: 'var(--acc)' }} /><stop offset="1" style={{ stopColor: 'var(--acc-2)' }} />
       </linearGradient>
     </svg>
-    {fab && <button id="startfab" className={(S.active ? 'rec' : '') + (tucked ? ' tuck' : '')} onClick={startWorkout} aria-label={S.active ? t('Resume') : t('Start')}>
+    {fab && <button id="startfab" className={(S.active ? 'rec' : '') + (hide ? ' tuck' : '')} onClick={startWorkout} aria-label={S.active ? t('Resume') : t('Start')}>
       <Icon name={S.active ? 'play' : 'dumbbell'} />
     </button>}
     <nav id="tabbar">

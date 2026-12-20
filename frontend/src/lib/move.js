@@ -77,6 +77,19 @@ export function tipsFor({ selfchecks, workouts, today }) {
 // The reasons a tip may give in this language (mental-health ones only in TIP_LANGS); none → hide the tip.
 const MENTAL = ['mood', 'anxiety', 'severe']
 export const reasonsShown = (tip, lang) => TIP_LANGS.includes(lang) ? tip.why : tip.why.filter(w => !MENTAL.includes(w))
+// The one reason a card gives: on a check's own result, that check's reason (a diabetes result must not
+// say "lowers low-mood symptoms"); otherwise, and in the hub (no inst), the most serious one.
+const OWN_REASON = { idrs: 'diabetes', phq9: 'mood', who5: 'mood', epds: 'mood', gad7: 'anxiety', auditc: 'alcohol' }
+// On a check's own result, only the tips that check gives a reason for (when there are any):
+// a diabetes result must not list the mobility tip another check's low mood brought in.
+export const ownTips = (tips, lang, inst) => {
+  const own = tips.filter(x => reasonsShown(x, lang).includes(OWN_REASON[inst]))
+  return own.length ? own : tips
+}
+export function reasonFor(tip, lang, inst) {
+  const r = reasonsShown(tip, lang)
+  return r.includes(OWN_REASON[inst]) ? OWN_REASON[inst] : r[0]
+}
 
 // "Since your last check": sessions and active minutes after the earlier result's day, up to the newer one's
 export function sinceLast(workouts, from, to) {

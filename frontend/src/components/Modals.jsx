@@ -58,7 +58,9 @@ function Sheet({ sheet }) {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [sheet.locked])
 
-  // Focus management: focus first focusable control on mount and restore on unmount
+  // Focus management: focus the sheet's heading on mount and restore on unmount. Not the first control: that
+  // opened the keyboard on a form's first field (or skipped textareas to a later one) and put focus on answers
+  // or Delete. A sheet that wants a field focused says so with autoFocus, which has already run by now.
   useEffect(() => {
     const prevActive = document.activeElement
     const el = ref.current
@@ -66,8 +68,11 @@ function Sheet({ sheet }) {
       // the dialog is named by its own heading (axe: aria-dialog-name)
       const h = el.querySelector('h1, h2, h3')
       if (h) { h.id = h.id || 'sheet-h-' + sheet.id; el.setAttribute('aria-labelledby', h.id) }
-      const focusable = el.querySelector('input:not([disabled]), button:not([disabled]), [tabindex="0"]')
-      if (focusable) focusable.focus()
+      if (!el.contains(document.activeElement)) {
+        const target = h || el
+        if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1')
+        target.focus({ preventScroll: true })
+      }
     }
     return () => {
       // after the sheet's DOM is gone: back to the opener, or to the page heading when it is gone/hidden

@@ -189,6 +189,8 @@ img{max-width:100%}
 a{color:var(--acc-ink);text-decoration:none}
 :focus{outline:none}
 :focus-visible{outline:2.5px solid var(--acc);outline-offset:2px;border-radius:6px}
+/* headings and sheets focused by script (tabindex -1) are not controls: no ring on them */
+[tabindex="-1"]:focus-visible{outline:none}
 button,.chip,.tile,.item,.wday,.cal-d,.swatch,.hm-c,.lrow,.seg button,.stp button,.sld
 {-webkit-user-select:none;user-select:none}
 
@@ -589,6 +591,11 @@ body.resting #startfab{bottom:calc(240px + var(--sab))}
 .seg-range{margin-bottom:10px}
 .seg-inline button{padding:5px 10px;font-size:13px;min-height:28px}
 .seg-inline button .icn{font-size:14px}
+/* invisible hit areas up to 44 pt (Apple HIG) without changing how they look, like .iconbtn::before */
+.seg-inline button::before{content:"";position:absolute;left:0;right:0;top:-8px;bottom:-8px}
+.helpbtn{position:relative}
+.helpbtn::before{content:"";position:absolute;inset:-3px -10px}
+.exmedia .giftoggle::before{content:"";position:absolute;inset:-9px -4px}
 
 /* native time input, restyled to sit in a row like a value label */
 .timef{
@@ -1114,9 +1121,6 @@ body.resting #startfab{bottom:calc(240px + var(--sab))}
 .exmedia-off .icn{font-size:28px}
 .start-where{display:grid;gap:8px}
 .plan-where button{font-size:14px;line-height:1.15;padding-left:2px;padding-right:2px;overflow-wrap:normal}
-.lib-plans{margin:0 0 12px;display:grid;gap:6px}
-.lib-plans-row{display:flex;flex-wrap:wrap;gap:8px}
-.lib-plans-row .chip{display:inline-flex;align-items:center;gap:6px;min-height:40px}
 
 /* ---------- Labs (blood tests) ---------- */
 .lab-entry{display:flex;align-items:center;gap:12px;width:100%;text-align:left;color:var(--label)}
@@ -1134,7 +1138,7 @@ body.resting #startfab{bottom:calc(240px + var(--sab))}
 .lab-st.low{color:var(--orange);background:color-mix(in srgb,var(--orange) 16%,transparent)}
 .lab-band{font-size:12px;font-weight:600}
 .lab-band.good{color:var(--green)} .lab-band.mid{color:var(--orange)} .lab-band.high{color:var(--red)}
-.lab-score .lrow-v{text-align:right;line-height:1.35}
+.lab-score .lrow-v{text-align:right;line-height:1.35;white-space:normal;max-width:45%}  /* long plain-language bands wrap here, not squeeze the score name */
 .lab-score-d{padding:0 14px 12px;display:grid;gap:4px;color:var(--label-2)}
 .lab-list{display:grid;gap:2px;margin:8px 0}
 /* Save/Cancel stay on screen below a long list: sticky to the sheet's bottom edge (past its padding) */
@@ -1151,7 +1155,9 @@ body.resting #startfab{bottom:calc(240px + var(--sab))}
 .lab-date{display:flex;align-items:center;gap:10px;font-weight:600;margin:6px 0 4px}
 .lab-date input{min-height:40px;padding:6px 10px;border-radius:10px;border:var(--hair) solid var(--sep);background:var(--surface-2);color:var(--label);font:inherit}
 .lab-more{display:flex;align-items:center;gap:6px;color:var(--acc-ink);font-weight:600;min-height:44px;background:none}
-.lab-units{margin-bottom:16px}
+.lab-units{margin-bottom:4px}
+.lab-units-hint{margin:0 0 16px;text-align:center}
+.lab-st.in{color:var(--green);background:color-mix(in srgb,var(--green) 14%,transparent)}
 .lab-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .lab-reading{padding:8px 0 4px}
 .lab-reading h3{margin:0 0 14px}
@@ -1171,6 +1177,7 @@ body.resting #startfab{bottom:calc(240px + var(--sab))}
 :root[data-theme="light"] .lab-band.mid{color:var(--lab-warn-ink)}
 :root[data-theme="light"] .lab-band.high,:root[data-theme="light"] .lab-st.high{color:var(--lab-bad-ink)}
 :root[data-theme="light"] .lab-st.low{color:var(--lab-warn-ink)}
+:root[data-theme="light"] .lab-st.in{color:var(--lab-ok-ink)}
 
 /* The name OpenFettle, wherever it stands as the brand: always Anticyclone ExtraBold */
 .wordmark { font-family: 'Anticyclone', sans-serif; font-weight: 800; letter-spacing: 0; word-spacing: normal; }

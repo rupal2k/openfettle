@@ -99,7 +99,7 @@ function Scene({ id }) {
 }
 
 // US and Canada: HRSA's 24-hour hotline (US) and Postpartum Support International's HelpLine, which answers
-// messages in business hours (both checked on hrsa.gov and postpartum.net, 2026-12-06).
+// messages in business hours (both checked on mchb.hrsa.gov and postpartum.net, 2026-12-20).
 // Other regions: their usual Talk to someone lines, which the hub and the result already show.
 export function PostpartumLines({ region }) {
   if (region !== 'na') return null

@@ -25,7 +25,7 @@ export default {
     // a calorie override replaces the calculated number
     await app.tapButton('Targets', app.main())   // the header's target icon
     await app.waitSheet(/Your targets/)
-    await sheet().getByLabel('Calorie override').fill('2222')
+    await sheet().getByLabel('Your own calorie target').fill('2222')
     await app.tapButton('Save', sheet(), { after: 800 }); await app.closeSheets()
     check('a calorie override replaces the calculated target', /2,?222/.test(await app.text('#app')))
 

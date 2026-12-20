@@ -2,6 +2,7 @@ import UIKit
 import AVFoundation
 import AudioToolbox
 import Capacitor
+import WebKit
 
 // iOS counterparts of the Android-only plugins in android/app/src/main/java/com/rupal2k/openfit.
 // Registered by MainViewController (Main.storyboard), so they need no npm package.
@@ -11,6 +12,36 @@ class MainViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(PrivacyScreenPlugin())
         bridge?.registerPluginInstance(WindDownPlugin())
         bridge?.registerPluginInstance(VibratePlugin())
+        // before the first page load (Capacitor loads it in viewDidLoad), then live when the setting changes
+        // shortcut: a reload after a change uses the size from launch; reloads only follow a WebView crash
+        webView?.configuration.userContentController.addUserScript(WKUserScript(source: MainViewController.viewportJS(currentZoom), injectionTime: .atDocumentEnd, forMainFrameOnly: true))
+        NotificationCenter.default.addObserver(self, selector: #selector(applyTextSize), name: UIContentSizeCategory.didChangeNotification, object: nil)
+    }
+
+    // The CSS is in px, so iOS Larger Text (Dynamic Type) would change nothing: scale the whole page instead.
+    // Not WKWebView.pageZoom: width=device-width keeps the layout at the screen width, so a zoomed page was cut
+    // off on the right. A narrower layout viewport scaled up to the screen reflows like a bigger text size.
+    // Capped at 1.3 so a 375 pt iPhone SE still lays out at about 290 pt wide.
+    var currentZoom: CGFloat { MainViewController.zoom(for: UIApplication.shared.preferredContentSizeCategory) }
+
+    static func viewportJS(_ z: CGFloat) -> String {
+        "(function(){var z=\(z),m=document.querySelector('meta[name=viewport]');if(!m)return;m.setAttribute('content',z===1?'width=device-width,initial-scale=1,viewport-fit=cover':'width='+Math.round(screen.width/z)+',initial-scale='+z+',viewport-fit=cover')})()"
+    }
+
+    static func zoom(for c: UIContentSizeCategory) -> CGFloat {
+        switch c {
+        case .extraSmall: return 0.88
+        case .small: return 0.94
+        case .medium: return 0.97
+        case .large: return 1.0
+        case .extraLarge: return 1.1
+        case .extraExtraLarge: return 1.2
+        default: return c.isAccessibilityCategory || c == .extraExtraExtraLarge ? 1.3 : 1.0
+        }
+    }
+
+    @objc func applyTextSize() {
+        webView?.evaluateJavaScript(MainViewController.viewportJS(currentZoom))
     }
 }
 
