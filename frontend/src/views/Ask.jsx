@@ -4,6 +4,7 @@ import { useUI } from '../store/useUI.js'
 import { t } from '../lib/i18n.js'
 import { nav } from '../lib/nav.js'
 import { ask, guideState, setConsent, GUIDE_BASE } from '../lib/guide/client.js'
+import { isCrisis } from '../lib/guide/crisis.js'
 import { placeById } from '../lib/guide/places.js'
 import { LAUNCHERS } from '../lib/guide/launchers.js'
 import { postpartumOn, healthShown } from '../lib/selfcheck.js'
@@ -36,7 +37,7 @@ function consentSheet(then) {
   const choose = (v, close) => { setConsent(v); close(); then() }
   useUI.getState().openSheet(close => <div style={{ textAlign: 'center', padding: '4px 0' }}>
     <h3 style={{ marginBottom: 8 }}>{t('Ask OpenFettle')}</h3>
-    <div className="muted" style={{ marginBottom: 18, lineHeight: 1.5 }}>{t("What you type here is sent to Cloudflare's AI to answer you; nothing is stored.")}</div>
+    <div className="muted" style={{ marginBottom: 18, lineHeight: 1.5 }}>{t("What you type here is sent to Cloudflare's AI to answer you; your words are not stored.")}</div>
     <Button variant="primary" onClick={() => choose('ai', close)}>{t('Continue')}</Button>
     <div style={{ height: 8 }} />
     <Button variant="ghost" onClick={() => choose('keywords', close)}>{t('Keyword answers only')}</Button>
@@ -55,8 +56,9 @@ export default function Ask() {
   const send = async text => {
     text = text.trim()
     if (!text || busy) return
-    // nothing leaves the phone before the one-time choice; dismissing the notice sends nothing
-    if (GUIDE_BASE && guideState().consent === null) return consentSheet(() => send(text))
+    // nothing leaves the phone before the one-time choice; dismissing the notice sends nothing.
+    // Crisis text never waits for it: ask() answers that on the phone, with the helpline, whatever the choice.
+    if (GUIDE_BASE && guideState().consent === null && !isCrisis(text)) return consentSheet(() => send(text))
     const next = [...msgs, { role: 'user', text }]
     setMsgs(next); setQ(''); setBusy(true)
     const a = answerOf(await ask(next.map(m => ({ role: m.role, text: m.text }))))

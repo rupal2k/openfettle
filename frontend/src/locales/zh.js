@@ -2001,7 +2001,7 @@ export default {
   "These might help:": "这些可能有帮助：",
   "I couldn't find that in OpenFettle. Try other words.": "在 OpenFettle 里没找到。换个说法试试。",
   "You don't have to go through this alone. Please talk to someone now.": "你不必独自面对这些。请现在就找人聊聊。",
-  "What you type here is sent to Cloudflare's AI to answer you; nothing is stored.": "你在这里输入的内容会发送给 Cloudflare 的 AI 来回答你；不会保存任何内容。",
+  "What you type here is sent to Cloudflare's AI to answer you; your words are not stored.": "你在这里输入的内容会发送给 Cloudflare 的 AI 来回答你；你的文字不会被保存。",
   "Keyword answers only": "仅用关键词回答",
   "Ask OpenFettle uses AI": "问问 OpenFettle 使用 AI",
   "Open {0}": "打开{0}",

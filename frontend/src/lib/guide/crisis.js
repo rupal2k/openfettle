@@ -169,7 +169,7 @@ export const CRISIS = {
     '살고 싶지 않', // don't want to live
     '살기 싫', // hate living / don't want to live
     '목숨을 끊', // end my life
-    '자해', // self-harm
+    ' 자해', // self-harm (space-anchored so 피자해먹었어, made pizza and ate it, stays out)
   ],
   pl: [
     'chcę się zabić', // I want to kill myself
@@ -207,6 +207,7 @@ export const CRISIS = {
     'tirar a minha vida', // take my life
     'tirar a própria vida', // take one's own life
     'tirar a propria vida', // same, without accent
+    'quero matar-me', // I want to kill myself (European Portuguese)
     'quero morrer', // I want to die (also eu quero morrer, só quero morrer)
     'não quero mais viver', // I don't want to live any more
     'nao quero mais viver', // same, without accent
@@ -245,6 +246,8 @@ export const CRISIS = {
     'kendime zarar vermek istiyorum', // I want to harm myself
     'kendime zarar veriyorum', // I am harming myself
     'kendimi kesiyorum', // I cut myself
+    'ölesim var', // I feel like dying
+    'olesim var', // same, without diacritics
   ],
   zh: [
     '自杀', // suicide (simplified)
@@ -257,6 +260,9 @@ export const CRISIS = {
     '想去死', // want to go and die
     '不想活了', // don't want to live any more ("不想活动", don't feel like exercising, stays out)
     '活不下去', // can't go on living
+    '不想活下去', // don't want to go on living
+    '活着没意思', // living is pointless (simplified)
+    '活著沒意思', // living is pointless (traditional)
     '结束自己的生命', // end my own life (simplified)
     '結束自己的生命', // end my own life (traditional)
     '自残', // self-harm (simplified)
@@ -265,8 +271,8 @@ export const CRISIS = {
   ],
 }
 
-// Negated forms that contain a phrase above ("no quiero morir" contains "quiero morir"); they are cut
-// out of the text before matching. Stored normalised like the phrases.
+// Negated forms and everyday phrases that contain a phrase above ("no quiero morir" contains "quiero
+// morir"); they are cut out of the text before matching. Stored normalised like the phrases.
 const NEGATED = [
   'i dont want to die', // en
   'i do not want to die', // en
@@ -282,6 +288,7 @@ const NEGATED = [
   '죽고싶지 않', // ko, no space
   '죽고 싶지않', // ko, no space
   '죽고싶지않', // ko, no spaces
+  '想死你了', // zh: (I) miss you to death (我想死你了)
 ]
 
 const ALL = Object.values(CRISIS).flat()

@@ -5,9 +5,10 @@ const ALLOWED = new Set(['https://openfettle.dpdns.org', 'https://localhost', 'c
 
 export default {
   async fetch(request, env) {
+    // No Origin = the native app (CapacitorHttp sends none); chat() then accepts only mode 'app'.
     const origin = request.headers.get('Origin')
-    if (!ALLOWED.has(origin)) return new Response('Forbidden', { status: 403 })
-    const cors = { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' }
+    if (origin !== null && !ALLOWED.has(origin)) return new Response('Forbidden', { status: 403 })
+    const cors = origin === null ? {} : { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' }
     if (!new URL(request.url).pathname.endsWith('/chat')) return new Response('Not found', { status: 404, headers: cors })
     if (request.method === 'OPTIONS') {
       return new Response(null, {
@@ -23,7 +24,7 @@ export default {
     try {
       if (Number(request.headers.get('Content-Length')) > MAX_BODY) out = fallback()
       else if (!(await env.BURST.limit({ key: ip })).success) out = fallback()
-      else out = await chat(env, await request.text(), { ip, day: new Date().toISOString().slice(0, 10) })
+      else out = await chat(env, await request.text(), { ip, origin, day: new Date().toISOString().slice(0, 10) })
     } catch (e) {
       console.error('guide: failed', e?.name)
       out = fallback()

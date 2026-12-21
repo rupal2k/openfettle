@@ -2001,7 +2001,7 @@ export default {
   "These might help:": "Bunlar yardımcı olabilir:",
   "I couldn't find that in OpenFettle. Try other words.": "Bunu OpenFettle'da bulamadım. Başka kelimelerle dene.",
   "You don't have to go through this alone. Please talk to someone now.": "Bununla tek başına baş etmek zorunda değilsin. Lütfen şimdi biriyle konuş.",
-  "What you type here is sent to Cloudflare's AI to answer you; nothing is stored.": "Buraya yazdıkların sana yanıt vermek için Cloudflare'in yapay zekâsına gönderilir; hiçbir şey saklanmaz.",
+  "What you type here is sent to Cloudflare's AI to answer you; your words are not stored.": "Buraya yazdıkların sana yanıt vermek için Cloudflare'in yapay zekâsına gönderilir; sözlerin saklanmaz.",
   "Keyword answers only": "Yalnızca anahtar kelime yanıtları",
   "Ask OpenFettle uses AI": "OpenFettle'a sor yapay zekâ kullanır",
   "Open {0}": "Aç: {0}",

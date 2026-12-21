@@ -97,7 +97,8 @@ export function parseModel(text, known) {
 }
 
 // raw = request body text; ip is used for the site's hashed key only and is never stored or logged.
-export async function chat(env, raw, { ip, day }) {
+// origin = the request's Origin header, null from the native app: a site request without one falls back.
+export async function chat(env, raw, { ip, day, origin }) {
   if (new TextEncoder().encode(raw).length > MAX_BODY) return fallback()
   let body
   try {
@@ -106,7 +107,7 @@ export async function chat(env, raw, { ip, day }) {
     return fallback()
   }
   const { messages, mode, client } = body ?? {}
-  if (!Array.isArray(messages) || (mode !== 'app' && mode !== 'site')) return fallback()
+  if (!Array.isArray(messages) || (mode !== 'app' && (mode !== 'site' || origin == null))) return fallback()
   const kept = messages.slice(-MAX_MESSAGES)
   if (!kept.length || kept.some(m => (m?.role !== 'user' && m?.role !== 'assistant') || typeof m.text !== 'string' || !m.text.trim()))
     return fallback()

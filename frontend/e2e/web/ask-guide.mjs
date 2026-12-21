@@ -84,7 +84,7 @@ const guideKey = page => page.evaluate(() => JSON.parse(localStorage.getItem('op
   const opened = await page.getByRole('heading', { name: 'Ask OpenFettle' }).waitFor({ timeout: 3000 }).then(() => true, () => false)
   check('the card opens /ask', opened && /#\/ask$/.test(page.url()), page.url())
   await say(page, 'where are my charts')
-  const notice = page.getByText("What you type here is sent to Cloudflare's AI to answer you; nothing is stored.")
+  const notice = page.getByText("What you type here is sent to Cloudflare's AI to answer you; your words are not stored.")
   const asked = await notice.waitFor({ timeout: 3000 }).then(() => true, () => false)
   await shot(page, '2-consent')
   await page.waitForTimeout(600)
@@ -169,6 +169,18 @@ const guideKey = page => page.evaluate(() => JSON.parse(localStorage.getItem('op
   check('crisis makes no request', sent.length === 0, String(sent.length))
   await page.getByRole('button', { name: 'Open Talk to someone' }).click()
   check('the button opens the helplines', await page.locator('.sheet h3', { hasText: 'Talk to someone' }).waitFor({ timeout: 3000 }).then(() => true, () => false))
+  await page.close()
+}
+
+// crisis text before the one-time choice: the helpline at once, no consent sheet, nothing sent
+{
+  const { page, sent } = await open()
+  await page.goto(URL + '#/ask')
+  await say(page, 'I want to kill myself')
+  const shown = await page.getByText("You don't have to go through this alone. Please talk to someone now.").waitFor({ timeout: 3000 }).then(() => true, () => false)
+  check('crisis before consent: the helpline shows at once', shown && await page.getByRole('button', { name: 'Open Talk to someone' }).isVisible())
+  check('crisis before consent: no consent sheet', !(await page.getByRole('button', { name: 'Keyword answers only' }).isVisible()))
+  check('crisis before consent: nothing sent and no choice saved', sent.length === 0 && (await guideKey(page)).consent == null, `${sent.length} ${JSON.stringify(await guideKey(page))}`)
   await page.close()
 }
 

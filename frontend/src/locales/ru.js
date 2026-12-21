@@ -2001,7 +2001,7 @@ export default {
   "These might help:": "Это может помочь:",
   "I couldn't find that in OpenFettle. Try other words.": "Не нашёл этого в OpenFettle. Попробуйте другими словами.",
   "You don't have to go through this alone. Please talk to someone now.": "Вам не нужно проходить через это в одиночку. Пожалуйста, поговорите с кем-нибудь прямо сейчас.",
-  "What you type here is sent to Cloudflare's AI to answer you; nothing is stored.": "То, что вы пишете здесь, отправляется в ИИ Cloudflare, чтобы вам ответить; ничего не сохраняется.",
+  "What you type here is sent to Cloudflare's AI to answer you; your words are not stored.": "То, что вы пишете здесь, отправляется в ИИ Cloudflare, чтобы вам ответить; ваши слова не сохраняются.",
   "Keyword answers only": "Только ответы по ключевым словам",
   "Ask OpenFettle uses AI": "«Спросить OpenFettle» использует ИИ",
   "Open {0}": "Открыть: {0}",

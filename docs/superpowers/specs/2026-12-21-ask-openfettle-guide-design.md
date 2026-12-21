@@ -138,7 +138,7 @@ Site (chat panel)  ──────────────┘          │
   fallback runs the same check offline with a short phrase list in all 11 languages; **the user reviews
   that list before release.** Self-checks → "Talk to someone" is also a normal place.
 - **Consent:** before the first message, a one-time notice: "What you type here is sent to Cloudflare's
-  AI to answer you; nothing is stored." Buttons: Continue / Keyword answers only. A Settings switch
+  AI to answer you; your words are not stored." (owner-approved 2026-12-21) Buttons: Continue / Keyword answers only. A Settings switch
   changes the choice later. Keyword-only mode never calls the worker. New strings in all 11 languages.
   Release checklist gains: update Play Data Safety form and App Store privacy labels (manual, account
   owner).

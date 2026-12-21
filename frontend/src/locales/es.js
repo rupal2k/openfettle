@@ -2001,7 +2001,7 @@ export default {
   "These might help:": "Esto puede ayudarte:",
   "I couldn't find that in OpenFettle. Try other words.": "No lo encontré en OpenFettle. Prueba con otras palabras.",
   "You don't have to go through this alone. Please talk to someone now.": "No tienes que pasar por esto a solas. Por favor, habla con alguien ahora.",
-  "What you type here is sent to Cloudflare's AI to answer you; nothing is stored.": "Lo que escribes aquí se envía a la IA de Cloudflare para responderte; no se guarda nada.",
+  "What you type here is sent to Cloudflare's AI to answer you; your words are not stored.": "Lo que escribes aquí se envía a la IA de Cloudflare para responderte; tus palabras no se guardan.",
   "Keyword answers only": "Solo respuestas por palabras clave",
   "Ask OpenFettle uses AI": "Pregunta a OpenFettle usa IA",
   "Open {0}": "Abrir {0}",

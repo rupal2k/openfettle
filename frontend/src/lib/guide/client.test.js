@@ -46,6 +46,14 @@ describe('ask', () => {
     }
     expect(fetch).not.toHaveBeenCalled()
   })
+  it('adds a missing trailing slash to GUIDE_BASE', async () => {
+    vi.stubEnv('VITE_GUIDE_BASE', 'https://guide.example/guide')
+    await load()
+    expect(mod.GUIDE_BASE).toBe('https://guide.example/guide/')
+    vi.stubEnv('VITE_GUIDE_BASE', 'https://guide.example/guide/')
+    await load()
+    expect(mod.GUIDE_BASE).toBe('https://guide.example/guide/')
+  })
   it('never calls fetch when GUIDE_BASE is empty', async () => {
     vi.stubEnv('VITE_GUIDE_BASE', '')
     await load()

@@ -76,7 +76,12 @@ const hostLibrary = env => ({
     if (env.VITE_GUIDE_BASE) {
       const g = new URL(env.VITE_GUIDE_BASE).origin
       if (!g.startsWith('https://') && !/^http:\/\/(127\.0\.0\.1|localhost)(:|$)/.test(g)) throw new Error('the guide address must be https')
-      if (g !== 'https://openfettle.dpdns.org') html = html.replace('https://openfettle.dpdns.org wss:', `https://openfettle.dpdns.org ${g} wss:`)
+      if (g !== 'https://openfettle.dpdns.org') {
+        const out = html.replace('https://openfettle.dpdns.org wss:', `https://openfettle.dpdns.org ${g} wss:`)
+        // the CSP text moved: fail the build rather than ship a guide the CSP blocks
+        if (out === html) throw new Error('could not add the guide address to connect-src in index.html')
+        html = out
+      }
     }
     return html
   },

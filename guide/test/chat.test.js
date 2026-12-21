@@ -28,7 +28,7 @@ const post = (env, body, { origin = ORIGIN, raw, method = 'POST', path = '/guide
   worker.fetch(
     new Request(`https://openfettle.dpdns.org${path}`, {
       method,
-      headers: { Origin: origin, 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.9' },
+      headers: { ...(origin && { Origin: origin }), 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.9' },
       body: method === 'POST' ? (raw ?? JSON.stringify(body)) : undefined,
     }),
     env,
@@ -118,6 +118,31 @@ test('an origin that is not allowed gets 403; an allowed preflight gets CORS hea
   const ok = await post(env, ask('where are my blood tests'), { origin: 'https://localhost', path: '/chat' })
   assert.equal(ok.headers.get('Access-Control-Allow-Origin'), 'https://localhost')
   assert.equal((await post(env, ask('hi'), { path: '/guide/other' })).status, 404)
+})
+
+// The Capacitor apps call through CapacitorHttp, which sends no Origin header.
+test('no Origin: an app request gets a normal answer, with no CORS headers', async () => {
+  const { env, calls } = makeEnv()
+  const res = await post(env, ask('where are my blood tests'), { origin: null })
+  assert.equal(res.status, 200)
+  assert.deepEqual(await res.json(), { reply: 'Try Labs', places: ['labs'], fallback: false })
+  assert.equal(res.headers.get('Access-Control-Allow-Origin'), null)
+  assert.equal(calls.length, 1)
+})
+
+test('no Origin: a site request falls back, so the site budget is spent only from the site', async () => {
+  const { env, calls } = makeEnv()
+  const res = await post(env, ask('where are my blood tests', { mode: 'site', client: undefined }), { origin: null })
+  assert.equal(res.status, 200)
+  assert.equal((await res.json()).fallback, true)
+  assert.equal(calls.length, 0)
+})
+
+test('a bad Origin is still 403; a good Origin gets its CORS header', async () => {
+  const { env } = makeEnv()
+  assert.equal((await post(env, ask('where are my blood tests'), { origin: 'https://evil.example' })).status, 403)
+  const ok = await post(env, ask('where are my blood tests'))
+  assert.equal(ok.headers.get('Access-Control-Allow-Origin'), ORIGIN)
 })
 
 test('a bad app client id becomes a fallback', async () => {

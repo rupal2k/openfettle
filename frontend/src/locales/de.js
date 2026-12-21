@@ -2022,7 +2022,7 @@ export default {
   "These might help:": "Das könnte helfen:",
   "I couldn't find that in OpenFettle. Try other words.": "Das habe ich in OpenFettle nicht gefunden. Versuch es mit anderen Worten.",
   "You don't have to go through this alone. Please talk to someone now.": "Du musst da nicht allein durch. Bitte sprich jetzt mit jemandem.",
-  "What you type here is sent to Cloudflare's AI to answer you; nothing is stored.": "Was du hier eintippst, geht an die KI von Cloudflare, damit sie dir antwortet. Nichts wird gespeichert.",
+  "What you type here is sent to Cloudflare's AI to answer you; your words are not stored.": "Was du hier eintippst, geht an die KI von Cloudflare, damit sie dir antwortet. Deine Worte werden nicht gespeichert.",
   "Keyword answers only": "Nur Stichwort-Antworten",
   "Ask OpenFettle uses AI": "OpenFettle fragen nutzt KI",
   "Open {0}": "{0} öffnen",

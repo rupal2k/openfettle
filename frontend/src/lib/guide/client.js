@@ -2,7 +2,8 @@ import { localAnswer } from './match.js'
 import { isCrisis } from './crisis.js'
 import { getLang } from '../i18n.js'
 
-export const GUIDE_BASE = import.meta.env?.VITE_GUIDE_BASE ?? 'https://openfettle.dpdns.org/guide/'
+// a missing trailing slash would ask …/guidechat (404) and silently fall back to keywords; '' stays off
+export const GUIDE_BASE = (import.meta.env?.VITE_GUIDE_BASE ?? 'https://openfettle.dpdns.org/guide/').replace(/(?<=.)\/?$/, '/')
 
 const KEY = 'openfettle-guide'
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {} } catch { return {} } }

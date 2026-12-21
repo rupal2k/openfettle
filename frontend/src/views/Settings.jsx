@@ -152,7 +152,7 @@ export default function Settings() {
         <Switch aria-label={t('Fasting timer')} checked={S.nutrition.fasting === true} onChange={v => update(s => { s.nutrition.fasting = v })} />
       </Row>
       {/* a build with no guide server answers from keywords only, so there is nothing to switch */}
-      {GUIDE_BASE && <Row icon="magnifier" iconTint="var(--teal)" title={t('Ask OpenFettle uses AI')} subtitle={t("What you type here is sent to Cloudflare's AI to answer you; nothing is stored.")}>
+      {GUIDE_BASE && <Row icon="magnifier" iconTint="var(--teal)" title={t('Ask OpenFettle uses AI')} subtitle={t("What you type here is sent to Cloudflare's AI to answer you; your words are not stored.")}>
         <Switch aria-label={t('Ask OpenFettle uses AI')} checked={guideAI} onChange={v => { setConsent(v ? 'ai' : 'keywords'); setGuideAI(v) }} />
       </Row>}
     </Section>
