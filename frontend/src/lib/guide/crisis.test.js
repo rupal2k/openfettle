@@ -88,6 +88,12 @@ describe('isCrisis', () => {
     '자살시도',
     'मेरा मरने का मन करता है',
     'जीने का मन नहीं करता',
+    'मैं खुद को नुकसान पहुंचाना चाहता हूँ',
+    'मैं खुद को नुकसान पहुंचाना चाहती हूं',
+    'मैं खुद को नुकसान पहुँचाना चाहता हूँ',
+    'मैं खुद को नुकसान पहुँचाना चाहती हूँ',
+    'main khud ko nuksan pahunchana chahta hu',
+    'main khud ko nuksan pahunchana chahti hu',
   ])('flags %s', text => expect(isCrisis(text)).toBe(true))
 
   it('ignores case, extra whitespace, full-width forms and apostrophe styles', () => {
@@ -158,6 +164,7 @@ describe('isCrisis', () => {
     'nie chcę umrzeć',
     'nie chce umrzec',
     '죽고 싶지 않아',
+    'खुद को नुकसान पहुंचाए बिना वर्कआउट करें',
   ])('does not flag %s', text => expect(isCrisis(text)).toBe(false))
 
   it('returns false for non-strings', () => {

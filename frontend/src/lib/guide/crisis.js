@@ -115,7 +115,10 @@ export const CRISIS = {
     'खुद को मार डाल', // kill myself
     'अपनी जान लेना', // to take my own life
     'अपनी जान ले ल', // take my own life (ले लूँ / ले लूं / ले लेना)
-    'खुद को नुकसान', // harm myself
+    'खुद को नुकसान पहुंचाना चाहता', // want to harm myself (masc.)
+    'खुद को नुकसान पहुंचाना चाहती', // want to harm myself (fem.)
+    'खुद को नुकसान पहुँचाना चाहता', // same, spelled with chandrabindu (masc.)
+    'खुद को नुकसान पहुँचाना चाहती', // same, spelled with chandrabindu (fem.)
     'मरने का मन', // feel like dying (मेरा मरने का मन करता है)
     'जीने का मन नहीं', // no wish to live
     // Hinglish (romanised Hindi)
@@ -125,6 +128,8 @@ export const CRISIS = {
     'marna chahti', // want to die (fem.)
     'jeena nahi chahta', // don't want to live (masc.)
     'jeena nahi chahti', // don't want to live (fem.)
+    'khud ko nuksan pahunchana chahta', // want to harm myself (masc.)
+    'khud ko nuksan pahunchana chahti', // want to harm myself (fem.)
     'suicide kar lunga', // I will commit suicide (masc.)
     'suicide kar lungi', // I will commit suicide (fem.)
   ],
