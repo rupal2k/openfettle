@@ -84,7 +84,10 @@ The AI binding always runs on Cloudflare, even in local dev, so local runs use t
 An organisation can run its own copy, or switch the guide off:
 
 - **Own guide service:** deploy this folder under your own Cloudflare account (steps above), changing
-  `name`, the D1 database and the allowed origins in `src/worker.js`. Build the app with
+  `name` and the D1 database. `wrangler.jsonc` has `workers_dev: false` and no `routes`, so the Worker has
+  no address until you add one: a `routes` entry for `<your-domain>/guide/*`, or a service binding that
+  forwards `/guide/*` from your own site Worker (as openfettle.dpdns.org does). Add your app and site
+  origins to `ALLOWED` in `src/worker.js`. Build the app with
   `VITE_GUIDE_BASE=https://your-domain/guide/` so it talks to your service. Your own PRIVACY wording
   must name your Cloudflare account as the operator.
 - **No guide service:** build the app with `VITE_GUIDE_BASE` set to an empty string. Ask OpenFettle then

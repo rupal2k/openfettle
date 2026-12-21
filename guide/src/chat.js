@@ -5,7 +5,7 @@ import { isCrisis } from './crisis.js'
 import * as limits from './limits.js'
 
 // The planned @cf/qwen/qwen3-30b-a3b-fp8 was deprecated on Workers AI on 2026-11-20 (error 5028).
-// gpt-oss-20b (Apache-2.0) pointed right 20/20 in the 2026-12-21 eval at ~17 neurons a message (~580 a day).
+// gpt-oss-20b (Apache-2.0) pointed right 20/20 in the 2026-12-21 eval at ~17 neurons a message (~540 a day).
 // '@cf/zai-org/glm-4.7-flash' (MIT) scored 18/20 at ~6 neurons (~1,770 a day): swap here if volume matters more.
 export const MODEL = '@cf/openai/gpt-oss-20b'
 export const MAX_BODY = 16 * 1024

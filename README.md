@@ -46,7 +46,7 @@ Fitness apps tend to put your own training history behind a subscription, or los
 
 - **Self-hosted:** one Docker Compose stack on your server or home lab, with no external database.
 - **One app:** workouts, progressive overload, body weight, nutrition and blood tests live in one place.
-- **Private by default:** passkey sign-in, no ads, no telemetry, and plain JSON files on disk. Fonts and the OCR model ship with the app, so opening it or reading a blood test sends nothing to Google or anyone else. The one exception is Ask OpenFettle's AI answers: opt-in, and they send only what you type, the app language, a random counting code and the app version to Cloudflare's AI, with nothing stored (see PRIVACY.md).
+- **Private by default:** passkey sign-in, no ads, no telemetry, and plain JSON files on disk. Fonts and the OCR model ship with the app, so opening it or reading a blood test sends nothing to Google or anyone else. The one exception is Ask OpenFettle's AI answers: opt-in, and they send only what you type, the app language, a random counting code, the app version and the mode to Cloudflare's AI. The chat and your IP address are not stored, only a daily message count keyed by a random code, which backups can keep for up to 30 days (see PRIVACY.md).
 - **Works where you train:** an installable PWA and an Android app, with offline caching and wake-lock during sessions.
 - **No lock-in:** one-tap JSON backups, plus CSV and JSON import and export.
 

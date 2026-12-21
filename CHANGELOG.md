@@ -5,7 +5,7 @@
 Ask OpenFettle: a guide that points you to the right place in the app.
 
 - 🧭 **Ask OpenFettle:** type what you want to do ("where are my blood tests", "log a meal") and it points you to the right section of the app, with a button to open it. It only points; it never changes or reads your data.
-- 🔒 **Your choice, off by default:** the first time you open Ask you pick AI answers or keyword-only. Keyword-only works on the phone and sends nothing. With AI answers, what you type goes to Cloudflare's AI and is not kept. Change it any time under Settings → "Ask OpenFettle uses AI". Details in PRIVACY.md.
+- 🔒 **Your choice, off by default:** the first time you send a question you pick AI answers or keyword-only. Keyword-only works on the phone and sends nothing. With AI answers, what you type goes to Cloudflare's AI and is not kept. Change it any time under Settings → "Ask OpenFettle uses AI". Details in PRIVACY.md.
 - 🆘 **Crisis words stay on the phone:** a message about harming yourself is answered on the phone with helplines and is never sent.
 - 📴 **Works offline:** with no connection, or when the daily limit (30 messages) is reached, it falls back to keyword matching.
 - 🏢 **Your own guide:** an organisation can host its own guide service and build the app with `VITE_GUIDE_BASE`, or switch the guide off. See guide/README.md.

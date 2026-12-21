@@ -42,7 +42,7 @@ your health data. (Ask OpenFettle receives only what you type into it.)
 | jsDelivr (CDN) | Exercise pictures and animations; the food-model runtime; the camera rep counter's pose model and runtime, when you first use it | The file being downloaded |
 | Hugging Face | You download the on-device food-recognition model | The file being downloaded |
 | Cloudflare Pages (openfettle-library.pages.dev) | You open Library → Videos (at most once an hour) | A request for the video list and its thumbnails; nothing about you |
-| Cloudflare Workers AI (openfettle.dpdns.org/guide) | Only if you chose AI answers in Ask OpenFettle, each time you send a message | The text you typed, the app language, a random code, the app version (see "Ask OpenFettle") |
+| Cloudflare Workers AI (openfettle.dpdns.org/guide) | Only if you chose AI answers in Ask OpenFettle, each time you send a message | The text you typed, the app language, a random code, the app version, and whether it came from the app or the website (see "Ask OpenFettle") |
 | GitHub | Only if you tap "Check for updates" or turn on "Tell me about new versions" | A request for the latest version number |
 
 Tapping a video in Library → Videos plays it from YouTube in a browser window over the app (close it to come back), under YouTube's own terms and privacy policy. Nothing is sent to YouTube before you tap.
@@ -58,7 +58,7 @@ dialer; OpenFettle sends them none of your answers.
 ## Ask OpenFettle
 
 Ask OpenFettle is a guide that points you to the right section of the app. It never reads your
-workouts, meals, blood tests or any other data. You choose how it works the first time you open it,
+workouts, meals, blood tests or any other data. You choose how it works the first time you send a question,
 and you can change it at any time with the switch "Ask OpenFettle uses AI" in Settings.
 
 **Keyword-only mode sends nothing.** Your question is matched against the app's sections on the phone.
@@ -67,9 +67,9 @@ and you can change it at any time with the switch "Ask OpenFettle uses AI" in Se
 service, which runs on Cloudflare Workers AI under the OpenFettle operator's Cloudflare account
 (model: gpt-oss-20b). Exactly this is sent:
 
-- the text you typed (the latest 12 messages of the chat, each cut to 500 characters);
+- the latest 12 messages of this chat, your questions and the guide's replies, each cut to 500 characters;
 - the app language;
-- a random code (32 characters) made on your phone the first time you open Ask, used only to count
+- a random code (32 characters) made on your phone and kept there, used only to count
   your messages per day. It is not linked to you or to any account;
 - the app version;
 - the mode ("app", or "site" when the question is typed on the OpenFettle website).
@@ -77,7 +77,7 @@ service, which runs on Cloudflare Workers AI under the OpenFettle operator's Clo
 **What is not stored.** The service does not store your questions or the answers, and does not store
 your IP address. The only thing it keeps is a daily counter: for the app, a number of messages per
 random code; for the website, a number of messages per key made by hashing the visitor's IP address
-with a salt that changes every day. Counters are deleted each day. The database provider's backups
+with a salt that changes every day. Earlier days' counters are deleted when the first message of the next day (UTC) arrives. The database provider's backups
 (Cloudflare D1 Time Travel) can keep copies of these counters, including the hashed keys, for up to
 30 days, so a deleted counter is not erased from backups at once. Cloudflare, like any service you
 connect to, sees your IP address while the request is made, and its own terms and privacy policy

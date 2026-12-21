@@ -71,7 +71,14 @@ const hostLibrary = env => ({
       if (!origin.startsWith('https://') && !/^http:\/\/(127\.0\.0\.1|localhost)(:|$)/.test(origin)) throw new Error('library addresses must be https')
       return origin
     }).filter(o => o !== 'https://openfettle-library.pages.dev')
-    return extra.length ? html.replaceAll('https://openfettle-library.pages.dev', ['https://openfettle-library.pages.dev', ...new Set(extra)].join(' ')) : html
+    if (extra.length) html = html.replaceAll('https://openfettle-library.pages.dev', ['https://openfettle-library.pages.dev', ...new Set(extra)].join(' '))
+    // A self-hosted Ask OpenFettle guide (VITE_GUIDE_BASE, see guide/README.md) joins connect-src only.
+    if (env.VITE_GUIDE_BASE) {
+      const g = new URL(env.VITE_GUIDE_BASE).origin
+      if (!g.startsWith('https://') && !/^http:\/\/(127\.0\.0\.1|localhost)(:|$)/.test(g)) throw new Error('the guide address must be https')
+      if (g !== 'https://openfettle.dpdns.org') html = html.replace('https://openfettle.dpdns.org wss:', `https://openfettle.dpdns.org ${g} wss:`)
+    }
+    return html
   },
 })
 
