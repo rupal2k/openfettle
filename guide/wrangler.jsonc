@@ -1,0 +1,25 @@
+// Worker openfettle-guide: the Ask OpenFettle chat guide. Run wrangler from this folder, never the repo
+// root, and `npm run build` first (copies the places list and crisis check from the app).
+{
+  "name": "openfettle-guide",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  // Reached only through the site Worker's service binding (openfettle.dpdns.org/guide/*).
+  "workers_dev": false,
+  "preview_urls": false,
+  "ai": { "binding": "AI" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "openfettle-guide",
+      "database_id": "40b1bbbc-5219-40d4-bcda-6e7cec04fc4d"
+    }
+  ],
+  // Burst limit per IP: 10 requests a minute. namespace_id is any number unique in the account.
+  "ratelimits": [{ "name": "BURST", "namespace_id": "4201", "simple": { "limit": 10, "period": 60 } }],
+  "vars": {
+    // Latest released app version: site mode only points to places with `since` <= this. Bump on each release.
+    "RELEASED": "1.15.0"
+  }
+  // Secret SALT_SEED (npx wrangler secret put SALT_SEED): seeds the daily salt for hashing site visitors' IPs.
+}

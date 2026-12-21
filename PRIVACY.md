@@ -9,6 +9,9 @@ OpenFettle is open source (AGPL v3); everything below can be checked in the code
   end-of-day check-ins, self-check results and settings are stored only on the device. There is no account and no OpenFettle cloud.
 - **No analytics, no ads, no tracking.** The app contains no analytics or advertising SDK and
   sends no usage data anywhere.
+- **One optional exception: Ask OpenFettle.** If you choose AI answers in Ask OpenFettle, the
+  questions you type are sent to Cloudflare's AI to be answered, and are not kept. Keyword-only
+  mode sends nothing. See "Ask OpenFettle" below.
 - **Photos and lab reports are read on the device.** Food photos and blood test reports (PDF,
   scan or photo) are processed by on-device models and never uploaded.
 
@@ -31,7 +34,7 @@ Android's device-to-device transfer copies it.
 ## When the app uses the network
 
 The app connects only to these services, and only for the purpose shown. None of them receive
-your health data.
+your health data. (Ask OpenFettle receives only what you type into it.)
 
 | Service | When | What is sent |
 |---|---|---|
@@ -39,6 +42,7 @@ your health data.
 | jsDelivr (CDN) | Exercise pictures and animations; the food-model runtime; the camera rep counter's pose model and runtime, when you first use it | The file being downloaded |
 | Hugging Face | You download the on-device food-recognition model | The file being downloaded |
 | Cloudflare Pages (openfettle-library.pages.dev) | You open Library → Videos (at most once an hour) | A request for the video list and its thumbnails; nothing about you |
+| Cloudflare Workers AI (openfettle.dpdns.org/guide) | Only if you chose AI answers in Ask OpenFettle, each time you send a message | The text you typed, the app language, a random code, the app version, and whether it came from the app or the website (see "Ask OpenFettle") |
 | GitHub | Only if you tap "Check for updates" or turn on "Tell me about new versions" | A request for the latest version number |
 
 Tapping a video in Library → Videos plays it from YouTube in a browser window over the app (close it to come back), under YouTube's own terms and privacy policy. Nothing is sent to YouTube before you tap.
@@ -50,6 +54,44 @@ Self-checks also link to other websites and apps (findahelpline.com, the America
 Association risk test, WHO's hearWHO and WHOeyes pages and the questionnaires' sources), and the
 Tele-MANAS row opens your phone's dialer. They open only when you tap them, in your browser or
 dialer; OpenFettle sends them none of your answers.
+
+## Ask OpenFettle
+
+Ask OpenFettle is a guide that points you to the right section of the app. It never reads your
+workouts, meals, blood tests or any other data. You choose how it works the first time you send a question,
+and you can change it at any time with the switch "Ask OpenFettle uses AI" in Settings.
+
+**Keyword-only mode sends nothing.** Your question is matched against the app's sections on the phone.
+
+**AI answers.** When you choose AI answers, each message you send goes to the OpenFettle guide
+service, which runs on Cloudflare Workers AI under the OpenFettle operator's Cloudflare account
+(model: gpt-oss-20b). Exactly this is sent:
+
+- the latest 12 messages of this chat, your questions and the guide's replies, each cut to 500 characters;
+- the app language;
+- a random code (32 characters) made on your phone and kept there, used only to count
+  your messages per day. It is not linked to you or to any account;
+- the app version;
+- the mode ("app", or "site" when the question is typed on the OpenFettle website).
+
+**What is not stored.** The service does not store your questions or the answers, and does not store
+your IP address. The only thing it keeps is a daily counter: for the app, a number of messages per
+random code; for the website, a number of messages per short key (4 characters) made by hashing the
+visitor's IP address with a salt that changes every day. The key is too short to be traced back to an
+IP address, so several visitors can share one. Earlier days' counters are deleted when the first message of the next day (UTC) arrives. The database provider's backups
+(Cloudflare D1 Time Travel) can keep copies of these counters, including the short keys, for up to
+30 days, so a deleted counter is not erased from backups at once. Cloudflare, like any service you
+connect to, sees your IP address while the request is made, and its own terms and privacy policy
+apply to Workers AI.
+
+**Crisis words never leave the phone.** If your message contains wording about harming yourself, the
+app answers on the phone with helpline links and does not send that message, or the reply to it,
+to the service.
+
+There is a limit of 30 messages a day per person; when it is reached, or the service is unavailable,
+Ask OpenFettle answers with keyword matching on the phone instead. A build of the app made by an
+organisation for its own people can point at that organisation's own guide service, or have the
+guide switched off.
 
 ## Sharing
 

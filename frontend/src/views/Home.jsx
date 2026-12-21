@@ -202,5 +202,17 @@ export default function Home() {
     )}
     {!S.active && <HealthCard S={S} nav={nav} />}
     </>}
+    {/* outside the first-start rule: someone new to the app is who most needs to ask where things are.
+        Last on the page, so a first start shows it under "Where will you train?" */}
+    {!S.active && (
+      <button type="button" className="card tappable wind-card ask-card" onClick={() => nav('/ask')}>
+        <span className="lrow-i" style={{ '--tint': 'var(--teal)' }}><Icon name="magnifier" /></span>
+        <span className="wind-m">
+          <span className="wind-t">{t('Ask OpenFettle')}</span>
+          <span className="muted small">{t("Tell me what you're looking for")}</span>
+        </span>
+        <Icon name="chevronRight" className="chev" />
+      </button>
+    )}
   </div>
 }
