@@ -1,0 +1,122 @@
+[
+ {
+  "id": "home",
+  "name": "Home",
+  "about": "Today’s workout, your week at a glance, and shortcuts to the other parts of the app.",
+  "since": "1.0.0"
+ },
+ {
+  "id": "plan",
+  "name": "My Plan",
+  "about": "Your weekly schedule and the routines in it. Add, edit, reorder or import routines here.",
+  "since": "1.0.0"
+ },
+ {
+  "id": "workout",
+  "name": "Workout",
+  "about": "Log a workout set by set, with a rest timer. On many exercises the camera can count your reps.",
+  "since": "1.0.0"
+ },
+ {
+  "id": "stats",
+  "name": "My Stats",
+  "about": "Charts of your lifts, body weight, effort and training, plus the latest result of each self-check.",
+  "since": "1.0.0"
+ },
+ {
+  "id": "history",
+  "name": "History",
+  "about": "Every workout you have logged, newest first, with a calendar. Open one to see its sets.",
+  "since": "1.0.0"
+ },
+ {
+  "id": "labs",
+  "name": "Blood tests",
+  "about": "Add lab report results and see them in charts with plain-word descriptions. Reports are read on your phone and kept private.",
+  "since": "1.4.0"
+ },
+ {
+  "id": "library",
+  "name": "Library",
+  "about": "Exercises, teaching videos, short articles, quizzes and ready-made plans.",
+  "since": "1.10.0"
+ },
+ {
+  "id": "nutrition",
+  "name": "My Meals",
+  "about": "Log what you eat by searching, scanning a barcode or taking a photo, and see calories and other totals for the day.",
+  "since": "1.3.0"
+ },
+ {
+  "id": "settings",
+  "name": "Settings",
+  "about": "Language, units, rest timer, theme, reminders, your profile, backup and restore, and the switches for optional features.",
+  "since": "1.0.0"
+ },
+ {
+  "id": "backup",
+  "name": "Backup and restore",
+  "about": "In Settings, under Data: save a backup file of everything, restore from one, or import history from another app.",
+  "since": "1.0.0"
+ },
+ {
+  "id": "reminders",
+  "name": "Reminders",
+  "about": "In Settings, under Notifications: a reminder on your workout days and one for the end-of-day check-in.",
+  "since": "1.2.2"
+ },
+ {
+  "id": "plan-templates",
+  "name": "Workout plan templates",
+  "about": "In Settings, under Data: ready-made plans for gym, home or travel that you can add to My Plan.",
+  "since": "1.0.0"
+ },
+ {
+  "id": "self-checks",
+  "name": "Self-checks",
+  "about": "Short questionnaires about wellbeing, mood, anxiety, alcohol and diabetes risk, with a private history of your results.",
+  "since": "1.8.2"
+ },
+ {
+  "id": "health-checks",
+  "name": "Health checks",
+  "about": "The mood, anxiety, ADHD, alcohol and diabetes risk questionnaires inside Self-checks. They show only when you have chosen to show them there.",
+  "since": "1.12.0"
+ },
+ {
+  "id": "postpartum",
+  "name": "Postpartum support",
+  "about": "A mood check and calming tools for after having a baby, inside Self-checks. Switch it on in Settings.",
+  "since": "1.13.0"
+ },
+ {
+  "id": "thought-record",
+  "name": "Thought record",
+  "about": "A written exercise inside Self-checks for an upsetting thought: rate it, spot thinking traps and find a more balanced view. It stays on your phone.",
+  "since": "1.12.0"
+ },
+ {
+  "id": "checkin",
+  "name": "End-of-day check-in",
+  "about": "A few minutes to close your workday: breathe, say how you feel, note what weighed on you and pick one thing to do tonight.",
+  "since": "1.8.0"
+ },
+ {
+  "id": "wind-down",
+  "name": "Wind down",
+  "about": "Mix noise, fire, water and night sounds, with a sleep timer that fades out. Plays on when you lock the screen.",
+  "since": "1.7.0"
+ },
+ {
+  "id": "fasting",
+  "name": "Fasting timer",
+  "about": "An optional timer on My Meals with 12 to 20 hour presets. Switch it on in Settings. Needs your birth year, and is not offered under 18 or while breastfeeding.",
+  "since": "1.13.0"
+ },
+ {
+  "id": "talk-to-someone",
+  "name": "Talk to someone",
+  "about": "Free helplines for where you live, with the local emergency number.",
+  "since": "1.16.0"
+ }
+]
