@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { t } from '../lib/i18n.js'
@@ -49,8 +49,8 @@ export default function Ask() {
   const [msgs, setMsgs] = useState([])
   const [q, setQ] = useState('')
   const [busy, setBusy] = useState(false)
-  const end = useRef(null)
-  useEffect(() => { if (msgs.length) end.current?.scrollIntoView({ block: 'end' }) }, [msgs.length, busy])
+  // to the page bottom: #app's bottom padding keeps the text box and the newest buttons clear of the tab bar
+  useEffect(() => { if (msgs.length) window.scrollTo(0, document.documentElement.scrollHeight) }, [msgs.length, busy])
 
   const send = async text => {
     text = text.trim()
@@ -74,7 +74,6 @@ export default function Ask() {
         </div>}
       </div>)}
       {busy && <div className="ask-turn it"><div className="ask-b it ask-wait" aria-label={t('Loading…')}><span /><span /><span /></div></div>}
-      <div ref={end} />
     </div>
     <form className="ask-in" onSubmit={e => { e.preventDefault(); send(q) }}>
       <TextField value={q} onChange={e => setQ(e.target.value)} maxLength={500} enterKeyHint="send"

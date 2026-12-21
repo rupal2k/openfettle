@@ -114,6 +114,28 @@ const guideKey = page => page.evaluate(() => JSON.parse(localStorage.getItem('op
   await page.close()
 }
 
+// a long chat (6+ exchanges at 390 px): the text box and the newest reply's first button stay fully
+// on screen, above the tab bar
+{
+  const { page } = await open({ consent: 'keywords' })
+  await page.goto(URL + '#/ask')
+  const asks = ['backup my data', 'sleep sounds', 'blood test results', 'my charts', 'reminders', 'log food', 'workout history']
+  for (const [i, q] of asks.entries()) {
+    await say(page, q)
+    await page.locator('.ask-turn.it').nth(i).waitFor()
+    await page.waitForTimeout(150)
+  }
+  const box = el => el.boundingBox()
+  const bar = await box(page.locator('#tabbar')), vh = page.viewportSize().height
+  const input = await box(page.getByLabel("Tell me what you're looking for"))
+  const btn = await box(page.locator('.ask-go').last().locator('button').first())
+  const clear = b => !!b && b.y >= 0 && b.y + b.height <= Math.min(vh, bar.y)
+  check('long chat: the text box is fully visible above the tab bar', clear(input), JSON.stringify({ input, bar }))
+  check('long chat: the newest reply\'s first button is fully visible above the tab bar', clear(btn), JSON.stringify({ btn, bar }))
+  await shot(page, '7-long')
+  await page.close()
+}
+
 // crisis wording: own text + helpline button, nothing sent even with AI on
 {
   const { page, sent } = await open({ consent: 'ai' })
