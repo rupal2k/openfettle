@@ -217,3 +217,11 @@ test('the allowance error is recognised by its code or its wording', async () =>
     assert.equal(calls.length, 1, message)
   }
 })
+
+test('the system prompt forbids reacting to personal news and makes the reply name its places', async () => {
+  const { env, calls } = makeEnv()
+  await post(env, ask('where are my blood tests'))
+  const system = calls[0].messages[0].content
+  assert.match(system, /no congratulations, sympathy or "sorry to hear"/)
+  assert.match(system, /name exactly the places whose ids you list, by their names/)
+})

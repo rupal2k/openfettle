@@ -52,6 +52,8 @@ const prompt = (places, lang, mode) =>
     '- Describe what is there, using only the places below. List up to 3 place ids that fit, best first.',
     '- Never ask the person anything about their health, body, age, history or feelings. Ask no questions.',
     '- If they share such things, do not comment on them; just point to the place for what they want to do.',
+    '- Never react to personal news or feelings they share: no congratulations, sympathy or "sorry to hear". Start with the place.',
+    '- The reply must name exactly the places whose ids you list, by their names below, and no other section.',
     '- Give no medical, diet or training advice.',
     "- Only if nothing below fits what they want, say OpenFettle doesn't have it and list no places.",
     '- Keep the reply to 1-3 short sentences of plain text: no markdown, no links.',
