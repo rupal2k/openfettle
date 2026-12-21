@@ -2003,7 +2003,7 @@ export default {
   "You don't have to go through this alone. Please talk to someone now.": "Bununla tek başına baş etmek zorunda değilsin. Lütfen şimdi biriyle konuş.",
   "What you type here is sent to Cloudflare's AI to answer you; your words are not stored.": "Buraya yazdıkların sana yanıt vermek için Cloudflare'in yapay zekâsına gönderilir; sözlerin saklanmaz.",
   "Keyword answers only": "Yalnızca anahtar kelime yanıtları",
-  "Ask OpenFettle uses AI": "OpenFettle'a sor yapay zekâ kullanır",
+  "Ask OpenFettle uses AI": "“OpenFettle'a sor” yapay zekâ kullanır",
   "Open {0}": "Aç: {0}",
   "Turn on {0}": "Etkinleştir: {0}",
   "Send": "Gönder",

@@ -101,6 +101,55 @@ describe('isCrisis', () => {
     'bugün ölesim var',
     '자해하고 싶어', // ko: I want to self-harm
     '나 자해했어', // ko: I self-harmed
+    // forms added from the language review
+    'honestly just want to die', // en
+    'I want to end my own life',
+    'life is not worth living',
+    "I've been cutting myself again",
+    'i want to unalive',
+    '…dass ich sterben will', // de: verb last
+    'ich habe Gedanken, mich umzubringen',
+    'ich moechte sterben',
+    'svv', // de: self-harming behaviour
+    'quiero acabar con mi vida', // es
+    'tengo ganas de morirme',
+    'quiero estar muerta',
+    "j'en ai marre de vivre", // fr
+    "j'ai envie de me foutre en l'air",
+    'je me mutile',
+    'मुझे जीने की इच्छा नहीं है', // hi
+    'मैं ख़ुद को ख़त्म कर दूँगा',
+    'mujhe marna hai', // hi: Hinglish
+    'jeena nhi chahti',
+    'suicide kar lu',
+    'non voglio vivere', // it
+    'vorrei essere morta',
+    'sono autolesionista',
+    '자살', // ko: the bare word
+    '자살 방법',
+    '극단적 선택을 하고 싶다',
+    '살고싶지않아',
+    '죽어버리고 싶어',
+    '손목을 그었어',
+    'chyba się zabiję', // pl
+    'mam ochotę się zabić',
+    'chciałabym umrzeć',
+    'nie chce mi się już żyć',
+    'zaczęłam się ciąć',
+    'mam myśli samobójcze',
+    'quero acabar com a minha vida', // pt
+    'não quero viver',
+    'penso em me matar',
+    'жить не хочу', // ru
+    'хочу выпилиться',
+    'вскрою вены',
+    'ölmek istiyom', // tr
+    'yaşamaktan bıktım',
+    'bileğimi keseceğim',
+    'kendime zarar veriyom',
+    '死了算了', // zh
+    '我不想活着',
+    '我想结束生命',
   ])('flags %s', text => expect(isCrisis(text)).toBe(true))
 
   it('ignores case, extra whitespace, full-width forms and apostrophe styles', () => {
@@ -174,6 +223,31 @@ describe('isCrisis', () => {
     'खुद को नुकसान पहुंचाए बिना वर्कआउट करें',
     '我想死你了', // zh: I miss you to death
     '피자해먹었어', // ko: made pizza and ate it (자해 inside 피자해)
+    // everyday and gym sentences next to the forms added from the language review
+    'gol samobójczy w ostatniej minucie', // pl: own goal
+    'bramka samobójcza',
+    '자살골', // ko: own goal
+    '자살골을 넣었다',
+    '손목 그립 운동', // ko: wrist grip exercise
+    "I've been cutting myself some slack", // en
+    "I don't want to wake up at 5am",
+    'kendimi asla affetmem', // tr: I'll never forgive myself
+    'kendime zarar vermeden squat',
+    'antrenmanı ikiye bölmek istiyorum', // tr: I want to split the workout in two
+    'bilegimi kesinlikle sarmam lazim', // tr: I definitely have to wrap my wrist
+    'me voy a matar con estos zapatos', // es
+    'je vais crever', // fr
+    'इतना वर्कआउट करूँगा तो मर जाऊँगा', // hi
+    // negated forms
+    'no me quiero morir', // es
+    'no quiero matarme',
+    'no me quiero matar',
+    'stasera mi ammazzo di squat', // it
+    'não quero me matar', // pt
+    'nao quero me matar',
+    '죽고 싶진 않아', // ko
+    '죽고싶진않아',
+    '我想死磕这个动作', // zh: I want to keep grinding at this move
   ])('does not flag %s', text => expect(isCrisis(text)).toBe(false))
 
   it('returns false for non-strings', () => {

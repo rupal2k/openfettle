@@ -2004,7 +2004,7 @@ export default {
   "What you type here is sent to Cloudflare's AI to answer you; your words are not stored.": "여기에 입력한 내용은 답을 드리기 위해 Cloudflare의 AI로 보내지며, 입력한 말은 저장되지 않아요.",
   "Keyword answers only": "키워드 답변만",
   "Ask OpenFettle uses AI": "OpenFettle에게 묻기에 AI 사용",
-  "Open {0}": "{0} 열기",
+  "Open {0}": "“{0}” 열기",
   "Turn on {0}": "{0} 켜기",
   "Send": "보내기",
   "Workout": "운동",
