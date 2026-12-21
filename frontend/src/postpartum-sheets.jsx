@@ -10,7 +10,7 @@ import { Button, Section, Row } from './components/ui.jsx'
 
 const ui = () => useUI.getState()
 const PSI_TEL = '18009444773'
-// US: HRSA's National Maternal Mental Health Hotline, free, 24 hours, call or text (checked on hrsa.gov, 2026-12-06)
+// US: HRSA's National Maternal Mental Health Hotline, free, 24 hours, call or text (checked on hrsa.gov, 2026-12-22)
 const NMMHH_TEL = '18338526262'
 
 export const AFFIRMATIONS = [
@@ -99,7 +99,7 @@ function Scene({ id }) {
 }
 
 // US and Canada: HRSA's 24-hour hotline (US) and Postpartum Support International's HelpLine, which answers
-// messages in business hours (both checked on mchb.hrsa.gov and postpartum.net, 2026-12-20).
+// messages in business hours (both checked on mchb.hrsa.gov and postpartum.net, 2026-12-22).
 // Other regions: their usual Talk to someone lines, which the hub and the result already show.
 export function PostpartumLines({ region }) {
   if (region !== 'na') return null
