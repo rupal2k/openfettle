@@ -173,7 +173,7 @@ Site (chat panel)  ──────────────┘          │
 ### Decided after review (my calls, open to correction)
 
 - **Where the worker lives:** a route on the site's own domain, `openfettle.dpdns.org/guide/*`, served
-  by the separate `guide` Worker. The site needs no `connect-src` change; the app's CSP meta tag gains
+  by the separate `guide` Worker (the site Worker forwards `/guide/*` to it through a service binding). The site needs no `connect-src` change; the app's CSP meta tag gains
   that origin. Default `VITE_GUIDE_BASE` = `https://openfettle.dpdns.org/guide/`. Allowed origins: the
   site, `https://localhost`, `capacitor://localhost`.
 - **Abuse of the shared allowance:** a burst limit per IP using Cloudflare's built-in rate-limiting
