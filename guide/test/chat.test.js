@@ -224,4 +224,7 @@ test('the system prompt forbids reacting to personal news and makes the reply na
   const system = calls[0].messages[0].content
   assert.match(system, /no congratulations, sympathy or "sorry to hear"/)
   assert.match(system, /name exactly the places whose ids you list, by their names/)
+  assert.match(system, /1-2 full sentences that say what the place is for/)
+  assert.match(system, /do not suggest what to eat, cut, change or how to train/)
+  assert.doesNotMatch(system, /Start with the place/)
 })
