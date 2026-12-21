@@ -156,7 +156,8 @@ export async function chat(env, raw, { ip, day }) {
       },
     })
   } catch (e) {
-    const spent = /4006|allocation|neuron/i.test(String(e?.message))
+    // Only the allowance error closes the day: code 4006 as a whole number, or Cloudflare's wording for it.
+    const spent = /\b4006\b|daily free allocation/i.test(String(e?.message))
     if (spent) await limits.markSpent(env, day)
     // the error code only: the message could echo input
     console.error('guide: model error', spent ? 'daily allowance used up' : (String(e?.message).match(/^\d+/)?.[0] ?? 'unknown'))

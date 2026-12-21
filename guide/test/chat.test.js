@@ -192,3 +192,28 @@ test('nothing written to the console contains the user text', async () => {
   }
   assert.ok(!seen.some(line => line.includes('zq7')), seen.join('\n'))
 })
+
+test('errors that only mention 4006, allocation or neurons in passing do not close the day', async () => {
+  for (const message of ['3040: memory allocation failed', 'request 840061234 failed', '5000: neuron runtime crashed']) {
+    let fail = true
+    const { env, calls } = makeEnv(() => {
+      if (fail) throw new Error(message)
+      return { response: '{"reply":"Try Labs","places":["labs"]}' }
+    })
+    assert.equal((await (await post(env, ask('where are my blood tests'))).json()).fallback, true)
+    fail = false
+    assert.equal((await (await post(env, ask('where are my blood tests'))).json()).fallback, false, message)
+    assert.equal(calls.length, 2)
+  }
+})
+
+test('the allowance error is recognised by its code or its wording', async () => {
+  for (const message of ['AiError: 4006: daily limit reached', 'You have used up your daily free allocation of 10,000 neurons.']) {
+    const { env, calls } = makeEnv(() => {
+      throw new Error(message)
+    })
+    await post(env, ask('where are my blood tests'))
+    await post(env, ask('where are my blood tests'))
+    assert.equal(calls.length, 1, message)
+  }
+})
