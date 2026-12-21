@@ -1,0 +1,7 @@
+Ask OpenFettle: a guide that points you to the right place in the app.
+
+- Type what you want to do, like "log a meal", and tap the button that opens it.
+- Your choice: AI answers, or keyword answers that stay on the phone. Change it in Settings.
+- With AI answers, your words go to Cloudflare's AI and are not kept.
+- Messages about harming yourself are answered on the phone with helplines and never sent.
+- No connection? It answers from keywords.
