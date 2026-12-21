@@ -19,7 +19,7 @@
   "ratelimits": [{ "name": "BURST", "namespace_id": "4201", "simple": { "limit": 10, "period": 60 } }],
   "vars": {
     // Latest released app version: site mode only points to places with `since` <= this. Bump on each release.
-    "RELEASED": "1.15.0"
+    "RELEASED": "1.16.0"
   }
   // Secret SALT_SEED (npx wrangler secret put SALT_SEED): seeds the daily salt for hashing site visitors' IPs.
 }
