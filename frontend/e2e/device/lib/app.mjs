@@ -54,7 +54,10 @@ export async function connect(errors = [], pid = shell('pidof', PKG).trim().spli
 // dumpsys, whose history the CDP connection and other apps also write to.
 function instrumentPage() {
   if (window.__ofreg) return
-  const R = window.__ofreg = { vibrate: [], beeps: 0, wake: 0, toasts: [] }
+  const R = window.__ofreg = { vibrate: [], beeps: 0, wake: 0, toasts: [], guide: 0 }
+  // requests to Ask OpenFettle's guide; fetch is looked up when called (client.js), so this sees CapacitorHttp's too
+  const f = window.fetch
+  window.fetch = (u, ...a) => { if (/\/guide\//.test(String(u?.url ?? u))) R.guide++; return f.call(window, u, ...a) }
   const v = navigator.vibrate?.bind(navigator)
   navigator.vibrate = p => { R.vibrate.push(p); return v ? v(p) : true }
   const AC = window.AudioContext || window.webkitAudioContext
@@ -118,6 +121,10 @@ export class App {
   button(name, scope) { return (scope || this.page).getByRole('button', { name, exact: typeof name === 'string' }) }
   tapButton(name, scope, opts) { return this.tap(this.button(name, scope), opts) }
   tapText(text, scope, opts) { return this.tap((scope || this.page).getByText(text, { exact: typeof text === 'string' }), opts) }
+
+  // ---- Ask OpenFettle's choice and client id: in the WebView's localStorage, not in the state file ----
+  guideKey() { return this.page.evaluate(() => localStorage.getItem('openfettle-guide')) }
+  setGuideKey(v) { return this.page.evaluate(v => (v == null ? localStorage.removeItem('openfettle-guide') : localStorage.setItem('openfettle-guide', v)), v) }
 
   // ---- data the tests compare against ----
   async workoutCount() { await this.go('history'); return +((await this.text('#app')).match(/(\d+) workouts?/)?.[1] ?? 0) }

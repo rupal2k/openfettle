@@ -2,7 +2,7 @@
 
 Drives the **debug app** (`com.rupal2k.openfit.dbg`) on a real Android phone through its WebView
 (Chrome DevTools Protocol over adb) and checks `docs/RELEASE-CHECKLIST.md` sections 1–12 plus
-Self-checks and Wind down. It complements `../smoke.sh` (CI, emulator) and the unit tests.
+Self-checks, Wind down and Ask OpenFettle. It complements `../smoke.sh` (CI, emulator) and the unit tests.
 
 ## Run
 
@@ -31,6 +31,9 @@ Exactly one phone must be connected and authorised. The report goes to `reports/
 - **The phone's main profile only.** Package queries pass `--user 0`. System dumps (alarms, audio)
   are filtered on the phone to the debug app's lines before they reach the computer, and crash
   screenshots are taken only while the debug app is on screen.
+- **Ask OpenFettle's key** (the AI choice and client id, kept in the WebView's localStorage, not in the
+  state file) is read first by 20-ask and 20b-ask-guide and put back in `finally`. Requests to the guide
+  are counted in the page (`instrument()`), so 20-ask proves it sends nothing.
 - **Settings** a section changes (font size in 02; airplane mode and Wi-Fi in 01b) are read first
   and put back in `finally`; the runner checks them again at the end.
 
@@ -41,6 +44,7 @@ Opt-in sections (`--with`):
 | offline  | 01b-offline   | airplane mode + Wi-Fi off for about a minute (the app's requests use native HTTP, so a WebView-only offline can't test this) |
 | camera   | 08c-camera    | revokes then grants the camera permission, taps "Don't allow" in the system dialog, takes one real photo (Choose photo stays a manual check: the photo picker can't be limited to a test image) |
 | model    | 08b-model     | downloads the 93 MB food-recognition model |
+| guide    | 20b-ask-guide | sends one real question to the deployed guide (openfettle.dpdns.org/guide), using a little of the daily Workers AI allowance; needs the guide and the site deployed |
 
 ## How the checks prove things
 
