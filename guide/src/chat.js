@@ -125,7 +125,8 @@ export async function chat(env, raw, { ip, day, origin }) {
     key = client
   } else {
     if (!env.SALT_SEED || !ip) return fallback()
-    key = await hex(ip + (await hex(env.SALT_SEED + day)))
+    // 4 hex characters (16 bits) only, so a stored key cannot be traced back to an IP; collisions only merge caps.
+    key = (await hex(ip + (await hex(env.SALT_SEED + day)))).slice(0, 4)
   }
   if ((await limits.check(env, { key, mode, day })) !== 'ok') return fallback()
 

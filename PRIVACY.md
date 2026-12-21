@@ -76,9 +76,10 @@ service, which runs on Cloudflare Workers AI under the OpenFettle operator's Clo
 
 **What is not stored.** The service does not store your questions or the answers, and does not store
 your IP address. The only thing it keeps is a daily counter: for the app, a number of messages per
-random code; for the website, a number of messages per key made by hashing the visitor's IP address
-with a salt that changes every day. Earlier days' counters are deleted when the first message of the next day (UTC) arrives. The database provider's backups
-(Cloudflare D1 Time Travel) can keep copies of these counters, including the hashed keys, for up to
+random code; for the website, a number of messages per short key (4 characters) made by hashing the
+visitor's IP address with a salt that changes every day. The key is too short to be traced back to an
+IP address, so several visitors can share one. Earlier days' counters are deleted when the first message of the next day (UTC) arrives. The database provider's backups
+(Cloudflare D1 Time Travel) can keep copies of these counters, including the short keys, for up to
 30 days, so a deleted counter is not erased from backups at once. Cloudflare, like any service you
 connect to, sees your IP address while the request is made, and its own terms and privacy policy
 apply to Workers AI.

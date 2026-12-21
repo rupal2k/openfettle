@@ -15,8 +15,9 @@ Run wrangler from this folder, never from the repo root.
 { "messages": [{ "role": "user", "text": "where are my blood tests" }], "lang": "en", "mode": "app", "client": "<32 hex>" }
 ```
 
-Answer, always `200`: `{ "reply": string|null, "places": [ids], "fallback": boolean, "crisis"?: true }`.
-`OPTIONS` answers CORS preflights. Other origins get `403`. Allowed origins: `https://openfettle.dpdns.org`,
+Answer: `200` JSON `{ "reply": string|null, "places": [ids], "fallback": boolean, "crisis"?: true }`, also when
+something fails (then `fallback: true`). A disallowed `Origin` gets `403`; a path not ending in `/chat` gets `404`;
+a method other than `POST` or `OPTIONS` gets `405`. `OPTIONS` answers CORS preflights with `204`. Allowed origins: `https://openfettle.dpdns.org`,
 `https://localhost`, `capacitor://localhost`, `http://localhost:5173`.
 
 ## What it checks, in order
@@ -25,8 +26,9 @@ Answer, always `200`: `{ "reply": string|null, "places": [ids], "fallback": bool
 2. Burst: 10 requests a minute per IP (rate-limiting binding `BURST`). The IP is not stored or logged.
 3. Crisis wording in the latest message (`src/crisis.js`, a copy of the app's): skips the model and returns a
    fixed helpline reply (`crisis: true`; app: place `talk-to-someone`; site: findahelpline.com).
-4. Person: app `client` must be 32 lowercase hex characters; site visitors are keyed by SHA-256(IP + daily salt),
-   salt = SHA-256(`SALT_SEED` + UTC date).
+4. Person: app `client` must be 32 lowercase hex characters; site visitors are keyed by a short key (4 characters) made by hashing:
+   the first 4 hex characters of SHA-256(IP + daily salt), salt = SHA-256(`SALT_SEED` + UTC date). 16 bits cannot
+   be reversed to an IP, even with `SALT_SEED` and a D1 backup; collisions only make visitors share a cap.
 5. Daily caps in D1 (`src/limits.js`): 30 messages per person, 162 for the whole site (30% of the ~540 a day measured on gpt-oss-20b), and
    nothing more once Workers AI reports the free daily allowance used up (until 00:00 UTC). Counter rows
    hold only a key and a number; earlier days' rows are deleted on the first message of a new day.

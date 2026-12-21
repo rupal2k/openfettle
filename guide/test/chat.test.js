@@ -192,6 +192,14 @@ test('site mode keeps only places released by RELEASED', async () => {
   assert.doesNotMatch(calls[0].messages[0].content, /talk-to-someone/)
 })
 
+test('site visitor key is stored as only 4 hex characters (cannot be reversed to an IP)', async () => {
+  const { env } = makeEnv()
+  await post(env, ask('where are my blood tests', { mode: 'site', client: undefined }))
+  const keys = env.DB.sqlite.prepare("SELECT k FROM counts WHERE k LIKE '%:p:%'").all().map(r => r.k)
+  assert.equal(keys.length, 1)
+  assert.match(keys[0], /^\d{4}-\d{2}-\d{2}:p:[0-9a-f]{4}$/)
+})
+
 test('accepts an OpenAI-style answer shape too', async () => {
   const { env } = makeEnv(() => ({ choices: [{ message: { content: '{"reply":"Try Labs","places":["labs"]}' } }] }))
   const j = await (await post(env, ask('where are my blood tests'))).json()
