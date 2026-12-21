@@ -49,6 +49,26 @@ const say = async (page, text) => {
 const lastBubble = page => page.locator('.ask-b.it:not(.ask-wait)').last()
 const guideKey = page => page.evaluate(() => JSON.parse(localStorage.getItem('openfettle-guide') || '{}'))
 
+// a first start (no plan, no workouts): the card shows under "Where will you train?" and opens /ask
+{
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
+  await page.goto(URL)
+  await page.getByText('Continue without account').click()
+  await page.getByText('Welcome to OpenFettle').waitFor()
+  await page.getByRole('button', { name: 'Skip' }).click()
+  await page.goto(URL + '#/home')
+  const where = page.getByText('Where will you train?', { exact: false })
+  const card = page.locator('.ask-card', { hasText: 'Ask OpenFettle' })
+  const shown = await card.waitFor({ timeout: 3000 }).then(() => true, () => false)
+  const [w, c] = shown ? [await where.boundingBox(), await card.boundingBox()] : []
+  check('first start: the Ask card shows under "Where will you train?"', shown && !!w && c.y > w.y, JSON.stringify({ w, c }))
+  await card.evaluate(el => el.scrollIntoView({ block: 'center' }))
+  await shot(page, '8-first-start')
+  await card.click()
+  check('first start: the card opens /ask', await page.getByRole('heading', { name: 'Ask OpenFettle' }).waitFor({ timeout: 3000 }).then(() => true, () => false) && /#\/ask$/.test(page.url()), page.url())
+  await page.close()
+}
+
 // Home card → /ask; first send asks for consent and sends nothing until Continue; an AI reply shows
 // as plain text with its buttons; a button jumps to the screen
 {

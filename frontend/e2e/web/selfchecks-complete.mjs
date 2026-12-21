@@ -54,7 +54,7 @@ const rowNames = page => page.locator('.lrow .lrow-t').allInnerTexts()
   await page.waitForTimeout(1800)
   check('it is not asked again', !(await page.getByText('Welcome to OpenFettle').isVisible()))
   // a first start shows only where to train: no Health, Wind down, weight or streak cards yet
-  check('a first start shows only "Where will you train?"', await page.getByText('Where will you train?', { exact: false }).isVisible() && await page.locator('.wind-card').count() === 0 && !(await page.getByText('Body weight').count()))
+  check('a first start shows only "Where will you train?"', await page.getByText('Where will you train?', { exact: false }).isVisible() && await page.locator('.wind-card:not(.ask-card)').count() === 0 && !(await page.getByText('Body weight').count()))
   await page.goto(URL + '#/stats')
   check('My Stats names only wellbeing checks in the US/Canada', /Wellbeing, loneliness and personality questionnaires/.test(await page.locator('.lab-entry', { hasText: 'Self-checks' }).innerText()))
   await page.locator('.lab-entry', { hasText: 'Self-checks' }).click()
