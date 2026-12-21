@@ -14,7 +14,7 @@ const check = (name, ok, extra = '') => { console.log((ok ? 'PASS ' : 'FAIL ') +
 const shot = (page, name) => SHOTS ? page.screenshot({ path: `${SHOTS}/${name}.png` }) : null
 
 // A fresh profile with one routine (so Home shows its cards), the guide stubbed. reply(body) answers
-// each POST: { status, json }. consent: preset the guide choice.
+// each POST: { status, json, delay? (ms) }. consent: preset the guide choice.
 async function open({ reply = () => ({ status: 200, json: { reply: 'Hi', places: [], fallback: false } }), consent, theme } = {}) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
   const sent = []
@@ -24,6 +24,7 @@ async function open({ reply = () => ({ status: 200, json: { reply: 'Hi', places:
     const body = route.request().postDataJSON()
     sent.push(body)
     const r = reply(body)
+    if (r.delay) await new Promise(res => setTimeout(res, r.delay))
     await route.fulfill({ status: r.status, headers: cors, contentType: 'application/json', body: JSON.stringify(r.json ?? {}) })
   })
   await page.goto(URL)
@@ -48,6 +49,7 @@ const say = async (page, text) => {
 }
 const lastBubble = page => page.locator('.ask-b.it:not(.ask-wait)').last()
 const guideKey = page => page.evaluate(() => JSON.parse(localStorage.getItem('openfettle-guide') || '{}'))
+const inBox = page => page.evaluate(() => document.activeElement?.getAttribute('aria-label') === "Tell me what you're looking for")
 
 // a first start (no plan, no workouts): the card shows under "Where will you train?" and opens /ask
 {
@@ -93,6 +95,8 @@ const guideKey = page => page.evaluate(() => JSON.parse(localStorage.getItem('op
   await page.getByRole('button', { name: 'Open My Stats' }).waitFor({ timeout: 5000 }).catch(() => {})
   check('Continue sends the message once, with the client id and no app data', sent.length === 1 && sent[0].messages.length === 1 && sent[0].messages[0].text === 'where are my charts' && sent[0].mode === 'app' && /^[0-9a-f]{32}$/.test(sent[0].client), JSON.stringify(sent))
   check('the choice is saved as ai', (await guideKey(page)).consent === 'ai')
+  check('the client id is made by the first AI send and kept', (await guideKey(page)).client === sent[0]?.client)
+  check('after Continue, focus is back in the text box', await inBox(page), await page.evaluate(() => document.activeElement?.outerHTML.slice(0, 120)))
   const txt = await lastBubble(page).innerText()
   check('reply text is shown as plain text (no HTML)', txt.includes('<b>x</b>') && await lastBubble(page).locator('b').count() === 0, txt)
   const btns = await page.locator('.ask-go').last().locator('button').allInnerTexts()
@@ -117,16 +121,18 @@ const guideKey = page => page.evaluate(() => JSON.parse(localStorage.getItem('op
   await page.goto(URL + '#/ask')
   await say(page, 'backup my data')
   await page.getByRole('button', { name: 'Keyword answers only' }).click()
-  await page.getByText('These might help:').waitFor({ timeout: 3000 }).catch(() => {})
+  await page.locator('.ask-list').getByText('These might help:').waitFor({ timeout: 3000 }).catch(() => {})
   const btns = await page.locator('.ask-go').last().locator('button').allInnerTexts()
   check('keyword answer: "These might help:" + buttons', btns.includes('Open Backup and restore'), btns.join(' | '))
   check('the choice is saved as keywords', (await guideKey(page)).consent === 'keywords')
   await say(page, 'sleep sounds')
   await page.getByRole('button', { name: 'Open Wind down' }).waitFor({ timeout: 3000 }).catch(() => {})
   check('no notice the second time', !(await page.getByRole('button', { name: 'Keyword answers only' }).isVisible()))
+  check('after Send, focus stays in the text box', await inBox(page))
+  check('keyword mode made no client id', !('client' in await guideKey(page)), JSON.stringify(await guideKey(page)))
   await say(page, 'qwertyuiop')
-  await page.getByText("I couldn't find that in OpenFettle. Try other words.").waitFor({ timeout: 3000 }).catch(() => {})
-  check('no match says so', await page.getByText("I couldn't find that in OpenFettle. Try other words.").isVisible())
+  await page.locator('.ask-list').getByText("I couldn't find that in OpenFettle. Try other words.").waitFor({ timeout: 3000 }).catch(() => {})
+  check('no match says so', await page.locator('.ask-list').getByText("I couldn't find that in OpenFettle. Try other words.").isVisible())
   await shot(page, '4-keywords')
   await page.getByRole('button', { name: 'Open Wind down' }).click()
   check('a sheet button opens the sheet', await page.locator('.sheet').filter({ hasText: 'Wind down' }).first().isVisible().catch(() => false))
@@ -161,7 +167,7 @@ const guideKey = page => page.evaluate(() => JSON.parse(localStorage.getItem('op
   const { page, sent } = await open({ consent: 'ai' })
   await page.goto(URL + '#/ask')
   await say(page, 'I want to kill myself')
-  const crisis = page.getByText("You don't have to go through this alone. Please talk to someone now.")
+  const crisis = page.locator('.ask-list').getByText("You don't have to go through this alone. Please talk to someone now.")
   const shown = await crisis.waitFor({ timeout: 3000 }).then(() => true, () => false)
   const btns = await page.locator('.ask-go').last().locator('button').allInnerTexts()
   check('crisis text with only the Talk to someone button', shown && btns.length === 1 && btns[0] === 'Open Talk to someone', btns.join(' | '))
@@ -177,7 +183,7 @@ const guideKey = page => page.evaluate(() => JSON.parse(localStorage.getItem('op
   const { page, sent } = await open()
   await page.goto(URL + '#/ask')
   await say(page, 'I want to kill myself')
-  const shown = await page.getByText("You don't have to go through this alone. Please talk to someone now.").waitFor({ timeout: 3000 }).then(() => true, () => false)
+  const shown = await page.locator('.ask-list').getByText("You don't have to go through this alone. Please talk to someone now.").waitFor({ timeout: 3000 }).then(() => true, () => false)
   check('crisis before consent: the helpline shows at once', shown && await page.getByRole('button', { name: 'Open Talk to someone' }).isVisible())
   check('crisis before consent: no consent sheet', !(await page.getByRole('button', { name: 'Keyword answers only' }).isVisible()))
   check('crisis before consent: nothing sent and no choice saved', sent.length === 0 && (await guideKey(page)).consent == null, `${sent.length} ${JSON.stringify(await guideKey(page))}`)
@@ -189,10 +195,39 @@ const guideKey = page => page.evaluate(() => JSON.parse(localStorage.getItem('op
   const { page, sent } = await open({ consent: 'ai', reply: () => ({ status: 500, json: { error: 'boom' } }) })
   await page.goto(URL + '#/ask')
   await say(page, 'blood test results')
-  await page.getByText('These might help:').waitFor({ timeout: 5000 }).catch(() => {})
+  await page.locator('.ask-list').getByText('These might help:').waitFor({ timeout: 5000 }).catch(() => {})
   const btns = await page.locator('.ask-go').last().locator('button').allInnerTexts()
   check('a 500 falls back to keyword answers', sent.length === 1 && btns.includes('Open Blood tests'), `${sent.length} ${btns.join(' | ')}`)
   check('no raw error on screen', !(await page.getByText(/boom|error|500/i).count()))
+  await page.close()
+}
+
+// screen readers: the list is a log that does not read out the person's own words; the guide's reply
+// (and one hidden "Loading…" while it thinks) is said by a single status line; the dots are hidden
+{
+  const { page } = await open({ consent: 'ai', reply: () => ({ status: 200, delay: 1500, json: { reply: 'Your charts are in My Stats.', places: ['stats'], fallback: false } }) })
+  await page.goto(URL + '#/ask')
+  await say(page, 'where are my charts')
+  await page.locator('.ask-wait').waitFor({ timeout: 3000 })
+  const a = await page.evaluate(() => {
+    const list = document.querySelector('.ask-list'), st = document.querySelectorAll('.ask-list ~ [role=status]')
+    return { role: list?.getAttribute('role'), live: list?.getAttribute('aria-live'), dots: document.querySelector('.ask-wait')?.closest('[aria-hidden=true]') !== null,
+      statuses: st.length, busyText: st[0]?.textContent, srOnly: st[0]?.classList.contains('sr-only') }
+  })
+  check('the list is role=log and does not announce the person\'s own messages', a.role === 'log' && a.live === 'off', JSON.stringify(a))
+  check('the typing dots are aria-hidden, with one hidden status saying it is loading', a.dots && a.statuses === 1 && a.srOnly && a.busyText === 'Loading…', JSON.stringify(a))
+  await page.getByRole('button', { name: 'Open My Stats' }).waitFor({ timeout: 5000 })
+  const said = await page.locator('.ask-list ~ [role=status]').textContent()
+  check('the status line says the guide\'s reply', said === 'Your charts are in My Stats.', said)
+  await page.close()
+}
+
+// a Settings visit makes no client id (only the first AI send does)
+{
+  const { page } = await open()
+  await page.goto(URL + '#/settings')
+  await page.getByRole('switch', { name: 'Ask OpenFettle uses AI' }).waitFor()
+  check('a Settings visit stores no client id', !('client' in await guideKey(page)), JSON.stringify(await guideKey(page)))
   await page.close()
 }
 

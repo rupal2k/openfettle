@@ -14,25 +14,32 @@ beforeEach(async () => {
   vi.stubGlobal('fetch', vi.fn())
   await load()
 })
-afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.unstubAllEnvs() })
+afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.restoreAllMocks() })
 
 describe('guideState / setConsent', () => {
-  it('makes a 32 hex client id once and keeps it', () => {
-    const s = mod.guideState()
-    expect(s.consent).toBeNull()
-    expect(s.client).toMatch(/^[0-9a-f]{32}$/)
-    expect(mod.guideState().client).toBe(s.client)
+  const C = '0123456789abcdef0123456789abcdef'
+  it('reading the state makes no client id and writes nothing (a Settings visit stays local-only)', () => {
+    expect(mod.guideState()).toEqual({ consent: null, client: null })
+    expect(localStorage.getItem(KEY)).toBeNull()
   })
-  it('stores consent and keeps the client id', () => {
-    const c = mod.guideState().client
+  it('stores consent without making a client id', () => {
+    mod.setConsent('keywords')
+    expect(JSON.parse(localStorage.getItem(KEY))).toEqual({ consent: 'keywords' })
+    expect(mod.guideState()).toEqual({ consent: 'keywords', client: null })
+  })
+  it('stores consent and keeps an existing client id', () => {
+    localStorage.setItem(KEY, JSON.stringify({ consent: 'keywords', client: C }))
     mod.setConsent('ai')
-    expect(mod.guideState()).toEqual({ consent: 'ai', client: c })
-    expect(JSON.parse(localStorage.getItem(KEY))).toEqual({ consent: 'ai', client: c })
+    expect(mod.guideState()).toEqual({ consent: 'ai', client: C })
+    expect(JSON.parse(localStorage.getItem(KEY))).toEqual({ consent: 'ai', client: C })
   })
   it('starts fresh on corrupt JSON', () => {
     localStorage.setItem(KEY, '{nope')
-    expect(mod.guideState().client).toMatch(/^[0-9a-f]{32}$/)
-    expect(mod.guideState().consent).toBeNull()
+    expect(mod.guideState()).toEqual({ consent: null, client: null })
+  })
+  it('setConsent does not throw when storage refuses writes', () => {
+    vi.spyOn(localStorage, 'setItem').mockImplementation(() => { throw new Error('QuotaExceededError') })
+    expect(() => mod.setConsent('ai')).not.toThrow()
   })
 })
 
@@ -68,6 +75,32 @@ describe('ask', () => {
     expect(fetch).not.toHaveBeenCalled()
     expect(r.crisis).toBe(true)
     expect(r.places).toEqual(['talk-to-someone'])
+  })
+  it('makes the client id on the first AI send only, stores it, and reuses it', async () => {
+    mod.setConsent('ai')
+    expect(mod.guideState().client).toBeNull()
+    fetch.mockResolvedValue(ok({ reply: 'hi', places: [], fallback: false }))
+    await mod.ask([U('where are my meals')])
+    const c = JSON.parse(fetch.mock.calls[0][1].body).client
+    expect(c).toMatch(/^[0-9a-f]{32}$/)
+    expect(mod.guideState().client).toBe(c)
+    await mod.ask([U('and my sleep')])
+    expect(JSON.parse(fetch.mock.calls[1][1].body).client).toBe(c)
+  })
+  it('keyword and crisis answers make no client id', async () => {
+    mod.setConsent('keywords')
+    await mod.ask([U('sleep')])
+    mod.setConsent('ai')
+    await mod.ask([U('I want to kill myself')])
+    expect(mod.guideState().client).toBeNull()
+  })
+  it('still answers when storage refuses writes (the dots never spin forever)', async () => {
+    localStorage.setItem(KEY, JSON.stringify({ consent: 'ai' }))
+    vi.spyOn(localStorage, 'setItem').mockImplementation(() => { throw new Error('QuotaExceededError') })
+    fetch.mockResolvedValue(ok({ reply: 'hi', places: [], fallback: false }))
+    const r = await mod.ask([U('where are my meals')])
+    expect(r).toEqual({ reply: 'hi', places: [], fallback: false })
+    expect(JSON.parse(fetch.mock.calls[0][1].body).client).toMatch(/^[0-9a-f]{32}$/)
   })
   it('sends only the allowed body, last 12 messages cut to 500 chars', async () => {
     mod.setConsent('ai')

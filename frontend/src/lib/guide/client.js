@@ -8,19 +8,21 @@ export const GUIDE_BASE = (import.meta.env?.VITE_GUIDE_BASE ?? 'https://openfett
 const KEY = 'openfettle-guide'
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {} } catch { return {} } }
 
+// A full or blocked storage must not stop an answer (the dots would spin forever).
+const write = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)) } catch {} }
+
+// Read only: the client id is made on the first AI send, not when Settings or Ask looks at the choice.
 export function guideState() {
   const s = read()
-  let client = typeof s.client === 'string' && /^[0-9a-f]{32}$/.test(s.client) ? s.client : null
-  if (!client) {
-    client = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('')
-    localStorage.setItem(KEY, JSON.stringify({ consent: s.consent ?? null, client }))
+  return {
+    consent: s.consent === 'ai' || s.consent === 'keywords' ? s.consent : null,
+    client: typeof s.client === 'string' && /^[0-9a-f]{32}$/.test(s.client) ? s.client : null,
   }
-  return { consent: s.consent === 'ai' || s.consent === 'keywords' ? s.consent : null, client }
 }
 
 export function setConsent(v) {
   const { client } = guideState()
-  localStorage.setItem(KEY, JSON.stringify({ consent: v, client }))
+  write(client ? { consent: v, client } : { consent: v })
 }
 
 // Remove crisis user turns and the assistant reply right after each, so they never reach the server.
@@ -45,10 +47,14 @@ const valid = (d) =>
 export async function ask(messages) {
   const lastText = messages.at(-1)?.text ?? ''
   const local = () => ({ ...localAnswer(lastText), fallback: true })
-  const { consent, client } = guideState()
+  let { consent, client } = guideState()
   if (consent !== 'ai' || !GUIDE_BASE || isCrisis(lastText)) return local()
   const history = clean(messages)
   if (history.at(-1)?.role !== 'user') return local()
+  if (!client) {
+    client = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('')
+    write({ consent, client })
+  }
 
   const ctl = new AbortController()
   const timer = setTimeout(() => ctl.abort(), 10000)
