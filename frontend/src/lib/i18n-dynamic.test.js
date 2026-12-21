@@ -18,6 +18,7 @@ import DISHES from '../data/food101-foods.json'
 import { PLAN_WHERE, PLAN_TEMPLATES } from './starter.js'
 import { SECTIONS as VIDEO_SECTIONS } from './library.js'
 import { RULES as REP_RULES } from './pose/reps.js'
+import { PLACES } from './guide/places.js'
 
 const SRC = path.resolve(__dirname, '..')
 const read = f => fs.readFileSync(path.join(SRC, f), 'utf8')
@@ -46,6 +47,7 @@ export function dynamicKeys() {
   add(PLAN_WHERE.map(([, label]) => label))
   add(VIDEO_SECTIONS.map(([, name]) => name))   // video library sections
   add(REP_RULES.map(r => r.cue))   // camera rep counter cues
+  add(PLACES.map(p => p.name))   // Ask OpenFettle buttons: t(place.name)
   for (const p of PLAN_TEMPLATES) add([p.name, p.badge, p.desc, ...p.routines.map(r => r.name)])
   for (const e of Object.values(EXIDX)) add([e.bp, e.eq, targetName(e.tg)])
   add(literalTable('nutrition-sheets.jsx', 'MEAL_LABEL'))

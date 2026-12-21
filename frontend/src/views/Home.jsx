@@ -201,6 +201,16 @@ export default function Home() {
       </button>
     )}
     {!S.active && <HealthCard S={S} nav={nav} />}
+    {!S.active && (
+      <button type="button" className="card tappable wind-card" onClick={() => nav('/ask')}>
+        <span className="lrow-i" style={{ '--tint': 'var(--teal)' }}><Icon name="magnifier" /></span>
+        <span className="wind-m">
+          <span className="wind-t">{t('Ask OpenFettle')}</span>
+          <span className="muted small">{t("Tell me what you're looking for")}</span>
+        </span>
+        <Icon name="chevronRight" className="chev" />
+      </button>
+    )}
     </>}
   </div>
 }
