@@ -462,6 +462,15 @@ function Detail({ e, close }) {
 
 const takeSheet = inst => ui().openSheet(() => <Take inst={inst} />)
 export const selfChecksSheet = () => ui().openSheet(() => <SelfChecks />)
+// Just the helplines for where the user lives, for when the guide (or anything else) needs to point there
+function TalkToSomeone() {
+  const region = regionOf(useStore(st => st.S.selfcheckPrefs))
+  return <>
+    <h3>{t('Talk to someone')}</h3>
+    <Support region={region} />
+  </>
+}
+export const talkToSomeoneSheet = () => ui().openSheet(() => <TalkToSomeone />)
 
 // Home card: how many checks are due, never which ones or their scores (Home can be screenshotted
 // and seen over a shoulder; the hub and My Stats name them)
