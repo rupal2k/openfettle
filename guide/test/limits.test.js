@@ -14,9 +14,9 @@ test('31st message from the same person on the same day is refused', async () =>
   assert.equal(await limits.check(env, { key: 'p1', mode: 'app', day: D2 }), 'ok')
 })
 
-test('site budget is 240 a day and does not touch the app', async () => {
+test('site budget is 175 a day and does not touch the app', async () => {
   const env = { DB: memoryD1() }
-  for (let i = 0; i < 240; i++) assert.equal(await limits.check(env, { key: `s${i}`, mode: 'site', day: D1 }), 'ok')
+  for (let i = 0; i < 175; i++) assert.equal(await limits.check(env, { key: `s${i}`, mode: 'site', day: D1 }), 'ok')
   assert.equal(await limits.check(env, { key: 'late', mode: 'site', day: D1 }), 'site')
   assert.equal(await limits.check(env, { key: 'app1', mode: 'app', day: D1 }), 'ok')
 })

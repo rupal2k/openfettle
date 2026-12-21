@@ -27,7 +27,7 @@ Answer, always `200`: `{ "reply": string|null, "places": [ids], "fallback": bool
    fixed helpline reply (`crisis: true`; app: place `talk-to-someone`; site: findahelpline.com).
 4. Person: app `client` must be 32 lowercase hex characters; site visitors are keyed by SHA-256(IP + daily salt),
    salt = SHA-256(`SALT_SEED` + UTC date).
-5. Daily caps in D1 (`src/limits.js`): 30 messages per person, 240 for the whole site (30% of ~800), and
+5. Daily caps in D1 (`src/limits.js`): 30 messages per person, 175 for the whole site (30% of the ~580 measured on gpt-oss-20b), and
    nothing more once Workers AI reports the free daily allowance used up (until 00:00 UTC). Counter rows
    hold only a key and a number; earlier days' rows are deleted on the first message of a new day.
 6. Model `@cf/openai/gpt-oss-20b` (the planned Qwen3-30B was deprecated on 2026-11-20), low reasoning, 200 tokens at

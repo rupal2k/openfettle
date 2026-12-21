@@ -1,7 +1,9 @@
 // Daily caps for Ask OpenFettle, kept in D1 (KV Free allows only 1,000 writes a day).
 // Rows hold a key and a number only: no chat text, no IP.
 export const PER_PERSON = 30
-export const SITE_BUDGET = 240 // 30% of ~800 messages a day
+// Site <= ~30% of the day: measured 2026-12-21 on gpt-oss-20b, ~17.2 neurons a message = ~580 a day on 10,000
+// neurons; 0.3 x 580 = 174, set to 175. Recompute if the model changes.
+export const SITE_BUDGET = 175
 
 const bump = (env, k) =>
   env.DB.prepare('INSERT INTO counts (k, n) VALUES (?, 1) ON CONFLICT(k) DO UPDATE SET n = n + 1 RETURNING n').bind(k).first()
