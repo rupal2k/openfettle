@@ -47,7 +47,7 @@ do. It answers "how do I…" support questions in the same breath.
   **Measured 2026-12-21:** that Qwen3 model was deprecated on Workers AI on 2026-11-20 (error 5028). The
   real prompt with all 20 places is ~810–880 input tokens; with reasoning kept low the output is ~30–45.
   `@cf/openai/gpt-oss-20b` (Apache-2.0, $0.20/$0.30 per M = 18,182/27,273 neurons per M): ~17 neurons a
-  message, **~580 messages/day** (~500 with longer chats); eval 20/20. `@cf/zai-org/glm-4.7-flash` (MIT,
+  message, **~540 messages/day** (owner-confirmed figure; the site cap is 30% of it, 162); eval 20/20. `@cf/zai-org/glm-4.7-flash` (MIT,
   $0.0605/$0.40): ~6 neurons, ~1,770/day; eval 18/20. The worker uses gpt-oss-20b (pending the owner's OK).
 - **App:** Capacitor 9, React, react-router (`frontend/src/App.jsx` routes: /home /plan /workout /stats
   /history /labs /library /nutrition /settings). Sheets open through `useUI.openSheet(render)`; only a

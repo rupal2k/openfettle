@@ -129,6 +129,10 @@ Anything can be saved as a draft: it shows in the admin with a Draft tag and now
 instead be a link to a page or podcast on another site, which the app opens in its browser window. Apps before
 1.14 don't show articles at all; 1.14 shows bylines and opens link items.
 
+## Ask OpenFettle (optional)
+
+The app's Ask OpenFettle guide uses a separate small service. To host your own, or to switch the guide off in your build, see `guide/README.md` (setup, `VITE_GUIDE_BASE`, privacy wording).
+
 ## Licence
 
 OpenFettle is AGPL-3.0. If you change the app or the library code and give the app to others, you

@@ -122,6 +122,17 @@ Rule sources: `CLAUDE.md` (trust boundaries, do-not-touch list), `docs/ARCHITECT
 | Locked sheets ignore Back | Labs reading/review (FLOWS 14) | Back does nothing on a locked sheet | `store/useUI.js` | unit | **proposed** |
 | Native Back | WebView `goBack()` then exit (PERMISSIONS) | closes sheet → route back → exit from Home | `MainActivity` | manual | **manual** (checklist §2) |
 
+### Ask OpenFettle guide
+
+| Use case | Rule (doc) | Expected behavior (+ deny case) | Evidence | Type | Status |
+|---|---|---|---|---|---|
+| Keyword matching and places list | guide only points to app sections (spec) | a question finds the right place; unknown text finds none | `frontend/src/lib/guide/match.test.js`, `places.test.js` | unit | **existing** |
+| Crisis wording stays on the phone | crisis messages (and the reply after them) are never sent (PRIVACY.md) | helpline answer locally; no request made | `frontend/src/lib/guide/crisis.test.js`, `client.test.js` | unit | **existing** |
+| Client consent and request shape | AI only after the user chose it; sends text, language, random code, version, mode | keyword-only or no consent makes no request; bad server reply falls back | `frontend/src/lib/guide/client.test.js` | unit | **existing** |
+| Ask screen | consent sheet, answer buttons open the place | — | `frontend/src/views/Ask.test.jsx` | unit (jsdom) | **existing** |
+| Ask in the web build | full flow in a browser | — | `frontend/e2e/web/ask-guide.mjs` | e2e (opt-in) | **existing** |
+| Guide Worker checks | origin, size, burst, crisis, daily caps (30 per person, 162 for the site), fallback on any error, no chat text stored | each limit returns fallback; nothing stored but counters | `guide/test/chat.test.js`, `limits.test.js` (run `cd guide && npm test`) | unit (node --test, D1 faked) | **existing** |
+
 ### Android persistence, reminders, privacy, release
 
 | Use case | Rule (doc) | Expected behavior (+ deny case) | Evidence | Type | Status |

@@ -27,7 +27,7 @@ Answer, always `200`: `{ "reply": string|null, "places": [ids], "fallback": bool
    fixed helpline reply (`crisis: true`; app: place `talk-to-someone`; site: findahelpline.com).
 4. Person: app `client` must be 32 lowercase hex characters; site visitors are keyed by SHA-256(IP + daily salt),
    salt = SHA-256(`SALT_SEED` + UTC date).
-5. Daily caps in D1 (`src/limits.js`): 30 messages per person, 175 for the whole site (30% of the ~580 measured on gpt-oss-20b), and
+5. Daily caps in D1 (`src/limits.js`): 30 messages per person, 162 for the whole site (30% of the ~540 a day measured on gpt-oss-20b), and
    nothing more once Workers AI reports the free daily allowance used up (until 00:00 UTC). Counter rows
    hold only a key and a number; earlier days' rows are deleted on the first message of a new day.
 6. Model `@cf/openai/gpt-oss-20b` (the planned Qwen3-30B was deprecated on 2026-11-20), low reasoning, 200 tokens at
@@ -50,16 +50,23 @@ npm test            # node --test, no Cloudflare needed (D1 is faked with node:s
 
 ## First setup (owner, once; needs the account owner's OK)
 
+Order matters: the guide Worker must be live **before** the site is deployed (the site forwards
+`/guide/*` to it through a service binding, and a missing target fails the site deploy).
+
 ```sh
 npm i
-npx wrangler d1 create openfettle-guide                  # copy the printed database_id into wrangler.jsonc
-npx wrangler d1 execute openfettle-guide --remote --file schema.sql
-npx wrangler secret put SALT_SEED                        # any long random string, e.g. `openssl rand -hex 32`
-npm run deploy
+npx wrangler d1 create openfettle-guide                  # 1. copy the printed database_id into wrangler.jsonc
+npx wrangler d1 execute openfettle-guide --remote --file schema.sql   # 2. apply the schema
+npx wrangler secret put SALT_SEED                        # 3. any long random string, e.g. `openssl rand -hex 32`
+npm run deploy                                           # 4. deploy the guide Worker, then deploy the site
 ```
 
-The Worker has no `workers.dev` address: the site Worker forwards `openfettle.dpdns.org/guide/*` to it
-through a service binding.
+## Each release
+
+Bump `RELEASED` in `wrangler.jsonc` to the new app version and redeploy (`npm run deploy`). Site mode
+points only to places whose `since` is at most `RELEASED`, so the website never sends people to an app
+section that has not shipped yet. If `src/limits.js` constants change (daily caps), keep PRIVACY.md and
+the tests in step.
 
 ## Local run
 
@@ -74,5 +81,11 @@ The AI binding always runs on Cloudflare, even in local dev, so local runs use t
 
 ## Self-hosting
 
-An organisation can deploy its own copy: change `name`, the D1 database and the allowed origins in
-`src/worker.js`, then point its app build at it with `VITE_GUIDE_BASE`.
+An organisation can run its own copy, or switch the guide off:
+
+- **Own guide service:** deploy this folder under your own Cloudflare account (steps above), changing
+  `name`, the D1 database and the allowed origins in `src/worker.js`. Build the app with
+  `VITE_GUIDE_BASE=https://your-domain/guide/` so it talks to your service. Your own PRIVACY wording
+  must name your Cloudflare account as the operator.
+- **No guide service:** build the app with `VITE_GUIDE_BASE` set to an empty string. Ask OpenFettle then
+  answers from keywords on the phone only, the AI switch in Settings is hidden, and nothing is sent.
