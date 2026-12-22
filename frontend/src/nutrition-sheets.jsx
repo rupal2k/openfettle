@@ -291,7 +291,7 @@ function FoodSearch({ iso, meal, close }) {
     {res.busy && <div className="small muted">{t('Searching…')}</div>}
     {res.err && <div className="small" style={{ color: 'var(--red)' }}>{typeof navigator !== 'undefined' && navigator.onLine === false
       ? t('You’re offline. Food search needs internet. You can still add a food by hand with New food.')
-      : /fetch|network/i.test(String(res.err)) ? t('Could not reach Open Food Facts') : t('Search failed: {0}', res.err)}
+      : /fetch|network/i.test(String(res.err)) ? t('Lookup failed — check your connection.') : t('Search failed: {0}', res.err)}
       {' '}<Button size="sm" onClick={() => setAgain(n => n + 1)}>{t('Try again')}</Button></div>}
     {!term && !!favs.length && <><h4 className="sec">{t('Favourites')}</h4><div className="sect-b">{favs.map(row)}</div></>}
     {!!mine.length && <><h4 className="sec">{t('My foods')}</h4><div className="sect-b">{mine.map(row)}</div></>}

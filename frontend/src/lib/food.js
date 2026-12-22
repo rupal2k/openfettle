@@ -14,7 +14,7 @@ const OFF_SEARCH = 'https://search.openfoodfacts.org/search?page_size=25&fields=
 
 // Open Food Facts often drops connections: give up after 8 s and try once more. A timer, not an
 // AbortSignal, because CapacitorHttp's fetch ignores signals. 'network' in the message picks the
-// "Could not reach Open Food Facts" text on the search sheet.
+// "check your connection" text on the search sheet (navigator.onLine stays true offline on Android).
 const TIMEOUT_MS = 8000
 async function offJson(url) {
   for (let tries = 2; ;) {
