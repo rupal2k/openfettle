@@ -33,7 +33,7 @@ export default {
     await app.tap(app.main().getByRole('button', { name: /Add food/ }).first())
     await sheet().locator('input').first().fill('banana')
     const hit = sheet().locator('button.lrow').filter({ hasText: /kcal/ }).first()
-    check('food search (online) finds results', await waitFor(() => hit.count(), { timeout: 15000, label: 'search results' }).catch(() => false))
+    check('food search (online) finds results', await waitFor(() => hit.count(), { timeout: 20000, label: 'search results' }).catch(() => false))
     const food = (await hit.innerText().catch(() => '')).split('\n')[0]
     await app.tap(hit, { after: 1000 })
     const portion = await app.sheetText()
@@ -66,7 +66,7 @@ export default {
     const code = sheet().locator('input').first()
     check('barcode: the code can also be typed', await code.count() === 1)
     await code.fill('3017620422003'); await code.press('Enter')
-    const found = await waitFor(async () => { const s = await app.sheetText(); return /Nutella|hazelnut/i.test(s) && s }, { timeout: 15000, label: 'the product' }).catch(() => '')
+    const found = await waitFor(async () => { const s = await app.sheetText(); return /Nutella|hazelnut/i.test(s) && s }, { timeout: 20000, label: 'the product' }).catch(() => '')
     check('a typed EAN is looked up on Open Food Facts', !!found, found.slice(0, 80))
     await app.closeSheets()
   },

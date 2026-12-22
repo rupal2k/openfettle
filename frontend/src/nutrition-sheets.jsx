@@ -251,6 +251,7 @@ function FoodSearch({ iso, meal, close }) {
   const [q, setQ] = useState('')
   const [res, setRes] = useState({ q: '', foods: [], busy: false, err: null })
   const seq = useRef(0)
+  const [again, setAgain] = useState(0)
   useEffect(() => {
     const term = q.trim()
     if (!canSearch || term.length < 2) { setRes({ q: '', foods: [], busy: false, err: null }); return }
@@ -260,7 +261,7 @@ function FoodSearch({ iso, meal, close }) {
       .then(foods => { if (my === seq.current) setRes({ q: term, foods, busy: false, err: null }) })
       .catch(e => { if (my === seq.current) setRes({ q: term, foods: [], busy: false, err: e.message }) }), 400)
     return () => clearTimeout(tm)
-  }, [q, canSearch])
+  }, [q, canSearch, again])
 
   const pick = food => { close(); foodAmountSheet(iso, meal, food) }
   const term = fold(q.trim())
@@ -288,9 +289,10 @@ function FoodSearch({ iso, meal, close }) {
       <Button size="sm" variant="tinted" icon="plus" onClick={() => { close(); customFoodSheet(f => foodAmountSheet(iso, meal, f)) }}>{t('New food')}</Button>
     </div>
     {res.busy && <div className="small muted">{t('Searching…')}</div>}
-    {res.err && <div className="small" style={{ color: 'var(--red)' }}>{(typeof navigator !== 'undefined' && navigator.onLine === false) || /fetch|network/i.test(String(res.err))
+    {res.err && <div className="small" style={{ color: 'var(--red)' }}>{typeof navigator !== 'undefined' && navigator.onLine === false
       ? t('You’re offline. Food search needs internet. You can still add a food by hand with New food.')
-      : t('Search failed: {0}', res.err)}</div>}
+      : /fetch|network/i.test(String(res.err)) ? t('Lookup failed — check your connection.') : t('Search failed: {0}', res.err)}
+      {' '}<Button size="sm" onClick={() => setAgain(n => n + 1)}>{t('Try again')}</Button></div>}
     {!term && !!favs.length && <><h4 className="sec">{t('Favourites')}</h4><div className="sect-b">{favs.map(row)}</div></>}
     {!!mine.length && <><h4 className="sec">{t('My foods')}</h4><div className="sect-b">{mine.map(row)}</div></>}
     {!!recent.length && <><h4 className="sec">{t('Recent')}</h4><div className="sect-b">{recent.map(row)}</div></>}

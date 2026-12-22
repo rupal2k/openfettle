@@ -67,6 +67,9 @@ function runPhase(phase, timeoutMs = 6 * 60e3) {
         }
         // the pty sometimes joins two log lines: count every native call on the line, not just the first
         for (const n of line.matchAll(/To Native ->\s+(\w+) (\w+)/g)) natives.push(`${n[1]}.${n[2]}`)
+        // or prints another line in the middle of one: the call's name then starts the next line
+        const cut = /To Native ->\s+\W*\[/.test(prev) && line.match(/^(\w+) (\w+) \d+$/)
+        if (cut) natives.push(`${cut[1]}.${cut[2]}`)
         if (/\[error\]|JS Eval error/.test(line) && !KNOWN.some(k => k.test(line)) && !(phase === 'F' && KNOWN_FRESH.some(k => k.test(line)))) errors.push(`${line.slice(0, 200)}  (after: ${prev.slice(0, 120)})`)
         prev = line
       }
@@ -82,11 +85,13 @@ await runPhase('F')
 DATA = install()
 writeFileSync(join(DATA, 'Documents/openfit-state.json'), JSON.stringify(fixtures.trained()))
 writeFileSync(join(DATA, 'tmp/ofreg-leftover.jpg'), 'not a real photo')
-await runPhase('1')
+await runPhase('1', 10 * 60e3)   // the longest phase: over 6 min on the iPhone SE simulator
 const tmpLeft = existsSync(join(DATA, 'tmp/ofreg-leftover.jpg'))
 await runPhase('2')
 // phase 3: the largest accessibility text size (Settings > Accessibility > Larger Text), then back to the default
-try { sc('ui', SIM, 'content_size', 'accessibility-extra-extra-extra-large'); await runPhase('3') } finally { try { sc('ui', SIM, 'content_size', 'large') } catch { /* older simctl */ } }
+try { sc('ui', SIM, 'content_size', 'accessibility-extra-extra-extra-large'); await runPhase('3')
+  // phase 4: below the default size, where iOS used to zoom in on a tapped text box and stay there
+  sc('ui', SIM, 'content_size', 'small'); await runPhase('4') } finally { try { sc('ui', SIM, 'content_size', 'large') } catch { /* older simctl */ } }
 
 // checks from outside the app
 const ext = (name, ok, detail = '') => { results.push({ phase: 'host', section: 'host', name, ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'} [host] ${name}${detail ? ' — ' + detail : ''}`) }

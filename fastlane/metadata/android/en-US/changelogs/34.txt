@@ -1,0 +1,7 @@
+A steadier chat, and food lookups that don't hang.
+
+- Sending a message in Ask OpenFettle no longer makes the page jump.
+- The bottom menu hides while you type.
+- If a food search or barcode lookup can't connect, the app tries once more, then tells you.
+- Large text: all seven days fit on Home.
+- Small buttons and switches are easier to tap.

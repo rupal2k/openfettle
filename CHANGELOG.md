@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.16.1
+
+A steadier chat, a page that fits the iPhone screen, and food lookups that don't hang.
+
+- 💬 **Chat stays put:** sending a message in Ask OpenFettle no longer makes the page jump, and the bottom menu hides while you type, on Android and iPhone.
+- 📱 **Fits the iPhone screen:** tapping a text box no longer zooms the page and leaves it too big, and chat text no longer shows behind the clock.
+- 🍌 **Food search and barcode lookup:** if Open Food Facts doesn't answer, the app tries once more, then says so. Food search has a Try again button.
+- 🔠 **Large text:** all seven days fit on Home, and day numbers stay inside their circles.
+- 👆 **Easier to tap:** small buttons, chips and switches have a bigger tap area.
+
 ## 1.16.0
 
 Ask OpenFettle: a guide that points you to the right place in the app.

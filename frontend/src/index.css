@@ -233,8 +233,9 @@ button,.chip,.tile,.item,.wday,.cal-d,.swatch,.hm-c,.lrow,.seg button,.stp butto
   max-width:560px;margin:0 auto;
 }
 /* The Android app draws edge to edge: without a strip behind the status bar, scrolled content
-   runs under the clock and icons. Under the tab bar (50) and sheets (100); 0 px on the web. */
-body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--sat);background:var(--bg);z-index:45;pointer-events:none}
+   runs under the clock and icons. Under the tab bar (50) and sheets (100); 0 px on the web.
+   transform, not top: iOS does not repaint the strip when only top changes. */
+body::before{content:"";position:fixed;top:0;transform:translateY(var(--vvt,0px));left:0;right:0;height:var(--sat);background:var(--bg);z-index:45;pointer-events:none}
 /* while the rest timer floats above the tab bar, keep its height scrollable-past
    (the rest variant is two rows tall — ~44px more than the single-row work timer) */
 body.resting #app{padding-bottom:calc(250px + var(--sab))}
@@ -401,6 +402,8 @@ h4.sec,.sect-t{
 #tabbar button.on span{color:var(--acc-ink)}
 #tabbar button.on .icn *{stroke:url(#tabGrad)}
 #tabbar .dock-logo{display:none}
+/* keyboard up (lib/keyboard.js): the bar would ride on top of it and take room from the page */
+.kb #tabbar,.kb #startfab{display:none}
 
 /* Start / Resume: floating bubble bottom-right, above the tab bar, on every signed-in screen */
 #startfab{
@@ -428,14 +431,16 @@ body.resting #startfab{bottom:calc(240px + var(--sab))}
 /* ------------------------------------------------------------ week strip -- */
 .week{display:flex;justify-content:space-between;gap:4px}
 .wday{
-  flex:1;text-align:center;padding:8px 2px 9px;border-radius:10px;
+  flex:1;min-width:0;text-align:center;padding:8px 0 9px;border-radius:10px;
   background:none;border:none;transition:background var(--fast);
 }
 .wday .lbl{font-size:11px;color:var(--label-2);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
 .wday .num{font-size:17px;font-weight:400;margin:4px 0;letter-spacing:-.012em}
 /* each day is a ring: solid lime = trained, dashed = planned (orange = rescheduled) */
 .wday .num{
-  width:34px;height:34px;border-radius:50%;margin:4px auto 0;
+  /* shrinks with its column: seven fixed 34px rings pushed Sunday off the screen at large text sizes */
+  /* 17px, not 50%: Android's largest fonts make it taller, and a pill holds the number where an oval cut it */
+  width:100%;max-width:34px;min-width:min-content;aspect-ratio:1;border-radius:17px;margin:4px auto 0;
   display:flex;align-items:center;justify-content:center;border:2px solid transparent;
 }
 .wday.plan .num{border:2px dashed var(--label-3)}
@@ -592,7 +597,11 @@ body.resting #startfab{bottom:calc(240px + var(--sab))}
 .seg-inline button{padding:5px 10px;font-size:13px;min-height:28px}
 .seg-inline button .icn{font-size:14px}
 /* invisible hit areas up to 44 pt (Apple HIG) without changing how they look, like .iconbtn::before */
-.seg-inline button::before{content:"";position:absolute;left:0;right:0;top:-8px;bottom:-8px}
+.seg button::before,.btn.sm::before,.chip::before,.sw::before,.swatch::before{content:"";position:absolute;inset:-7px 0}
+.btn.sm::before,.chip::before{inset:-5px 0}
+.swatch::before{inset:-6px}
+.seg-inline button::before{top:-8px;bottom:-8px}
+.btn.sm,.chip,.sw{position:relative}
 .helpbtn{position:relative}
 .helpbtn::before{content:"";position:absolute;inset:-3px -10px}
 .exmedia .giftoggle::before{content:"";position:absolute;inset:-9px -4px}
