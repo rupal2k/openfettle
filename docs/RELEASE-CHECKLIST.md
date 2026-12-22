@@ -4,7 +4,8 @@ Run on a real device with the **signed release APK**, installed over the previou
 
 ## 0. Build and install
 - [ ] `versionCode` > previous and `versionName` = `frontend/package.json` version; Settings shows the same version
-- [ ] Unit tests and web build green in CI (`test-api`, `test-build`)
+- [ ] Every CI check is green (`guardrails`, `test-api`, `test-build`, `test-guide`, `smoke`)
+- [ ] Before publishing: `bash scripts/check-release.sh vX.Y.Z app-release.apk notes.md` says ok on every line (version, release key, not a debug build, checksum in the notes)
 - [ ] APK signed with the release key: installs **over** the previous release and data is intact
 - [ ] Release notes give the versionCode and certificate SHA-256
 - [ ] `git status` clean: no uncommitted native changes left out (e.g. `file_paths.xml`, `build.gradle`)

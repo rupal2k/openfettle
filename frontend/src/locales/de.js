@@ -587,7 +587,6 @@ export default {
   '{0} per side': '{0} pro Seite',
   'You still log the total: {0} is {1} per side.': 'Du trägst weiterhin die Gesamtzahl ein: {0} sind {1} pro Seite.',
   // --- nutrition & food ---
-  'Food': 'Ernährung',
   'Add food': 'Essen hinzufügen',
   'Scan barcode': 'Barcode scannen',
   'Search foods': 'Lebensmittel suchen',

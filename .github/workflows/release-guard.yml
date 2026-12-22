@@ -1,0 +1,29 @@
+# After a release is published: is the attached APK the right version, signed with the release key, and not a debug build?
+# Run scripts/check-release.sh on this PC before publishing; this is the second look.
+name: Release guard
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Published release to check (e.g. v1.16.1)'
+        required: true
+permissions:
+  contents: read
+jobs:
+  check-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: |
+          mkdir "$RUNNER_TEMP/rel"
+          gh release download "$TAG" --pattern app-release.apk --dir "$RUNNER_TEMP/rel"
+          gh release view "$TAG" --json body --jq .body > "$RUNNER_TEMP/rel/notes.md"
+          bash scripts/check-release.sh "$TAG" "$RUNNER_TEMP/rel/app-release.apk" "$RUNNER_TEMP/rel/notes.md"
