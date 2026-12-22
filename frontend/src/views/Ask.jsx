@@ -7,6 +7,7 @@ import { ask, guideState, setConsent, GUIDE_BASE } from '../lib/guide/client.js'
 import { isCrisis } from '../lib/guide/crisis.js'
 import { placeById } from '../lib/guide/places.js'
 import { LAUNCHERS } from '../lib/guide/launchers.js'
+import { scrollNeeded } from '../lib/keyboard.js'
 import { postpartumOn, healthShown } from '../lib/selfcheck.js'
 import { Button, TextField } from '../components/ui.jsx'
 
@@ -51,8 +52,16 @@ export default function Ask() {
   const [q, setQ] = useState('')
   const [busy, setBusy] = useState(false)
   const box = useRef(null)
-  // to the page bottom: #app's bottom padding keeps the text box and the newest buttons clear of the tab bar
-  useEffect(() => { if (msgs.length) window.scrollTo(0, document.documentElement.scrollHeight) }, [msgs.length, busy])
+  const form = useRef(null)
+  // keep the text box (the newest message is right above it) clear of the keyboard or the tab bar. Only as far
+  // as needed: going to the page bottom threw a short chat off the top of the screen on iOS.
+  useEffect(() => {
+    if (!msgs.length) return
+    const bar = document.getElementById('tabbar')?.getBoundingClientRect()
+    const by = scrollNeeded(form.current.getBoundingClientRect().bottom, window.visualViewport?.height ?? innerHeight, bar?.height ? bar.top : null)
+    // scrollTo, not scrollBy: iOS scrolls a moment later, so a quick reply's scroll was added to the question's
+    if (by) window.scrollTo(0, window.scrollY + by)
+  }, [msgs.length, busy])
   // keep typing after Send: a tap on Send (or on Continue in the notice) would leave focus on a disabled button.
   // An effect, not in send(): the page is inert until the notice's sheet has gone.
   useEffect(() => { if (busy) box.current?.focus() }, [busy])
@@ -84,7 +93,7 @@ export default function Ask() {
     </div>
     {/* a new node per reply (key), so a reply is said again even when it repeats the last one word for word */}
     <div className="sr-only" role="status">{busy ? t('Loading…') : msgs.at(-1)?.role === 'assistant' && <span key={msgs.length}>{msgs.at(-1).text}</span>}</div>
-    <form className="ask-in" onSubmit={e => { e.preventDefault(); send(q) }}>
+    <form ref={form} className="ask-in" onSubmit={e => { e.preventDefault(); send(q) }}>
       <TextField ref={box} value={q} onChange={e => setQ(e.target.value)} maxLength={500} enterKeyHint="send"
         placeholder={t("Tell me what you're looking for")} aria-label={t("Tell me what you're looking for")} />
       <Button type="submit" variant="primary" icon="arrowUp" aria-label={t('Send')} disabled={busy || !q.trim()} />

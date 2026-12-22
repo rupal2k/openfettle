@@ -82,11 +82,13 @@ await runPhase('F')
 DATA = install()
 writeFileSync(join(DATA, 'Documents/openfit-state.json'), JSON.stringify(fixtures.trained()))
 writeFileSync(join(DATA, 'tmp/ofreg-leftover.jpg'), 'not a real photo')
-await runPhase('1')
+await runPhase('1', 10 * 60e3)   // the longest phase: over 6 min on the iPhone SE simulator
 const tmpLeft = existsSync(join(DATA, 'tmp/ofreg-leftover.jpg'))
 await runPhase('2')
 // phase 3: the largest accessibility text size (Settings > Accessibility > Larger Text), then back to the default
-try { sc('ui', SIM, 'content_size', 'accessibility-extra-extra-extra-large'); await runPhase('3') } finally { try { sc('ui', SIM, 'content_size', 'large') } catch { /* older simctl */ } }
+try { sc('ui', SIM, 'content_size', 'accessibility-extra-extra-extra-large'); await runPhase('3')
+  // phase 4: below the default size, where iOS used to zoom in on a tapped text box and stay there
+  sc('ui', SIM, 'content_size', 'small'); await runPhase('4') } finally { try { sc('ui', SIM, 'content_size', 'large') } catch { /* older simctl */ } }
 
 // checks from outside the app
 const ext = (name, ok, detail = '') => { results.push({ phase: 'host', section: 'host', name, ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'} [host] ${name}${detail ? ' — ' + detail : ''}`) }

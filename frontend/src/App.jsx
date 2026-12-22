@@ -4,7 +4,8 @@ import { useStore, hasData } from './store/useStore.js'
 import { useUI } from './store/useUI.js'
 import { bindUI } from './components/ui.jsx'
 import { ACCENTS } from './lib/format.js'
-import { MOBILE } from './lib/mobile.js'
+import { MOBILE, ANDROID } from './lib/mobile.js'
+import { watchKeyboard } from './lib/keyboard.js'
 import { saveMedia, routineExIds } from './lib/media-cache.js'
 import { setLang, useLang, t } from './lib/i18n.js'
 import { setNav } from './lib/nav.js'
@@ -54,6 +55,7 @@ function Shell() {
   const isGuest = useStore(s => s.isGuest())
   const langV = useLang()   // re-renders the whole shell when the language (pack) changes
   useEffect(() => { setNav(navigate) }, [navigate])
+  useEffect(() => { if (MOBILE && !ANDROID) return watchKeyboard() }, [])
   useEffect(() => { applyPrefs(S.theme, S.accent) }, [S.theme, S.accent])
   // keep the planned exercises' pictures for offline use (a few seconds after the plan settles)
   const planIds = routineExIds(S).join(',')

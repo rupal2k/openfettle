@@ -80,6 +80,33 @@
   const readState = async () => JSON.parse((await Filesystem.readFile({ path: 'openfit-state.json', directory: 'DATA', encoding: 'utf8' })).data)
   const setTheme = async name => { await go('settings'); const b = btn(new RegExp('^' + name), $('#app')); if (b) await tap(b, 1000) }
 
+  // Ask OpenFettle with the keyboard up. Keyword answers only: nothing is sent to the live guide.
+  const askChat = async () => {
+    const f = $('.ask-in input'), z0 = visualViewport.scale
+    const box = () => f.getBoundingClientRect(), seen = () => box().top >= 0 && box().bottom <= visualViewport.height + 1
+    f.focus(); await sleep(1500)
+    check('the keyboard opens', visualViewport.height * visualViewport.scale < screen.height * 0.75, Math.round(visualViewport.height))
+    check('tapping the text box does not zoom the page', Math.abs(visualViewport.scale - z0) < 0.01, `${z0} -> ${visualViewport.scale}`)
+    // the notice's sheet closes the keyboard for a moment: the tab bar may show then. 2 tries: the class follows a resize event
+    const up = () => visualViewport.height * visualViewport.scale < screen.height * 0.75
+    let was = false; const kbUp = () => { const now = up(), both = now && was; was = now; return both }
+    const bad = [], tops = []
+    for (const [i, q] of ['where is my weight chart', 'how do I log a meal', 'rest timer', 'export backup'].entries()) {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(f, q); f.dispatchEvent(new Event('input', { bubbles: true })); await sleep(200)
+      const top0 = box().top
+      $('.ask-in').requestSubmit(); await sleep(800)
+      const k = btn(/^Keyword answers only$/); if (k) await tap(k, 300)
+      for (const end = Date.now() + 1800; Date.now() < end; await sleep(40)) if (kbUp() && visible($('#tabbar'))) { bad.push(i + 1); break }
+      tops.push(`${Math.round(top0)}>${Math.round(box().top)}`)
+      check(`message ${i + 1}: the text box stays in view and never jumps up the screen`, seen() && box().top >= Math.min(top0, visualViewport.height - 90) - 1, tops.at(-1) + ' of ' + Math.round(visualViewport.height))
+      await shot('sent-' + (i + 1))
+    }
+    check('the tab bar never shows above the keyboard', !bad.length, 'messages ' + bad.join())
+    document.activeElement.blur(); await sleep(1200)
+    check('after the keyboard closes the tab bar is back and the page fits the screen', visible($('#tabbar')) && Math.abs(visualViewport.scale - z0) < 0.01 && document.scrollingElement.scrollWidth <= visualViewport.width + 1, `${document.scrollingElement.scrollWidth} in ${Math.round(visualViewport.width)}`)
+    await shot('closed')
+  }
+
   if (phase === 'F') {   // fresh install, no data: the first-run setup sheet (1.12)
     await safely('first-run', async () => {
       const st = await waitFor(() => /Welcome to OpenFettle/.test(sheetText()) && sheetText(), 10000)
@@ -350,10 +377,14 @@
       await shot('thought-view')
     })
 
+    await safely('ask-keyboard', async () => {
+      await go('ask'); await askChat()
+    })
+
     await safely('ui-audit', async () => {
       for (const theme of ['Dark', 'Light']) {
         await setTheme(theme)
-        for (const r of ['home', 'plan', 'stats', 'nutrition', 'library', 'history', 'settings', 'labs']) { await closeSheets(); await go(r); await sleep(500); await audit(`${theme.toLowerCase()}-${r}`, theme === 'Dark' ? 4 : 2) }
+        for (const r of ['home', 'plan', 'stats', 'nutrition', 'library', 'history', 'settings', 'labs', 'ask']) { await closeSheets(); await go(r); await sleep(500); await audit(`${theme.toLowerCase()}-${r}`, theme === 'Dark' ? 4 : 2) }
       }
       await setTheme('Dark')
       await go('home')
@@ -383,7 +414,15 @@
       for (const r of ['home', 'settings']) { await go(r); await audit(`largetext-${r}`, 2) }
       check('the app still renders at the largest text size', text().length > 40)
       check('Larger Text zooms the page (about 1.3x: the layout is narrower than the screen) (audit M1)', innerWidth <= screen.width / 1.25, `${innerWidth} of ${screen.width}`)
+      await go('home')
+      check('all seven days of the week strip fit the screen at the largest text size', $$('.wday').length === 7 && $$('.wday').every(d => d.getBoundingClientRect().right <= innerWidth - 16), $$('.wday').map(d => Math.round(d.getBoundingClientRect().right)).join(' ') + ' of ' + innerWidth)
       check('nothing scrolls sideways at the largest text size', document.scrollingElement.scrollWidth <= innerWidth + 1, document.scrollingElement.scrollWidth)
+    })
+    await Filesystem.writeFile({ path: 'oftest-phase.txt', directory: 'DATA', data: '4', encoding: 'utf8' })
+  } else if (phase === '4') {   // runner set a text size below the default before this launch
+    await safely('small-text', async () => {
+      check('small text lays the page out wider than the screen, scaled to fit', innerWidth > screen.width && document.scrollingElement.scrollWidth <= visualViewport.width + 1, `${innerWidth} of ${screen.width}`)
+      await go('ask'); await askChat()
     })
     await Filesystem.deleteFile({ path: 'oftest-phase.txt', directory: 'DATA' }).catch(() => {})
   } else if (phase === '2') {

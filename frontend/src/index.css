@@ -401,6 +401,8 @@ h4.sec,.sect-t{
 #tabbar button.on span{color:var(--acc-ink)}
 #tabbar button.on .icn *{stroke:url(#tabGrad)}
 #tabbar .dock-logo{display:none}
+/* iOS keyboard up (lib/keyboard.js): the bar would ride on top of it and cover the page */
+.kb #tabbar,.kb #startfab{display:none}
 
 /* Start / Resume: floating bubble bottom-right, above the tab bar, on every signed-in screen */
 #startfab{
@@ -428,14 +430,15 @@ body.resting #startfab{bottom:calc(240px + var(--sab))}
 /* ------------------------------------------------------------ week strip -- */
 .week{display:flex;justify-content:space-between;gap:4px}
 .wday{
-  flex:1;text-align:center;padding:8px 2px 9px;border-radius:10px;
+  flex:1;min-width:0;text-align:center;padding:8px 0 9px;border-radius:10px;
   background:none;border:none;transition:background var(--fast);
 }
 .wday .lbl{font-size:11px;color:var(--label-2);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
 .wday .num{font-size:17px;font-weight:400;margin:4px 0;letter-spacing:-.012em}
 /* each day is a ring: solid lime = trained, dashed = planned (orange = rescheduled) */
 .wday .num{
-  width:34px;height:34px;border-radius:50%;margin:4px auto 0;
+  /* shrinks with its column: seven fixed 34px rings pushed Sunday off the screen at large text sizes */
+  width:100%;max-width:34px;aspect-ratio:1;border-radius:50%;margin:4px auto 0;
   display:flex;align-items:center;justify-content:center;border:2px solid transparent;
 }
 .wday.plan .num{border:2px dashed var(--label-3)}

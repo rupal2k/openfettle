@@ -21,11 +21,13 @@ class MainViewController: CAPBridgeViewController {
     // The CSS is in px, so iOS Larger Text (Dynamic Type) would change nothing: scale the whole page instead.
     // Not WKWebView.pageZoom: width=device-width keeps the layout at the screen width, so a zoomed page was cut
     // off on the right. A narrower layout viewport scaled up to the screen reflows like a bigger text size.
+    // maximum-scale: below 1 a tapped text box shows under 16 px, so iOS zoomed in on it and stayed there,
+    // with the page wider than the screen.
     // Capped at 1.3 so a 375 pt iPhone SE still lays out at about 290 pt wide.
     var currentZoom: CGFloat { MainViewController.zoom(for: UIApplication.shared.preferredContentSizeCategory) }
 
     static func viewportJS(_ z: CGFloat) -> String {
-        "(function(){var z=\(z),m=document.querySelector('meta[name=viewport]');if(!m)return;m.setAttribute('content',z===1?'width=device-width,initial-scale=1,viewport-fit=cover':'width='+Math.round(screen.width/z)+',initial-scale='+z+',viewport-fit=cover')})()"
+        "(function(){var z=\(z),m=document.querySelector('meta[name=viewport]');if(!m)return;m.setAttribute('content',z===1?'width=device-width,initial-scale=1,viewport-fit=cover':'width='+Math.round(screen.width/z)+',initial-scale='+z+',maximum-scale='+z+',viewport-fit=cover')})()"
     }
 
     static func zoom(for c: UIContentSizeCategory) -> CGFloat {

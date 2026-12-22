@@ -13,8 +13,8 @@ export default function TabBar({ onStart }) {
   const user = useStore(s => s.user)
   const isGuest = useStore(s => s.isGuest())
   const cur = loc.pathname.split('/')[1] || 'home'
-  // not on Settings (no workout starts there, and it covered its text)
-  const fab = (user || isGuest) && cur !== 'workout' && cur !== 'settings'
+  // not on Settings or Ask (no workout starts there, and it covered their text)
+  const fab = (user || isGuest) && !['workout', 'settings', 'ask'].includes(cur)
   const [tucked, setTucked] = useState(false)
   const [nearTop, setNearTop] = useState(() => window.scrollY < 160)
   useEffect(() => {
