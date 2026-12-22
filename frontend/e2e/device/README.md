@@ -34,7 +34,7 @@ Exactly one phone must be connected and authorised. The report goes to `reports/
 - **Ask OpenFettle's key** (the AI choice and client id, kept in the WebView's localStorage, not in the
   state file) is read first by 20-ask and 20b-ask-guide and put back in `finally`. Requests to the guide
   are counted in the page (`instrument()`), so 20-ask proves it sends nothing.
-- **Settings** a section changes (font size in 02; airplane mode and Wi-Fi in 01b) are read first
+- **Settings** a section changes (font size in 02 and 20c; airplane mode and Wi-Fi in 01b) are read first
   and put back in `finally`; the runner checks them again at the end.
 
 Opt-in sections (`--with`):

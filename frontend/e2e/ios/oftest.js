@@ -290,7 +290,7 @@
 
     await safely('labs', async () => {
       await go('stats')
-      const bt = $$('#app *').find(e => e.children.length === 0 && e.textContent.trim() === 'Blood tests')
+      const bt = await waitFor(() => $$('#app *').find(e => e.children.length === 0 && e.textContent.trim() === 'Blood tests'))
       await tap(bt, 1200)
       check('Blood tests open from My Stats', route().startsWith('labs'), route())
       await shot('labs')

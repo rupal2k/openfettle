@@ -67,6 +67,9 @@ function runPhase(phase, timeoutMs = 6 * 60e3) {
         }
         // the pty sometimes joins two log lines: count every native call on the line, not just the first
         for (const n of line.matchAll(/To Native ->\s+(\w+) (\w+)/g)) natives.push(`${n[1]}.${n[2]}`)
+        // or prints another line in the middle of one: the call's name then starts the next line
+        const cut = /To Native ->\s+\W*\[/.test(prev) && line.match(/^(\w+) (\w+) \d+$/)
+        if (cut) natives.push(`${cut[1]}.${cut[2]}`)
         if (/\[error\]|JS Eval error/.test(line) && !KNOWN.some(k => k.test(line)) && !(phase === 'F' && KNOWN_FRESH.some(k => k.test(line)))) errors.push(`${line.slice(0, 200)}  (after: ${prev.slice(0, 120)})`)
         prev = line
       }

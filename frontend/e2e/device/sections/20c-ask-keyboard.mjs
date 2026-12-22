@@ -1,4 +1,4 @@
-// Ask OpenFettle with the phone's own keyboard open: the text box stays in view and clear of the tab bar
+// Ask OpenFettle with the phone's own keyboard open: the text box stays in view with the tab bar hidden
 // through four messages, and the Start button isn't on this screen. Then the largest font: all seven days fit.
 // Keyword answers only, so nothing is sent. The guide's key and the font size are put back at the end.
 import { waitFor, shell, uiTap, appOnTop, back, readSettings, restoreSettings } from '../lib/device.mjs'
@@ -23,13 +23,14 @@ export default {
       await uiTap('android.widget.EditText', { attr: 'class' })
       const up = await waitFor(async () => (await view(p)).h < full * 0.8, { timeout: 6000, label: 'the keyboard' }).then(() => true, () => false)
       check('tapping the text box opens the keyboard', up, `${full} -> ${(await view(p)).h}`)
+      check('the tab bar is hidden while typing, as on iPhone', await waitFor(async () => (await view(p)).bar === null, { timeout: 3000, label: 'no tab bar' }).then(() => true, () => false))
       for (let i = 1; i <= 4; i++) {
         await p.getByLabel("Tell me what you're looking for").fill('backup my data')
         await p.getByRole('button', { name: 'Send' }).evaluate(e => e.click())
         await waitFor(async () => (await view(p)).msgs >= i * 2, { label: 'the answer' })
         await new Promise(r => setTimeout(r, 600))
         const v = await view(p)
-        check(`message ${i}: the text box is in view, clear of the tab bar, keyboard still open`, v.top >= 0 && v.bottom <= (v.bar ?? v.h) + 1 && v.h < full * 0.8, JSON.stringify(v))
+        check(`message ${i}: the text box is in view, no tab bar, keyboard still open`, v.top >= 0 && v.bottom <= v.h + 1 && v.bar === null && v.h < full * 0.8, JSON.stringify(v))
       }
       await p.screenshot({ path: join(out, '20c-keyboard.png') })   // the page only: a phone screenshot can catch a call or a notification
       back()
