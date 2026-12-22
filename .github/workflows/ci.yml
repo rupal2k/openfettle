@@ -5,7 +5,44 @@ on:
   push:
     branches: [main]
   pull_request:
+permissions:
+  contents: read
 jobs:
+  # versions agree, versionCode rises, no secrets, no unlisted web address, translations complete, no known holes in shipped packages
+  guardrails:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the last release tag
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test frontend/scripts/guardrails.selftest.mjs
+      - run: node frontend/scripts/guardrails.mjs
+      - run: node frontend/scripts/check-locales.mjs
+      - run: npm audit --omit=dev --audit-level=high
+        working-directory: frontend
+      - run: npm audit --omit=dev --audit-level=high
+        working-directory: api
+
+  test-guide:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: guide
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: guide/package-lock.json
+      - run: npm ci
+      - run: npm test
+
   test-api:
     runs-on: ubuntu-latest
     defaults:

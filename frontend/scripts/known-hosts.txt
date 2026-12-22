@@ -1,0 +1,26 @@
+# Web addresses that appear in the app's code (requests, links and sources). guardrails.mjs fails on a new one.
+# Before adding a line: if the app itself contacts it, PRIVACY.md must say so.
+*.hf.co
+*.huggingface.co
+*.openfoodfacts.org
+*.r2.dev
+api.github.com
+cdn.jsdelivr.net
+cdn.who.int
+diabetes.org
+findahelpline.com
+github.com
+huggingface.co
+ipip.ori.org
+license.tov.med.nyu.edu
+nj.gov
+openfettle-library.pages.dev
+openfettle.dpdns.org
+pubmed.ncbi.nlm.nih.gov
+search.openfoodfacts.org
+world.openfoodfacts.org
+www.consumerfinance.gov
+www.ons.gov.uk
+www.phqscreeners.com
+www.who.int
+www.youtube.com
