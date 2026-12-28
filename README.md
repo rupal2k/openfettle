@@ -8,7 +8,7 @@
 
 **Self-hosted training, body-weight and nutrition tracking that you own.**
 
-Plan routines, run guided workouts with automatic progressive overload, log meals by search or barcode, track body weight, and read your blood-test reports on your own device, all in one app that runs on your own server.
+Plan routines, run guided workouts with automatic progressive overload, log meals by search, barcode or photo, track body weight, and read your blood-test reports on your own device. Use it as an app on your Android phone or iPhone with no account, or run it on your own server.
 
 [![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-a3e635?style=flat-square)](LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/rupal2k/openfettle?style=flat-square&label=release&color=22d3ee)](https://github.com/rupal2k/openfettle/releases/latest)
@@ -18,7 +18,7 @@ Plan routines, run guided workouts with automatic progressive overload, log meal
 [![Visit the website](https://img.shields.io/badge/Visit-the%20website-a3e635?style=for-the-badge)](https://openfettle.dpdns.org/)
 [![Download APK](https://img.shields.io/badge/Download-Android%20APK-3ddc84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/rupal2k/openfettle/releases/latest/download/app-release.apk)
 [![Get it on Obtainium](https://img.shields.io/badge/Get%20it%20on-Obtainium-6650a4?style=for-the-badge&logo=android&logoColor=white)](https://openfettle.dpdns.org/#obtainium)
-[![Watch the video tour](https://img.shields.io/badge/Watch-8--episode%20tour-ff0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/playlist?list=PLIlQz5UNxQ1c)
+[![Watch the video tour](https://img.shields.io/badge/Watch-12--episode%20tour-ff0000?style=for-the-badge&logoColor=white)](https://openfettle.dpdns.org/#episodes)
 
 <br>
 
@@ -34,20 +34,20 @@ Plan routines, run guided workouts with automatic progressive overload, log meal
 
 ## Video tour
 
-A short trailer and eight comic-style episodes, one per module, about a minute and a half each.
+A short trailer on YouTube and twelve comic-style episodes on the website, about a minute and a half each.
 
-<a href="https://www.youtube.com/playlist?list=PLIlQz5UNxQ1c"><img src="assets/video-tour.jpg" alt="OpenFettle video tour: the whole app in 8 episodes" width="640"></a>
+<a href="https://www.youtube.com/watch?v=ed6TI6u1NXc"><img src="https://i.ytimg.com/vi/ed6TI6u1NXc/hqdefault.jpg" alt="Watch the OpenFettle trailer on YouTube" width="480"></a>
 
-[Trailer](https://www.youtube.com/watch?v=8bsf6MMnFoA&list=PLIlQz5UNxQ1c) · [1. Today](https://www.youtube.com/watch?v=hB6LLFcCpPI&list=PLIlQz5UNxQ1c) · [2. Guided workouts](https://www.youtube.com/watch?v=LpxnzEjcCTc&list=PLIlQz5UNxQ1c) · [3. My Plan](https://www.youtube.com/watch?v=-yHLYWLfpzE&list=PLIlQz5UNxQ1c) · [4. My Meals](https://www.youtube.com/watch?v=w5pAtuHNU38&list=PLIlQz5UNxQ1c) · [5. My Stats](https://www.youtube.com/watch?v=JdfB-Oq2mR8&list=PLIlQz5UNxQ1c) · [6. Exercise library](https://www.youtube.com/watch?v=1WvinN-iHXM&list=PLIlQz5UNxQ1c) · [7. Settings & backups](https://www.youtube.com/watch?v=ZjggkLvZ_64&list=PLIlQz5UNxQ1c) · [8. Blood tests](https://www.youtube.com/watch?v=fM3kZanQOA8&list=PLIlQz5UNxQ1c)
+[Trailer](https://www.youtube.com/watch?v=ed6TI6u1NXc) · [1. Today](https://openfettle.dpdns.org/#today) · [2. Guided workouts](https://openfettle.dpdns.org/#workouts) · [3. My Plan](https://openfettle.dpdns.org/#plan) · [4. My Meals](https://openfettle.dpdns.org/#meals) · [5. My Stats](https://openfettle.dpdns.org/#stats) · [6. Exercise library](https://openfettle.dpdns.org/#library) · [7. Settings & backups](https://openfettle.dpdns.org/#data) · [8. Blood tests](https://openfettle.dpdns.org/#blood-tests) · [9. Wind down](https://openfettle.dpdns.org/#winddown) · [10. End-of-day check-in](https://openfettle.dpdns.org/#checkin) · [11. Videos](https://openfettle.dpdns.org/#videos) · [12. Count reps](https://openfettle.dpdns.org/#count-reps)
 
 ## Why OpenFettle
 
 Fitness apps tend to put your own training history behind a subscription, or lose it when the company changes direction. OpenFettle keeps the data with you:
 
-- **Self-hosted:** one Docker Compose stack on your server or home lab, with no external database.
-- **One app:** workouts, progressive overload, body weight, nutrition and blood tests live in one place.
+- **Your phone or your server:** a standalone app with no account, or one Docker Compose stack on your server or home lab, with no external database.
+- **One app:** workouts, progressive overload, body weight, nutrition, blood tests and wellbeing checks live in one place.
 - **Private by default:** passkey sign-in, no ads, no telemetry, and plain JSON files on disk. Fonts and the OCR model ship with the app, so opening it or reading a blood test sends nothing to Google or anyone else. The one exception is Ask OpenFettle's AI answers: opt-in, and they send only what you type, the app language, a random counting code, the app version and the mode to Cloudflare's AI. The chat and your IP address are not stored, only a daily message count keyed by a random code, which backups can keep for up to 30 days (see PRIVACY.md).
-- **Works where you train:** an installable PWA and an Android app, with offline caching and wake-lock during sessions.
+- **Works where you train:** an installable PWA, an Android app and an iPhone app, with offline caching and wake-lock during sessions.
 - **No lock-in:** one-tap JSON backups, plus CSV and JSON import and export.
 
 ## Features
@@ -59,6 +59,9 @@ Fitness apps tend to put your own training history behind a subscription, or los
 | **Guided workouts** | Weights pre-filled from your last session, rest timers, supersets and PR detection. |
 | **Progressive overload** | Linear, Greyskull LP, double progression and time progression. Each target explains why it was chosen. |
 | **Effort tracking** | Optional RIR or RPE column, estimated 1RM, and per-exercise progress curves. |
+| **Timed workouts** | Tabata, EMOM, AMRAP and circuits that time themselves. |
+| **Count reps with the camera (beta)** | On 27 common exercises, the front camera counts your reps on the device after a one-time 24 MB download. The video is never recorded or sent. English only for now. |
+| **Videos and articles** | Hand-picked teaching videos, short reads and healthy recipes in the Library. Nothing is sent to YouTube until you tap a video. |
 | **Insights** | 12-month activity heatmap, and a front/back muscle-balance map that highlights neglected muscles. |
 
 ### Nutrition
@@ -69,6 +72,8 @@ Fitness apps tend to put your own training history behind a subscription, or los
 | **Barcode scanner** | Native camera scanning with HD capture, tap-to-focus, zoom and torch. Manual code entry as a fallback. |
 | **Photo logging (on-device AI)** | Snap a dish and OpenFettle recognises it (101 common dishes) with a small Hugging Face model (~120 MB incl. runtime, downloaded once and verified) that runs on your device. Nutrition and the typical portion come from USDA data. Photos are never uploaded, and it works offline. |
 | **Flexible portions** | Log by serving, grams, kilograms, ounces or millilitres. Product serving sizes are detected automatically. |
+| **More than macros** | Fibre, sugars, saturated fat and sodium with guide lines, favourite foods, and copying a meal from the last 7 days. |
+| **Fasting timer (opt-in)** | Presets from 12 to 20 hours, with an alert when you reach the goal. Not offered while breastfeeding or under 18. |
 | **Science-based targets** | IOM 2005 energy equations with a lifter-focused protein target of 1.6 g/kg. |
 | **History stays accurate** | Each entry snapshots the food's nutrition values, so later database edits never rewrite old logs. |
 
@@ -80,6 +85,21 @@ Fitness apps tend to put your own training history behind a subscription, or los
 | **Trends** | Every marker gets a chart over time, with High and Low against the lab's own range, in SI or US units. |
 | **Published scores** | HOMA-IR, TG/HDL, ApoB/ApoA1, FIB-4, non-HDL cholesterol, homocysteine and Omega-3 Index, plus a PhenoAge biological-age estimate, each with its formula and source. Scores use each marker's latest value from the last 120 days, so a partial follow-up report keeps them. Information, not medical advice. |
 | **Private by design** | Only the birth year and the import type (PDF, scan or photo) are stored with a report, never the file name or the full date of birth. On Android, your data is left out of Google's cloud backup. |
+
+### Wellbeing
+| | |
+|---|---|
+| **Self-checks** | Published questionnaires such as WHO-5, PHQ-9, GAD-7 and AUDIT-C, named in plain words and shown by region. They can point to something worth checking; they can't diagnose. |
+| **Things that can help** | Up to three activity suggestions under a result, each with its reason and source. After a severe low-mood result, support comes first. |
+| **End-of-day check-in** | Breathe for a minute, note how you feel and what weighed on you, and pick one thing for tonight. Every step can be skipped. |
+| **Wind down** | Mix noise, fire, water and night sounds made on your device, with a sleep timer that fades out. |
+| **Thought record** | A CBT exercise: write down an upsetting thought, spot thinking traps and find a balanced view. |
+| **Postpartum support (opt-in)** | The Edinburgh Postnatal Depression Scale, grounding exercises, affirmations and support lines. English only for now. |
+
+### Finding your way
+| | |
+|---|---|
+| **Ask OpenFettle** | Type what you want to do and it points you to the right screen. It never reads or changes your data. Choose keyword-only, which sends nothing, or opt-in AI answers. |
 
 ### Planning & data
 | | |
@@ -96,7 +116,7 @@ Fitness apps tend to put your own training history behind a subscription, or los
 | Layer | Technology |
 |---|---|
 | **Frontend** | React 19, Vite 8, Zustand 5, JavaScript (ESM), offline PWA |
-| **Mobile** | Capacitor 7 (Android WebView), Gradle |
+| **Mobile** | Capacitor 9: Android 8 or later, iOS 16 or later |
 | **Backend** | Node.js 22, WebAuthn passkeys, nginx proxy |
 | **On-device AI** | transformers.js 4.3, ONNX Runtime (WASM), WebAssembly on the CPU |
 | **Data** | Open Food Facts (ODbL), USDA FNDDS, JSON files on disk |
@@ -104,7 +124,7 @@ Fitness apps tend to put your own training history behind a subscription, or los
 
 ## Architecture
 
-One React codebase ships two ways: a **self-hosted web app** (nginx + a small Node.js API, data as JSON files) and a **standalone Android app** (Capacitor, no server).
+One React codebase ships two ways: a **self-hosted web app** (nginx + a small Node.js API, data as JSON files) and a **standalone phone app** for Android and iPhone (Capacitor, no server).
 
 > [!TIP]
 > **Interactive architecture diagram:** download [`docs/architecture.html`](docs/architecture.html) and open it in a browser (GitHub shows only its source) to explore subsystem filters (Self-Hosted Web, Standalone Android, On-Device AI Vision, Food Search Proxy), inspect components, and trace data-flow paths.
@@ -114,7 +134,7 @@ flowchart LR
     subgraph CLIENTS["Clients (Offline-First)"]
         direction TB
         BROWSER["Browser / installed PWA<br/>React 19 + Service Worker"]
-        ANDROID["Android app<br/>Capacitor 7 WebView shell"]
+        ANDROID["Android and iPhone apps<br/>Capacitor 9 WebView shell"]
         STORE[("App local storage<br/>openfit-state.json")]
         ONNX["On-device AI<br/>ONNX WASM (CPU)"]
         ANDROID --> STORE
@@ -264,7 +284,7 @@ fly deploy
 Set `RP_ID` and `ORIGIN` as secrets:
 
 ```bash
-fly secrets set RP_ID=openfettle.fly.dev ORIGIN=https://OpenFettle.fly.dev
+fly secrets set RP_ID=openfettle.fly.dev ORIGIN=https://openfettle.fly.dev
 ```
 
 ---
@@ -279,7 +299,7 @@ Paste the repo URL into Coolify's **New Resource → Docker Compose** flow. Copy
 
 ## Android app
 
-**[⬇ Download the latest APK](https://github.com/rupal2k/openfettle/releases/latest/download/app-release.apk)** (sideload: allow "Install unknown apps" for your browser or file manager). All releases: [Releases](https://github.com/rupal2k/openfettle/releases).
+**[⬇ Download the latest APK](https://github.com/rupal2k/openfettle/releases/latest/download/app-release.apk)** for Android 8 or later (sideload: allow "Install unknown apps" for your browser or file manager). All releases: [Releases](https://github.com/rupal2k/openfettle/releases).
 
 The Android build is a standalone Capacitor app. Data stays on the device, and food search calls Open Food Facts directly. Your data is left out of Google's cloud backup: moving to a new phone (Android 12 or later) copies it across, and **Settings → Export backup** works on any version.
 
